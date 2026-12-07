@@ -149,9 +149,6 @@
 <div id="toast" class="toast"></div>
 
 <script>
-// ==========================================
-// ใส่ URL ของ Web App ที่คุณให้มาเรียบร้อยแล้ว
-// ==========================================
 const API_URL = 'https://script.google.com/macros/s/AKfycbwC1e5VuS55QJNlPyDcpGkPPom-y7VAOZhszKsk_2CvqfB63SykDf-BZIzcpMnWTtO5nA/exec';
 
 const App = {
@@ -214,24 +211,25 @@ const App = {
     return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   },
 
-  // ฟังก์ชันเรียก API ผ่าน fetch()
+  // เปลี่ยนเป็นใช้ GET ในการดึงข้อมูล (เลี่ยงปัญหา CORS ของ POST)
   async call(action, payload = {}) {
-    const formData = new URLSearchParams();
-    formData.append('action', action);
+    let url = `${API_URL}?action=${encodeURIComponent(action)}`;
     if (Object.keys(payload).length > 0) {
-      formData.append('payload', JSON.stringify(payload));
+      url += `&payload=${encodeURIComponent(JSON.stringify(payload))}`;
     }
 
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      body: formData,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-    });
-    
-    if (!res.ok) throw new Error('Network response was not ok');
-    const data = await res.json();
-    if (data.error) throw new Error(data.error);
-    return data;
+    try {
+      const res = await fetch(url, { method: 'GET' });
+      if (!res.ok) throw new Error('Network response was not ok');
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      return data;
+    } catch (err) {
+      if (err.message === 'Failed to fetch') {
+        throw new Error('เชื่อมต่อหลังบ้านไม่ได้ กรุณาตรวจสอบการ Deploy (ต้องตั้งค่า Who has access เป็น Anyone)');
+      }
+      throw err;
+    }
   },
 
   openModal(title, bodyHtml, footerHtml) {
@@ -251,7 +249,10 @@ const App = {
       const data = await App.call('getDashboard');
       App.renderDashboard(data);
     } catch (err) {
-      el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>ไม่สามารถโหลดได้: ' + App.esc(err.message) + '</div>';
+      el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div>
+        <b>ไม่สามารถโหลดได้:</b> ${App.esc(err.message)}<br><br>
+        <span style="font-size:12px;color:#dc2626">*กรุณาเข้าไปที่ Apps Script &gt; Deploy &gt; Manage Deployments &gt; กดแก้ไข (รูปดินสอ) &gt; เลือก New Version &gt; กด Deploy ใหม่ครับ</span>
+      </div>`;
     }
   },
 
