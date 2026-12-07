@@ -156,10 +156,12 @@
       border-radius: 16px;
       padding: 24px;
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
     }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .card-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
     .card-title { font-size: 16px; font-weight: 700; color: var(--primary); }
-    .card-subtitle { font-size: 14px; color: var(--text-light); margin-top: 2px; font-weight: 500; }
+    .card-subtitle { font-size: 14px; color: var(--text-light); font-weight: 500; }
 
     /* ----- KPI & Badges ----- */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
@@ -180,7 +182,7 @@
     .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 12px; color: #94a3b8; margin-top: 6px; }
 
-    /* ----- Fund Badges ----- */
+    /* ----- Fund Badges (Updated) ----- */
     .fund-badges {
       display: flex;
       gap: 16px;
@@ -189,12 +191,13 @@
     }
     .fund-badge {
       display: flex;
+      flex-direction: row;
       align-items: center;
-      gap: 10px;
-      padding: 14px 20px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
       border-radius: 16px;
-      font-weight: 700;
-      font-size: 14px;
+      font-weight: 600;
       border: 1px solid rgba(255, 255, 255, 0.6);
       background: rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(10px);
@@ -207,18 +210,18 @@
     .fund-badge.blue { border-left: 4px solid #3b82f6; }
     .fund-badge.pink { border-left: 4px solid #ec4899; }
     .fund-badge.purple { border-left: 4px solid #8b5cf6; }
+    
+    .fund-badge .label-text { font-size: 13px; color: var(--text-light); white-space: nowrap; }
+    .fund-badge .value-text { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-    /* ----- Dashboard Grid ----- */
-    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    /* ----- Dashboard Grid (Updated) ----- */
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
 
     /* ----- Tables ----- */
     .table-wrap {
       overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border);
       background: rgba(255,255,255,0.6); width: 100%;
-    }
-    .dashboard-grid .table-wrap {
-      max-height: none; 
-      overflow-y: hidden;
+      flex: 1; /* ให้ตารางขยายเต็มพื้นที่การ์ด */
     }
     .table-sticky {
       max-height: 70vh;
@@ -235,17 +238,24 @@
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     thead { background: rgba(255,255,255,0.8); }
     th {
-      text-align: left; padding: 14px 16px; font-weight: 700; font-size: 12px;
+      text-align: left; padding: 12px 16px; font-weight: 700; font-size: 12px;
       color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;
       border-bottom: 2px solid rgba(74, 122, 181, 0.15); white-space: nowrap;
     }
-    td { padding: 14px 16px; border-bottom: 1px solid rgba(0,0,0,0.04); vertical-align: middle; }
+    td { padding: 12px 16px; border-bottom: 1px solid rgba(0,0,0,0.04); vertical-align: middle; }
     tbody tr { transition: background 0.2s; }
     tbody tr:hover { background: rgba(255,255,255,0.9); }
     tbody tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     .pos { color: #059669; }
     .neg { color: #dc2626; }
+
+    /* ปรับแต่งตาราง Daily (ซ้าย) ให้กระชับ */
+    .daily-table-wrap table { table-layout: auto; }
+    .daily-table-wrap th:last-child, .daily-table-wrap td:last-child { text-align: right; width: 120px; }
+    
+    /* ปรับแต่งตาราง Summary (ขวา) ให้กระชับ */
+    .summary-table td, .summary-table th { padding: 9px 16px; font-size: 13px; }
 
     /* ----- Bank Logos ----- */
     .bank-cell { display: flex; align-items: center; gap: 12px; }
@@ -395,7 +405,6 @@
       .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 12px; }
       .filter-bar { flex-direction: column; align-items: stretch; }
       .filter-bar .form-group { min-width: 100%; }
-      .card-header { flex-direction: column; align-items: flex-start !important; }
       .sticky-note-container { justify-content: center; }
       .sticky-note { transform: rotate(0deg); max-width: 100%; width: 100%; }
     }
@@ -617,9 +626,18 @@ const App = {
     let html = '';
     if (cashbook) {
       html += `<div class="fund-badges">
-        <div class="fund-badge blue"><span>🏦 เงินงบประมาณ:</span><span style="font-size:18px; color:#1e3a8a">฿${App.fmt(cashbook.budget)}</span></div>
-        <div class="fund-badge pink"><span>💼 เงินนอกงบ:</span><span style="font-size:18px; color:#831843">฿${App.fmt(cashbook.nonBudget)}</span></div>
-        <div class="fund-badge purple"><span>🏛️ เงินแผ่นดิน:</span><span style="font-size:18px; color:#4c1d95">฿${App.fmt(cashbook.stateRev)}</span></div>
+        <div class="fund-badge blue">
+          <span class="label-text">🏦 เงินงบประมาณ</span>
+          <span class="value-text" style="color:#1e3a8a">฿${App.fmt(cashbook.budget)}</span>
+        </div>
+        <div class="fund-badge pink">
+          <span class="label-text">💼 เงินนอกงบ</span>
+          <span class="value-text" style="color:#831843">฿${App.fmt(cashbook.nonBudget)}</span>
+        </div>
+        <div class="fund-badge purple">
+          <span class="label-text">🏛️ เงินแผ่นดิน</span>
+          <span class="value-text" style="color:#4c1d95">฿${App.fmt(cashbook.stateRev)}</span>
+        </div>
       </div>`;
     }
 
@@ -631,30 +649,39 @@ const App = {
     html += '</div>';
 
     html += '<div class="dashboard-grid">';
+    
+    // Daily report (ซ้าย)
     html += '<div class="card">';
-    html += `<div class="card-header"><div><div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div><div class="card-subtitle">${App.esc(data.dateThai)}</div></div></div>`;
+    html += `<div class="card-header">
+      <div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div>
+      <div class="card-subtitle">${App.esc(data.dateThai)}</div>
+    </div>`;
     if (!(data.dailyLines || []).length) {
       html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูล</div>';
     } else {
-      html += '<div class="table-wrap"><table><thead><tr><th>บัญชีธนาคาร</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>';
+      html += '<div class="table-wrap daily-table-wrap"><table><thead><tr><th>บัญชีธนาคาร</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>';
       data.dailyLines.forEach(l => {
         const parts = l.name.split(' ');
         let bankName = ''; let accNo = '';
         if (parts.length > 1) { accNo = parts.pop(); bankName = parts.join(' '); } else { bankName = l.name; }
         const logoPath = App.getBankLogo(l.name);
         const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-logo" onerror="this.style.display='none'">` : `<span style="font-size:20px">🏦</span>`;
-        html += `<tr><td><div class="bank-cell">${logoHtml}<span class="bank-acc">${App.esc(accNo || bankName)}</span></div></td><td class="num">${App.fmt(l.amount)}</td></tr>`;
+        html += `<tr><td><div class="bank-cell">${logoHtml}<span class="bank-acc">${App.esc(accNo || bankName)}</span></div></td><td class="num pos">${App.fmt(l.amount)}</td></tr>`;
       });
       html += `</tbody><tfoot><tr style="background:rgba(255,255,255,0.9); font-weight:700;"><td>รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.dailyTotal)}</td></tr></tfoot></table></div>`;
     }
     html += '</div>';
 
+    // Summary (ขวา)
     html += '<div class="card">';
-    html += `<div class="card-header" style="align-items: flex-end;"><div><div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div></div><div class="card-subtitle" style="margin:0;">ณ วันที่ ${App.esc(data.date)}</div></div>`;
+    html += `<div class="card-header">
+      <div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div>
+      <div class="card-subtitle">ณ วันที่ ${App.esc(data.date)}</div>
+    </div>`;
     if (!(data.summaryRows || []).length) {
       html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีทะเบียน</div>';
     } else {
-      html += '<div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ทะเบียน</th><th class="num">ยกมา</th><th class="num">คงเหลือ</th></tr></thead><tbody>';
+      html += '<div class="table-wrap"><table class="summary-table"><thead><tr><th>รหัส</th><th>ทะเบียน</th><th class="num">ยกมา</th><th class="num">คงเหลือ</th></tr></thead><tbody>';
       data.summaryRows.forEach(r => {
         html += `<tr><td>${App.esc(r.code)}</td><td>${App.esc(r.name)}</td><td class="num">${App.fmt(r.opening)}</td><td class="num pos">${App.fmt(r.balance)}</td></tr>`;
       });
