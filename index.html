@@ -875,11 +875,7 @@ const App = {
   async loadDashboard() {
     const el = document.getElementById('dashboard-content');
 
-    if (App.tabData['dashboard']) {
-      App.renderDashboard(App.tabData['dashboard'].data, App.tabData['dashboard'].cashbook);
-      return;
-    }
-
+    // บังคับโหลดใหม่เสมอ เพื่ออัปเดตข้อมูล Entries และแจ้งเตือน
     el.className = 'loading';
     el.innerHTML = '<div class="spinner"></div><br>กำลังโหลดข้อมูล...';
     try {
@@ -888,7 +884,7 @@ const App = {
         App.call('getCashbook'),
         App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions'),
         App.call('getSettings'),
-        App.call('getEntries')
+        App.call('getEntries') // ดึงข้อมูล entries ใหม่ทุกครั้ง
       ]);
       App.entryOptions = opts;
       App.tabData['settings'] = settings;
@@ -910,7 +906,7 @@ const App = {
     const dailyLines  = data.dailyLines  || [];
     const summaryRows = data.summaryRows || [];
     const banks = App.entryOptions?.banks || [];
-    const entries = App.tabData['entries'] || [];
+    const entries = App.tabData['entries'] || []; // ใช้ข้อมูลที่โหลดล่าสุด
 
     let html = '';
 
@@ -1041,12 +1037,19 @@ const App = {
           bankInfo = `<div style="display:flex; align-items:center;">${logoHtml}<span style="font-family:monospace; font-size:12px; color:var(--text-light); white-space:nowrap;">${App.esc(bInfo.name)}</span></div>`;
         }
 
-        // แจ้งเตือนรายวัน (Daily Notification)
+        // แจ้งเตือนรายวัน (Daily Notification) - แก้ไขปัญหาชื่อไม่ตรงกันด้วย trim()
         let latestDate = '';
+        const cleanRName = String(r.name).trim();
+        
         entries.forEach(e => {
-            if (e.reg === r.name && e.date > latestDate) latestDate = e.date;
+            const cleanEReg = String(e.reg || '').trim();
+            // ใช้ trim() ลบช่องว่างส่วนเกินก่อนเทียบ
+            if (cleanEReg === cleanRName && e.date > latestDate) {
+                latestDate = e.date;
+            }
         });
-        const readDate = localStorage.getItem('readReg_' + r.name);
+        
+        const readDate = localStorage.getItem('readReg_' + cleanRName);
         const isUnread = latestDate && latestDate !== readDate;
         
         // ลบ text-decoration: underline ออก
@@ -1144,17 +1147,18 @@ const App = {
     const settings = App.tabData['settings'];
     const allRegs = settings.registers.map(r => r.name);
 
-    const regInfo = settings.registers.find(r => r.name === regName);
+    const cleanRegName = String(regName).trim();
+    const regInfo = settings.registers.find(r => String(r.name).trim() === cleanRegName);
     if (!regInfo) return;
 
     let latestDate = '';
     entries.forEach(e => {
-        if (e.reg === regName && e.date > latestDate) latestDate = e.date;
+        if (String(e.reg || '').trim() === cleanRegName && e.date > latestDate) latestDate = e.date;
     });
 
     let latestMovementsHtml = '';
     if (latestDate) {
-        const latestMovements = entries.filter(e => e.reg === regName && e.date === latestDate);
+        const latestMovements = entries.filter(e => String(e.reg || '').trim() === cleanRegName && e.date === latestDate);
         if (latestMovements.length > 0) {
             latestMovementsHtml += `<div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(244,114,182,0.3);">🔔 การเคลื่อนไหวล่าสุด (${latestDate.split('-').reverse().join('/')})</div>`;
             latestMovementsHtml += '<table style="width:100%; margin-bottom:16px; font-size:13px;"><thead><tr><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>';
@@ -1164,7 +1168,9 @@ const App = {
             latestMovementsHtml += '</tbody></table>';
         }
         
-        localStorage.setItem('readReg_' + regName, latestDate);
+        // Mark as read
+        localStorage.setItem('readReg_' + cleanRegName, latestDate);
+        // Re-render to remove dot
         setTimeout(() => App.renderDashboard(App.tabData['dashboard'].data, App.tabData['dashboard'].cashbook), 100);
     }
 
@@ -1177,19 +1183,19 @@ const App = {
       const eReg = String(e.reg || '').trim();
       const eLendTo = String(e.lendTo || '').trim();
       const eRetTo = String(e.retTo || '').trim();
-      const isLendToReg = allRegs.includes(eLendTo);
-      const isRetToReg = allRegs.includes(eRetTo);
+      const isLendToReg = allRegs.map(r => String(r).trim()).includes(eLendTo);
+      const isRetToReg = allRegs.map(r => String(r).trim()).includes(eRetTo);
 
-      if (eLendTo === regName && e.lendAmt > 0 && isLendToReg) {
+      if (eLendTo === cleanRegName && e.lendAmt > 0 && isLendToReg) {
         borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
       }
-      if (eReg === regName && eRetTo && e.retAmt > 0 && isRetToReg) {
+      if (eReg === cleanRegName && eRetTo && e.retAmt > 0 && isRetToReg) {
         returnBorrowMap[eRetTo] = (returnBorrowMap[eRetTo] || 0) + e.retAmt;
       }
-      if (eReg === regName && eLendTo && e.lendAmt > 0 && !isLendToReg) {
+      if (eReg === cleanRegName && eLendTo && e.lendAmt > 0 && !isLendToReg) {
         lendToPeopleMap[eLendTo] = (lendToPeopleMap[eLendTo] || 0) + e.lendAmt;
       }
-      if (eReg === regName && eRetTo && e.retAmt > 0 && !isRetToReg) {
+      if (eReg === cleanRegName && eRetTo && e.retAmt > 0 && !isRetToReg) {
         returnFromPeopleMap[eRetTo] = (returnFromPeopleMap[eRetTo] || 0) + e.retAmt;
       }
     });
