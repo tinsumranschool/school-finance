@@ -338,10 +338,69 @@
     .filter-bar label { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
     .actions-cell { white-space: nowrap; text-align: right; }
     .actions-cell .btn { margin-left: 6px; }
-    
-    .loan-alert { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
-    .loan-alert h4 { color: #92400e; font-size: 14px; margin-bottom: 8px; font-weight: 700; }
-    .loan-alert ul { margin-left: 20px; color: #b45309; font-size: 13px; margin-bottom: 8px; }
+
+    /* ----- Sticky Note (Post-it) ----- */
+    .sticky-note-container {
+      position: relative;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: -15px;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .sticky-note {
+      background: #fef08a;
+      color: #713f12;
+      padding: 16px 20px;
+      border-radius: 2px;
+      box-shadow: 
+        0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+        0 2px 4px -1px rgba(0, 0, 0, 0.06),
+        inset 0 0 40px rgba(255,255,255,0.5);
+      max-width: 350px;
+      font-family: 'Sarabun', sans-serif;
+      transform: rotate(-1deg);
+      position: relative;
+      pointer-events: auto;
+      border: 1px solid #fde047;
+    }
+    .sticky-note::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 25px;
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(0,0,0,0.05);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      backdrop-filter: blur(2px);
+    }
+    .sticky-note h4 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #ca8a04;
+      padding-bottom: 4px;
+      color: #854d0e;
+    }
+    .sticky-note ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 13px;
+    }
+    .sticky-note li {
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sticky-note .amount {
+      font-weight: 700;
+      color: #b45309;
+    }
 
     /* =========================================
        Responsive (Mobile) 
@@ -367,6 +426,9 @@
       .filter-bar .form-group { min-width: 100%; }
       
       .card-header { flex-direction: column; align-items: flex-start !important; }
+      
+      .sticky-note-container { justify-content: center; margin-bottom: 10px; }
+      .sticky-note { transform: rotate(0deg); max-width: 100%; width: 100%; }
     }
   </style>
 </head>
@@ -584,7 +646,6 @@ const App = {
 
     let html = '';
 
-    // --- Badges ---
     if (cashbook) {
       html += `<div class="fund-badges">
         <div class="fund-badge blue">
@@ -602,7 +663,6 @@ const App = {
       </div>`;
     }
 
-    // --- KPI Grid ---
     html += '<div class="kpi-grid">';
     html += `<div class="kpi-card"><div class="kpi-label">เงินคงเหลือรวม (รายงานประจำวัน)</div><div class="kpi-value">฿${App.fmt(data.dailyTotal)}</div><div class="kpi-sub">ณ วันที่ ${App.esc(data.dateThai)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">ยอดรวมทุกทะเบียน</div><div class="kpi-value">฿${App.fmt(data.summaryTotal)}</div><div class="kpi-sub">${(data.summaryRows || []).length} ทะเบียนที่ใช้งาน</div></div>`;
@@ -610,7 +670,6 @@ const App = {
     html += `<div class="kpi-card"><div class="kpi-label">วันที่บันทึกล่าสุด</div><div class="kpi-value" style="font-size:20px">${App.esc(data.date)}</div><div class="kpi-sub">วันที่เคลื่อนไหวล่าสุด</div></div>`;
     html += '</div>';
 
-    // --- Tables ---
     html += '<div class="dashboard-grid">';
     
     // Daily report
@@ -914,7 +973,6 @@ const App = {
     html += `<div class="form-group"><label class="form-label">วันที่ *</label><input type="date" name="date" class="form-control" required value="${e.date || App.todayIso()}"></div>`;
     html += `<div class="form-group"><label class="form-label">ทะเบียน / บัญชี *</label><select name="reg" class="form-control" required><option value="">-- เลือก --</option>`;
     
-    // กรองทะเบียนที่ว่าง (ลำดับ 12-20) ออก
     const activeRegs = (opts.registers || []).filter(r => r.label && r.label.indexOf('(สำรอง)') === -1);
     activeRegs.forEach(r => html += `<option value="${App.esc(r.label)}" ${e.reg===r.label?'selected':''}>${App.esc(r.label)}</option>`);
     
@@ -989,7 +1047,7 @@ const App = {
   async loadLedger() {
     const el = document.getElementById('view-ledger');
     if (App.tabData['ledger']) {
-      App.renderLedger(App.tabData['ledger'].opts, App.tabData['ledger'].data);
+      App.renderLedger(App.tabData['ledger'].opts, App.tabData['ledger'].data, App.tabData['ledger'].entries);
       return;
     }
 
@@ -998,7 +1056,7 @@ const App = {
       const opts = App.filterOpts || (await App.call('getFilterOptions'));
       App.filterOpts = opts;
       
-      // ดึง getLedger และ getEntries มาใช้ควบคู่กันเพื่อคำนวณยอดค้าง (หาก GS ไม่ได้อัปเดต)
+      // ดึง getLedger และ getEntries มาใช้ควบคู่กันเพื่อคำนวณยอดค้าง
       const [data, entries] = await Promise.all([
         App.call('getLedger', App.ledgerFilters || {}),
         App.call('getEntries')
@@ -1027,46 +1085,80 @@ const App = {
     opts.docTypes.forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`);
     html += `</select></div></div>`;
 
-    // คำนวณยอดค้างจ่าย (ถ้าเลือกทะเบียนเจาะจง)
-    if (f.register && f.register !== 'ทั้งหมด') {
-      let pendingBorrow = 0;
-      let pendingLend = [];
-      
-      if (data.pendingBorrowFromOthers !== undefined) {
-        // ถ้า GS อัปเดตแล้วให้ใช้ค่านี้เลย
-        pendingBorrow = data.pendingBorrowFromOthers;
-        pendingLend = data.pendingLendToPeople || [];
-      } else if (entries) {
-        // Fallback คำนวณจาก Entries ในกรณี GS ยังเป็นเวอร์ชันเก่า
-        const regEntries = entries.filter(e => e.reg === f.register);
-        regEntries.forEach(e => {
-          if (e.lendTo && e.lendAmt > 0) {
-            const isReg = (opts.registers || []).includes(e.lendTo);
-            if (isReg) pendingBorrow += e.lendAmt;
-            else pendingLend.push({ name: e.lendTo, amount: e.lendAmt });
-          }
-        });
-      }
+    // --- คำนวณและแสดง Sticky Note ---
+    let stickyNoteHtml = '';
+    if (f.register && f.register !== 'ทั้งหมด' && entries) {
+      const allRegs = opts.registers || [];
+      let borrowedSum = {}; // ทะเบียน -> ยอดกู้
+      let returnedSum = {}; // ทะเบียน -> ยอดคืน
+      let lendPersonSum = {}; // บุคคล -> ยอดให้ยืม
+      let retPersonSum = {};  // บุคคล -> ยอดรับคืน
 
-      if (pendingBorrow > 0 || pendingLend.length > 0) {
-        html += '<div class="loan-alert">';
-        html += '<h4>🔔 ข้อมูลการยืม-คืนของทะเบียนนี้</h4>';
-        if (pendingBorrow > 0) {
-          html += `<div style="color:#dc2626; margin-bottom:6px;">- มียอดค้างชำระที่ยืมจากทะเบียนอื่น: <b>฿${App.fmt(pendingBorrow)}</b></div>`;
+      entries.forEach(e => {
+        if (e.reg === f.register) {
+          // ยืมจากทะเบียนอื่น
+          if (e.lendTo && e.lendAmt > 0 && allRegs.includes(e.lendTo)) {
+            borrowedSum[e.lendTo] = (borrowedSum[e.lendTo] || 0) + e.lendAmt;
+          }
+          // คืนให้ทะเบียนอื่น
+          if (e.retTo && e.retAmt > 0 && allRegs.includes(e.retTo)) {
+            returnedSum[e.retTo] = (returnedSum[e.retTo] || 0) + e.retAmt;
+          }
+          // ให้บุคคลภายนอกยืม
+          if (e.lendTo && e.lendAmt > 0 && !allRegs.includes(e.lendTo)) {
+            lendPersonSum[e.lendTo] = (lendPersonSum[e.lendTo] || 0) + e.lendAmt;
+          }
+          // บุคคลภายนอกคืน
+          if (e.retTo && e.retAmt > 0 && !allRegs.includes(e.retTo)) {
+            retPersonSum[e.retTo] = (retPersonSum[e.retTo] || 0) + e.retAmt;
+          }
         }
-        if (pendingLend.length > 0) {
-          html += '<div style="color:#2563eb; margin-top:8px;">- รายชื่อบุคคลที่ยืมเงินจากทะเบียนนี้:</div>';
-          html += '<ul>';
-          pendingLend.forEach(p => {
-            html += `<li>${App.esc(p.name)}: ฿${App.fmt(p.amount)}</li>`;
-          });
-          html += '</ul>';
+      });
+
+      let noteItems = [];
+      
+      // สรุปยอดค้างคืนทะเบียน
+      let totalPendingBorrow = 0;
+      Object.keys(borrowedSum).forEach(regName => {
+        const b = borrowedSum[regName] || 0;
+        const r = returnedSum[regName] || 0;
+        const pending = b - r;
+        if (pending > 0) {
+          noteItems.push(`<li><span>ค้างคืน <b>${App.esc(regName)}</b></span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
+          totalPendingBorrow += pending;
         }
-        html += '</div>';
+      });
+
+      // สรุปยอดให้บุคคลยืม
+      Object.keys(lendPersonSum).forEach(person => {
+        const l = lendPersonSum[person] || 0;
+        const r = retPersonSum[person] || 0;
+        const pending = l - r;
+        if (pending > 0) {
+          noteItems.push(`<li><span>ให้ <b>${App.esc(person)}</b> ยืม</span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
+        }
+      });
+
+      if (noteItems.length > 0) {
+        stickyNoteHtml = `
+          <div class="sticky-note-container">
+            <div class="sticky-note">
+              <h4>📌 โน้ตกันลืม: ยอดค้างชำระ</h4>
+              <ul>
+                ${noteItems.join('')}
+              </ul>
+            </div>
+          </div>
+        `;
       }
     }
 
-    html += '<div class="kpi-grid" style="margin-bottom:24px">';
+    html += '<div class="kpi-grid" style="margin-bottom:24px; position:relative;">';
+    // แทรก Sticky Note ไว้มุมขวาบนของ KPI Grid
+    if (stickyNoteHtml) {
+      html += `<div style="grid-column: 1 / -1; margin-bottom: -15px; display: flex; justify-content: flex-end; z-index: 10;">${stickyNoteHtml}</div>`;
+    }
+    
     html += `<div class="kpi-card"><div class="kpi-label">ยอดยกมา</div><div class="kpi-value">฿${App.fmt(data.opening)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมรับ</div><div class="kpi-value pos">+฿${App.fmt(data.totalIn)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมจ่าย</div><div class="kpi-value neg">-฿${App.fmt(data.totalOut)}</div></div>`;
