@@ -535,7 +535,7 @@ const App = {
           if(script.parentNode) document.body.removeChild(script);
           reject(new Error('การเชื่อมต่อหมดเวลา (Timeout)'));
         }
-      }, 30000); // เพิ่มเวลาเป็น 30 วินาทีเพื่อรอสร้าง PDF
+      }, 30000);
 
       window[callbackName] = (data) => {
         clearTimeout(timeoutId);
@@ -664,7 +664,7 @@ const App = {
     el.innerHTML = html;
   },
 
-  /* ---------- DAILY REPORT (NEW) ---------- */
+  /* ---------- DAILY REPORT ---------- */
   async loadDaily() {
     const el = document.getElementById('view-daily');
     if (App.tabData['daily']) {
@@ -700,13 +700,12 @@ const App = {
     
     let html = '<div class="view-header"><h1>รายงานเงินคงเหลือประจำวัน</h1><p class="view-desc">เลือกวันที่เพื่อดูยอดคงเหลือและดาวน์โหลด PDF</p></div>';
     
-    // แถบเลือกวันที่
     html += '<div class="filter-bar" style="margin-bottom:24px; background:rgba(255,255,255,0.8);">';
     html += '<div class="form-group" style="margin-bottom:0; min-width:300px;">';
     html += '<label>เลือกวันที่</label>';
     html += '<select class="form-control" id="daily-date-picker" onchange="App.changeDailyDate(this.value)">';
     state.dates.forEach(d => {
-      const disp = d.split('-').reverse().join('/'); // yyyy-mm-dd -> dd/mm/yyyy
+      const disp = d.split('-').reverse().join('/');
       html += `<option value="${d}" ${state.selectedDate === d ? 'selected' : ''}>${disp}</option>`;
     });
     html += '</select></div></div>';
@@ -718,17 +717,11 @@ const App = {
       html += `<div class="kpi-card"><div class="kpi-label">ยอดเงินคงเหลือรวม</div><div class="kpi-value">฿${App.fmt(r.total)}</div><div class="kpi-sub">ณ วันที่ ${r.dateThai}</div></div>`;
       html += `<div class="kpi-card"><div class="kpi-label">จำนวนบัญชี</div><div class="kpi-value">${r.lines.length}</div><div class="kpi-sub">รายการบัญชีที่ใช้งาน</div></div>`;
       
-      if (r.pdfUrl) {
-        html += `<div class="kpi-card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
-          <div class="kpi-label">ไฟล์รายงาน PDF</div>
-          <a href="${r.pdfUrl}" target="_blank" class="btn btn-success" style="margin-top:8px;">📄 ดาวน์โหลด PDF</a>
-        </div>`;
-      } else {
-        html += `<div class="kpi-card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; background:#fef2f2;">
-          <div class="kpi-label">ไฟล์รายงาน PDF</div>
-          <span style="color:#dc2626; font-size:12px; margin-top:8px;">ไม่พบไฟล์ PDF</span>
-        </div>`;
-      }
+      // ปุ่มดาวน์โหลด PDF
+      html += `<div class="kpi-card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
+        <div class="kpi-label">ไฟล์รายงาน PDF</div>
+        <button class="btn btn-success" style="margin-top:8px;" onclick="App.downloadPdf('${r.date}')" id="btn-download-pdf">📄 ดาวน์โหลด PDF</button>
+      </div>`;
       html += '</div>';
 
       html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>บัญชีธนาคาร</th><th class="num">จำนวนเงินคงเหลือ</th></tr></thead><tbody>';
@@ -757,7 +750,6 @@ const App = {
     const state = App.tabData['daily'];
     state.selectedDate = dateStr;
     
-    // แสดง loading ชั่วคราว
     const tableWrap = document.querySelector('#view-daily .card');
     if (tableWrap) tableWrap.innerHTML = '<div class="loading" style="padding:40px;"><div class="spinner"></div><br>กำลังโหลดข้อมูล...</div>';
 
@@ -767,6 +759,30 @@ const App = {
       App.renderDaily(state);
     } catch (err) {
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
+    }
+  },
+
+  async downloadPdf(dateStr) {
+    const btn = document.getElementById('btn-download-pdf');
+    if (btn) {
+      btn.innerHTML = '⏳ กำลังสร้าง PDF...';
+      btn.disabled = true;
+    }
+
+    try {
+      const res = await App.call('getPdfUrl', { date: dateStr });
+      if (res.pdfUrl) {
+        window.open(res.pdfUrl, '_blank');
+      } else {
+        App.toast('ไม่พบลิงก์ PDF', 'error');
+      }
+    } catch (err) {
+      App.toast('ไม่สามารถสร้าง PDF ได้: ' + err.message, 'error');
+    } finally {
+      if (btn) {
+        btn.innerHTML = '📄 ดาวน์โหลด PDF';
+        btn.disabled = false;
+      }
     }
   },
 
@@ -1073,7 +1089,7 @@ const App = {
 
     try {
       await App.call('saveEntry', data);
-      App.closeModal(); App.toast('บันทึกและสร้าง PDF สำเร็จ!', 'success');
+      App.closeModal(); App.toast('บันทึกข้อมูลสำเร็จ', 'success');
       App.markDirty(); App.loadEntry();
     } catch (err) { App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); }
   },
@@ -1082,7 +1098,7 @@ const App = {
     if (!confirm('ต้องการลบรายการนี้หรือไม่?')) return;
     try {
       await App.call('deleteEntry', { row });
-      App.toast('ลบรายการและอัปเดต PDF แล้ว', 'success');
+      App.toast('ลบรายการแล้ว', 'success');
       App.markDirty(); App.loadEntry();
     } catch (err) { App.toast('ไม่สามารถลบ: ' + err.message, 'error'); }
   },
@@ -1128,7 +1144,6 @@ const App = {
     opts.docTypes.forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`);
     html += `</select></div></div>`;
 
-    // คำนวณ Sticky Note
     let stickyNoteHtml = '';
     if (f.register && f.register !== 'ทั้งหมด' && entries) {
       const targetReg = String(f.register).trim();
