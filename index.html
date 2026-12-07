@@ -150,9 +150,9 @@
 
 <script>
 // ==========================================
-// ⚠️ วาง URL ของ Web App ที่ Deploy ได้ที่นี่
+// ใส่ URL ของ Web App ที่คุณให้มาเรียบร้อยแล้ว
 // ==========================================
-const API_URL = 'YOUR_WEB_APP_URL_HERE';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwC1e5VuS55QJNlPyDcpGkPPom-y7VAOZhszKsk_2CvqfB63SykDf-BZIzcpMnWTtO5nA/exec';
 
 const App = {
   current: 'dashboard',
@@ -160,9 +160,6 @@ const App = {
   entryOptions: null,
 
   init() {
-    if (API_URL === 'YOUR_WEB_APP_URL_HERE') {
-      alert('⚠️ กรุณาใส่ URL ของ Web App ในโค้ดส่วน API_URL ก่อนใช้งานครับ');
-    }
     document.querySelectorAll('.nav-tabs button').forEach(btn => {
       btn.onclick = () => App.go(btn.dataset.tab);
     });
@@ -219,10 +216,6 @@ const App = {
 
   // ฟังก์ชันเรียก API ผ่าน fetch()
   async call(action, payload = {}) {
-    if (!API_URL || API_URL === 'YOUR_WEB_APP_URL_HERE') {
-      throw new Error('ยังไม่ได้ตั้งค่า API_URL');
-    }
-    
     const formData = new URLSearchParams();
     formData.append('action', action);
     if (Object.keys(payload).length > 0) {
