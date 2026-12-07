@@ -162,7 +162,7 @@
       background: rgba(96, 165, 250, 0.2);
     }
 
-    /* ===== Layout (No Scroll) ===== */
+    /* ===== Layout (No Scroll on Desktop) ===== */
     .container {
       max-width: 100%;
       width: 100%;
@@ -204,50 +204,71 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      overflow: hidden;
-    }
-
-    /* ===== KPI ===== */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .kpi-card {
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(30, 41, 59, 0.4) 100%);
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    }
-    .kpi-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--primary), var(--accent-purple), var(--secondary));
-    }
-    .kpi-label {
-      font-size: 11px; color: var(--text-light); margin-bottom: 4px;
-      font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
-    }
-    .kpi-value {
-      font-size: 20px; font-weight: 700; color: var(--text-dark);
-      font-variant-numeric: tabular-nums;
-    }
-    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
-    /* ===== Fund Badges (Modern Ambient Glow) ===== */
-    .fund-badges {
-      display: flex;
       gap: 16px;
+      overflow: hidden;
+    }
+
+    /* ===== Dashboard Timeline ===== */
+    .dashboard-timeline {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      padding: 10px 20px 15px 20px;
       flex-shrink: 0;
       width: 100%;
-      flex-wrap: wrap;
     }
+    .dashboard-timeline::before {
+      content: '';
+      position: absolute;
+      top: 24px; 
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(96, 165, 250, 0.4) 20%, 
+        rgba(167, 139, 250, 0.4) 50%, 
+        rgba(244, 114, 182, 0.4) 80%, 
+        transparent 100%
+      );
+      z-index: 0;
+    }
+    .timeline-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      padding: 0 10px;
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 14px var(--primary), inset 0 0 6px var(--primary);
+      margin-bottom: 12px;
+      margin-top: 8px;
+      position: relative;
+      z-index: 2;
+      transition: all 0.3s ease;
+    }
+    .timeline-item:nth-child(2) .timeline-dot { border-color: var(--accent-purple); box-shadow: 0 0 14px var(--accent-purple), inset 0 0 6px var(--accent-purple); }
+    .timeline-item:nth-child(3) .timeline-dot { border-color: var(--secondary); box-shadow: 0 0 14px var(--secondary), inset 0 0 6px var(--secondary); }
+    .timeline-item:nth-child(4) .timeline-dot { border-color: var(--accent-teal); box-shadow: 0 0 14px var(--accent-teal), inset 0 0 6px var(--accent-teal); }
+    .timeline-item:hover .timeline-dot { transform: scale(1.3); }
+    
+    .timeline-content { text-align: center; transition: transform 0.3s ease; }
+    .timeline-item:hover .timeline-content { transform: translateY(-3px); }
+    .timeline-label { font-size: 13px; color: var(--text-light); margin-bottom: 6px; font-weight: 600; letter-spacing: 0.5px; }
+    .timeline-value { font-size: 24px; font-weight: 800; color: var(--text-dark); font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(226, 232, 240, 0.3); line-height: 1.2; }
+    .timeline-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+    /* ===== Fund Badges ===== */
+    .fund-badges { display: flex; gap: 16px; flex-shrink: 0; width: 100%; flex-wrap: wrap; }
     .fund-badge {
       flex: 1 1 250px;
       display: flex;
@@ -263,8 +284,6 @@
       overflow: hidden;
       transition: all 0.3s ease;
     }
-    
-    /* Light Orb Effect */
     .fund-badge::before {
       content: '';
       position: absolute;
@@ -280,121 +299,32 @@
       pointer-events: none;
       transition: opacity 0.3s ease;
     }
-    
-    .fund-badge:hover {
-      transform: translateY(-3px);
-      background: rgba(30, 41, 59, 0.6);
-      border-color: var(--badge-border);
-      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
-    }
-    .fund-badge:hover::before {
-      opacity: 0.5;
-    }
-    
-    /* Color Variations */
+    .fund-badge:hover { transform: translateY(-3px); background: rgba(30, 41, 59, 0.6); border-color: var(--badge-border); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+    .fund-badge:hover::before { opacity: 0.5; }
     .fund-badge.blue   { --badge-color: #60a5fa; --badge-border: rgba(96, 165, 250, 0.4); }
     .fund-badge.pink   { --badge-color: #f472b6; --badge-border: rgba(244, 114, 182, 0.4); }
     .fund-badge.purple { --badge-color: #a78bfa; --badge-border: rgba(167, 139, 250, 0.4); }
 
-    .badge-label {
-      font-size: 14px;
-      color: var(--text-light);
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      position: relative;
-      z-index: 1;
-    }
-    .badge-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      font-size: 20px;
-      box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.05);
-    }
-    .badge-value {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--badge-color);
-      text-shadow: 0 0 16px var(--badge-color);
-      position: relative;
-      z-index: 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.5px;
-    }
+    .badge-label { font-size: 14px; color: var(--text-light); font-weight: 600; display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+    .badge-icon { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 20px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.05); }
+    .badge-value { font-size: 22px; font-weight: 800; color: var(--badge-color); text-shadow: 0 0 16px var(--badge-color); position: relative; z-index: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
 
     /* ===== Dashboard Grid ===== */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-    }
-    .dashboard-grid > .card {
-      min-height: 0;
-      overflow: hidden;
-    }
-    .dash-table-wrap {
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-      background: transparent;
-      border-radius: 12px;
-      border: 1px solid var(--glass-border);
-    }
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
+    .dashboard-grid > .card { min-height: 0; overflow: hidden; }
+    .dash-table-wrap { flex: 1; min-height: 0; overflow: hidden; background: transparent; border-radius: 12px; border: 1px solid var(--glass-border); }
 
     /* ===== Global Bank Logo ===== */
-    .bank-logo {
-      height: 28px;
-      max-width: 60px;
-      object-fit: contain;
-      border-radius: 4px;
-      background: #fff;
-      padding: 2px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-      flex-shrink: 0;
-    }
+    .bank-logo { height: 28px; max-width: 60px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-shrink: 0; }
 
-    /* ===== Tables (transparent, see background) ===== */
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid var(--glass-border);
-      background: transparent;
-      width: 100%;
-      flex: 1;
-      min-height: 0;
-    }
+    /* ===== Tables ===== */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border); background: transparent; width: 100%; flex: 1; min-height: 0; }
     .table-sticky { max-height: 70vh; overflow-y: auto; }
-    .table-sticky thead th {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4);
-    }
+    .table-sticky thead th { position: sticky; top: 0; z-index: 10; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; background: transparent; }
     thead { background: rgba(15, 23, 42, 0.7); }
-    th {
-      text-align: left; padding: 8px 12px; font-weight: 700; font-size: 12px;
-      color: var(--primary-light); text-transform: uppercase; letter-spacing: 0.05em;
-      border-bottom: 1px solid rgba(96, 165, 250, 0.25); white-space: nowrap;
-    }
-    td {
-      padding: 8px 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-      vertical-align: middle;
-      color: var(--text-dark);
-    }
+    th { text-align: left; padding: 8px 12px; font-weight: 700; font-size: 12px; color: var(--primary-light); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid rgba(96, 165, 250, 0.25); white-space: nowrap; }
+    td { padding: 8px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); vertical-align: middle; color: var(--text-dark); }
     tbody tr { transition: background 0.2s; background: transparent; }
     tbody tr:hover { background: rgba(96, 165, 250, 0.07); }
     tbody tr:last-child td { border-bottom: none; }
@@ -403,50 +333,15 @@
     .neg { color: var(--neg); }
 
     /* ===== Dynamic dashboard tables ===== */
-    .dash-table {
-      width: 100%;
-      height: 100%;
-      table-layout: fixed;
-      border-collapse: collapse;
-      --fs: 14px;
-      --th-fs: 12px;
-      --pad-v: 7px;
-      --pad-h: 12px;
-      --logo-h: 28px;
-    }
+    .dash-table { width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse; --fs: 14px; --th-fs: 12px; --pad-v: 7px; --pad-h: 12px; --logo-h: 28px; }
     .dash-table tbody { height: 100%; }
-    .dash-table th {
-      font-size: var(--th-fs);
-      padding: var(--pad-v) var(--pad-h);
-      white-space: nowrap;
-    }
-    .dash-table td {
-      font-size: var(--fs);
-      padding: var(--pad-v) var(--pad-h);
-      vertical-align: middle;
-    }
-    .dash-table .bank-logo {
-      height: var(--logo-h);
-      max-width: calc(var(--logo-h) * 2.2);
-      object-fit: contain;
-      border-radius: 4px;
-      background: #fff;
-      padding: 2px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.35);
-      flex-shrink: 0;
-    }
+    .dash-table th { font-size: var(--th-fs); padding: var(--pad-v) var(--pad-h); white-space: nowrap; }
+    .dash-table td { font-size: var(--fs); padding: var(--pad-v) var(--pad-h); vertical-align: middle; }
+    .dash-table .bank-logo { height: var(--logo-h); max-width: calc(var(--logo-h) * 2.2); object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.35); flex-shrink: 0; }
     .dash-table .bank-acc { font-size: var(--fs); font-family: monospace; font-weight: 700; color: var(--text-dark); }
     .dash-table .num { font-size: var(--fs); font-weight: 700; }
-    .dash-table tfoot tr {
-      background: rgba(15, 23, 42, 0.7);
-      font-weight: 700;
-      border-top: 2px solid rgba(96, 165, 250, 0.25);
-    }
-    .dash-table tfoot td {
-      font-size: var(--fs);
-      padding: var(--pad-v) var(--pad-h);
-      color: var(--primary-light);
-    }
+    .dash-table tfoot tr { background: rgba(15, 23, 42, 0.7); font-weight: 700; border-top: 2px solid rgba(96, 165, 250, 0.25); }
+    .dash-table tfoot td { font-size: var(--fs); padding: var(--pad-v) var(--pad-h); color: var(--primary-light); }
 
     /* Size classes */
     .dash-table.size-xl { --fs: 19px; --th-fs: 15px; --pad-v: 16px; --pad-h: 16px; --logo-h: 46px; }
@@ -455,8 +350,14 @@
     .dash-table.size-sm { --fs: 12px; --th-fs: 11px; --pad-v: 4px;  --pad-h: 10px; --logo-h: 22px; }
     .dash-table.size-xs { --fs: 11px; --th-fs: 10px; --pad-v: 2px;  --pad-h: 8px;  --logo-h: 18px; }
 
-    .dash-table.daily-table th:first-child, .dash-table.daily-table td:first-child { width: 65%; }
-    .dash-table.daily-table th:last-child,  .dash-table.daily-table td:last-child  { width: 35%; text-align: right; }
+    /* 💡 ปรับให้ตาราง Daily มีความกว้างสูงสุดไม่เกิน 800px และจัดกึ่งกลางหน้าจอ */
+    .dash-table.daily-table {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .dash-table.daily-table th:first-child, .dash-table.daily-table td:first-child { width: 60%; padding-left: 20px; }
+    .dash-table.daily-table th:last-child,  .dash-table.daily-table td:last-child  { width: 40%; text-align: right; padding-right: 20px; }
+
     .dash-table.summary-table th:nth-child(1), .dash-table.summary-table td:nth-child(1) { width: 14%; }
     .dash-table.summary-table th:nth-child(2), .dash-table.summary-table td:nth-child(2) { width: 40%; }
     .dash-table.summary-table th:nth-child(3), .dash-table.summary-table td:nth-child(3) { width: 22%; text-align: right; }
@@ -465,11 +366,7 @@
     .bank-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
     /* ===== Buttons ===== */
-    .btn {
-      border: none; padding: 9px 18px; border-radius: 10px; font-family: inherit;
-      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
-      display: inline-flex; align-items: center; gap: 8px;
-    }
+    .btn { border: none; padding: 9px 18px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
     .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); }
     .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); }
@@ -483,26 +380,14 @@
     /* ===== Toolbar / Inputs ===== */
     .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; flex-shrink: 0; }
     .search-box { flex: 1; min-width: 200px; max-width: 400px; position: relative; }
-    .search-box input {
-      width: 100%; padding: 9px 14px 9px 38px;
-      border: 1px solid var(--glass-border);
-      border-radius: 10px; font-family: inherit; font-size: 13px;
-      background: rgba(15, 23, 42, 0.6); color: var(--text-dark);
-      transition: all 0.2s;
-    }
+    .search-box input { width: 100%; padding: 9px 14px 9px 38px; border: 1px solid var(--glass-border); border-radius: 10px; font-family: inherit; font-size: 13px; background: rgba(15, 23, 42, 0.6); color: var(--text-dark); transition: all 0.2s; }
     .search-box input::placeholder { color: var(--text-muted); }
     .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2); }
     .search-box::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: 0.6; }
 
     .form-group { margin-bottom: 14px; }
     .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
-    .form-control {
-      width: 100%; padding: 9px 13px;
-      border: 1px solid var(--glass-border-light);
-      border-radius: 10px; font-family: inherit; font-size: 13px;
-      background: rgba(15, 23, 42, 0.6); color: var(--text-dark);
-      transition: all 0.2s;
-    }
+    .form-control { width: 100%; padding: 9px 13px; border: 1px solid var(--glass-border-light); border-radius: 10px; font-family: inherit; font-size: 13px; background: rgba(15, 23, 42, 0.6); color: var(--text-dark); transition: all 0.2s; }
     .form-control::placeholder { color: var(--text-muted); }
     .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -511,16 +396,7 @@
     /* ===== Modal ===== */
     .modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); }
-    .modal-box {
-      position: relative;
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
-      border: 1px solid var(--glass-border-light);
-      border-radius: 20px; max-width: 850px;
-      width: 100%; max-height: 90vh; display: flex; flex-direction: column;
-      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
-      animation: modalIn 0.3s ease;
-      color: var(--text-dark);
-    }
+    .modal-box { position: relative; background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98)); border: 1px solid var(--glass-border-light); border-radius: 20px; max-width: 850px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); animation: modalIn 0.3s ease; color: var(--text-dark); }
     @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
     .modal-header { padding: 18px 22px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; }
     .modal-header h2 { font-size: 17px; font-weight: 700; color: var(--primary-light); }
@@ -530,14 +406,7 @@
     .modal-footer { padding: 14px 22px; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 10px; background: rgba(15, 23, 42, 0.5); border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
 
     /* ===== Toast ===== */
-    .toast {
-      position: fixed; bottom: 24px; right: 24px;
-      background: rgba(30, 41, 59, 0.97); color: var(--text-dark);
-      border: 1px solid var(--glass-border-light);
-      padding: 12px 22px; border-radius: 12px; font-size: 13px; font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5); opacity: 0; transform: translateY(20px);
-      transition: all 0.3s ease; z-index: 2000; pointer-events: none; max-width: 400px;
-    }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: rgba(30, 41, 59, 0.97); color: var(--text-dark); border: 1px solid var(--glass-border-light); padding: 12px 22px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.5); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; z-index: 2000; pointer-events: none; max-width: 400px; }
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.success { background: rgba(5, 150, 105, 0.97); border-color: rgba(52, 211, 153, 0.4); }
     .toast.error { background: rgba(220, 38, 38, 0.97); border-color: rgba(248, 113, 113, 0.4); }
@@ -557,12 +426,7 @@
 
     .section { margin-bottom: 20px; }
     .section-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(96, 165, 250, 0.2); color: var(--primary-light); }
-    .filter-bar {
-      display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end;
-      background: rgba(30, 41, 59, 0.5); padding: 14px;
-      border-radius: 12px; border: 1px solid var(--glass-border);
-      flex-shrink: 0;
-    }
+    .filter-bar { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end; background: rgba(30, 41, 59, 0.5); padding: 14px; border-radius: 12px; border: 1px solid var(--glass-border); flex-shrink: 0; }
     .filter-bar .form-group { margin-bottom: 0; min-width: 160px; }
     .filter-bar label { font-size: 11px; font-weight: 700; color: var(--primary-light); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
     .actions-cell { white-space: nowrap; text-align: right; }
@@ -570,71 +434,158 @@
 
     /* ===== Sticky Note ===== */
     .sticky-note-container { display: flex; justify-content: flex-end; margin-bottom: 16px; }
-    .sticky-note {
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-      color: #451a03;
-      padding: 14px 18px;
-      border-radius: 2px 2px 20px 2px;
-      box-shadow: 2px 4px 12px rgba(0,0,0,0.35), inset 0 0 40px rgba(255,255,255,0.3);
-      max-width: 400px;
-      font-family: 'Sarabun', sans-serif;
-      transform: rotate(-1.5deg);
-      position: relative;
-      border: 1px solid #d97706;
-      animation: popIn 0.3s ease-out;
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.9) rotate(0deg); opacity: 0; }
-      100% { transform: scale(1) rotate(-1.5deg); opacity: 1; }
-    }
-    .sticky-note::before {
-      content: '';
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%) rotate(2deg);
-      width: 60px;
-      height: 20px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px solid rgba(0,0,0,0.05);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-      backdrop-filter: blur(2px);
-    }
+    .sticky-note { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #451a03; padding: 14px 18px; border-radius: 2px 2px 20px 2px; box-shadow: 2px 4px 12px rgba(0,0,0,0.35), inset 0 0 40px rgba(255,255,255,0.3); max-width: 400px; font-family: 'Sarabun', sans-serif; transform: rotate(-1.5deg); position: relative; border: 1px solid #d97706; animation: popIn 0.3s ease-out; }
+    @keyframes popIn { 0% { transform: scale(0.9) rotate(0deg); opacity: 0; } 100% { transform: scale(1) rotate(-1.5deg); opacity: 1; } }
+    .sticky-note::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(2deg); width: 60px; height: 20px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 1px 2px rgba(0,0,0,0.15); backdrop-filter: blur(2px); }
     .sticky-note h4 { font-size: 13px; font-weight: 800; margin-bottom: 8px; border-bottom: 1px dashed #92400e; padding-bottom: 4px; color: #451a03; }
     .sticky-note ul { list-style: none; padding: 0; margin: 0; font-size: 12px; }
     .sticky-note li { margin-bottom: 5px; display: flex; justify-content: space-between; gap: 10px; }
     .sticky-note .amount { font-weight: 700; color: #7c2d12; }
 
-    /* ===== Responsive ===== */
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex-shrink: 0; }
+    .kpi-card { background: linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(30, 41, 59, 0.4) 100%); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px 14px; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+    .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent-purple), var(--secondary)); }
+    .kpi-label { font-size: 11px; color: var(--text-light); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 20px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* =========================================================================
+       Mobile Responsive Overrides
+       ========================================================================= */
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
+
     @media (max-width: 900px) {
-      html, body { height: auto; overflow: auto; }
-      body { min-height: 100vh; }
-      .container { height: auto; overflow: visible; }
-      .view { overflow: visible; }
-      #view-dashboard { overflow: visible; }
-      #dashboard-content { overflow: visible; }
-      .dashboard-grid { flex: none; grid-template-columns: 1fr; }
-      .dash-table-wrap { min-height: 300px; }
+      /* 1. Allow the body to scroll naturally */
+      html, body { height: auto !important; overflow-y: auto !important; overflow-x: hidden !important; }
+      body { display: block; min-height: 100vh; }
+      .container { height: auto !important; overflow: visible !important; padding: 10px 12px; display: block; }
+      
+      /* 2. Reset flex locks */
+      .view, #view-dashboard, #dashboard-content { height: auto !important; overflow: visible !important; display: block !important; }
+      
+      /* 3. Fix Fund Badges stretching */
+      .fund-badges { flex-direction: column; gap: 10px; margin-bottom: 16px; }
+      .fund-badge { flex: none; width: 100%; height: 75px; min-height: 75px; padding: 10px 18px; }
+      .badge-icon { width: 34px; height: 34px; font-size: 18px; }
+      .badge-value { font-size: 20px; }
+      .badge-label { font-size: 13px; gap: 10px; }
+
+      /* 4. Fix Timeline (Vertical Line) */
+      .dashboard-timeline {
+        flex-direction: column;
+        padding-left: 24px; /* Space for the line */
+        gap: 24px;
+        position: relative;
+        margin-bottom: 16px;
+      }
+      .dashboard-timeline::before {
+        display: block;
+        top: 10px; bottom: 10px; left: 8px; right: auto;
+        width: 2px; height: auto;
+        background: linear-gradient(180deg, transparent, rgba(96,165,250,0.4), rgba(167,139,250,0.4), rgba(244,114,182,0.4), transparent);
+      }
+      .timeline-item {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: flex-start;
+        padding: 0;
+        background: none;
+        border: none;
+        width: 100%;
+        gap: 16px;
+      }
+      .timeline-dot {
+        margin: 4px 0 0 -24px; /* Pull back to the line */
+        flex-shrink: 0;
+        width: 16px; height: 16px;
+        box-shadow: 0 0 10px var(--primary), inset 0 0 4px var(--primary);
+        border-width: 2px;
+      }
+      .timeline-content {
+        text-align: left;
+        flex: 1;
+      }
+      .timeline-label { font-size: 13px; color: var(--text-light); margin-bottom: 2px; }
+      .timeline-value { font-size: 18px; }
+      .timeline-sub { font-size: 12px; margin-top: 2px; }
+
+      /* 5. Dashboard Grid Layout (Stack vertically) */
+      .dashboard-grid { display: flex; flex-direction: column; gap: 16px; height: auto; overflow: visible; }
+      .dashboard-grid > .card { height: auto; min-height: 250px; overflow: visible; }
+      .dash-table-wrap { min-height: auto; max-height: 400px; overflow-y: auto; }
+
+      /* 6. Daily Table & Summary Table to Cards (Reset max-width for mobile) */
+      .dash-table.daily-table { max-width: 100%; margin: 0; }
+      
+      .dash-table.daily-table, .dash-table.summary-table { display: block; width: 100%; border: none; }
+      .dash-table.daily-table thead, .dash-table.summary-table thead { display: none; }
+      .dash-table.daily-table tbody, .dash-table.summary-table tbody { display: block; width: 100%; }
+      .dash-table.daily-table tfoot, .dash-table.summary-table tfoot { display: block; width: 100%; margin-top: 10px; }
+      
+      .dash-table.daily-table tr, .dash-table.summary-table tr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        background: rgba(30, 41, 59, 0.4);
+        margin-bottom: 8px;
+      }
+      .dash-table.daily-table td, .dash-table.summary-table td {
+        display: block;
+        padding: 0 !important;
+        border: none;
+        width: auto !important;
+      }
+      
+      /* Specific column adjustments for Daily Card */
+      .dash-table.daily-table td:first-child { flex: 1; padding-left: 0 !important; }
+      .dash-table.daily-table td:last-child { text-align: right; font-size: 16px; font-weight: 800; padding-left: 10px !important; padding-right: 0 !important; }
+      .dash-table.daily-table .bank-logo { height: 24px; max-width: 48px; }
+      .dash-table.daily-table .bank-acc { font-size: 14px; }
+      
+      /* Specific column adjustments for Summary Card */
+      .dash-table.summary-table td:nth-child(1) { width: 40px !important; color: var(--primary-light); font-weight: 700; padding-left: 0 !important; }
+      .dash-table.summary-table td:nth-child(2) { flex: 1; font-size: 13px; }
+      .dash-table.summary-table td:nth-child(3) { display: none; }
+      .dash-table.summary-table td:nth-child(4) { text-align: right; font-size: 15px; font-weight: 800; padding-right: 0 !important; }
+      
+      /* Tfoot */
+      .dash-table.daily-table tfoot tr, .dash-table.summary-table tfoot tr {
+        background: rgba(96, 165, 250, 0.15);
+        border: 1px solid rgba(96, 165, 250, 0.3);
+        font-size: 15px;
+        padding: 14px 16px;
+      }
+      
+      /* 7. General fixes for pages (Daily, Ledger, etc) */
+      .view-header { margin-bottom: 16px; flex-direction: column; align-items: flex-start; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 10px; }
+      .filter-bar { flex-direction: column; align-items: stretch; padding: 12px; }
+      .filter-bar .form-group { min-width: 100%; }
+      
+      /* Page layout for non-dashboard views */
+      .view#view-daily, .view#view-ledger, .view#view-cashbook, .view#view-settings, .view#view-payee, .view#view-entry {
+        height: auto !important;
+        display: block;
+        padding-bottom: 40px;
+      }
+      /* Ensure standard tables scroll horizontally instead of breaking */
+      .table-wrap:not(.dash-table-wrap) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     }
+
     @media (max-width: 768px) {
       .topbar { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
       .brand { width: 100%; justify-content: center; font-size: 16px; }
       .nav-tabs { width: 100%; justify-content: flex-start; padding: 4px; }
       .nav-tabs button { padding: 6px 12px; font-size: 12px; }
-      .container { padding: 10px; }
-      .kpi-grid { grid-template-columns: 1fr; }
-      .fund-badges { flex-direction: column; }
-      .fund-badge { min-width: 100%; padding: 8px 12px; }
-      .card { padding: 12px; }
-      .kpi-value { font-size: 18px; }
-      .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 10px; }
-      .filter-bar { flex-direction: column; align-items: stretch; }
-      .filter-bar .form-group { min-width: 100%; }
       .sticky-note-container { justify-content: center; }
-      .sticky-note { transform: rotate(0deg); max-width: 100%; width: 100%; }
+      .sticky-note { transform: rotate(0deg); max-width: 100%; width: 100%; margin-top: 10px;}
     }
   </style>
 </head>
@@ -727,15 +678,20 @@ const App = {
     
     const viewEl = document.getElementById('view-' + tab);
     
-    if (['dashboard', 'daily'].includes(tab)) {
-      viewEl.style.display = 'flex';
-      viewEl.style.flexDirection = 'column';
-      viewEl.style.height = '100%';
-      viewEl.style.overflow = 'hidden';
+    // Desktop: strict flex lock. Mobile: handled by media query.
+    if (window.innerWidth > 900) {
+      if (['dashboard', 'daily'].includes(tab)) {
+        viewEl.style.display = 'flex';
+        viewEl.style.flexDirection = 'column';
+        viewEl.style.height = '100%';
+        viewEl.style.overflow = 'hidden';
+      } else {
+        viewEl.style.display = 'block';
+        viewEl.style.height = 'auto';
+        viewEl.style.overflow = 'auto';
+      }
     } else {
       viewEl.style.display = 'block';
-      viewEl.style.height = 'auto';
-      viewEl.style.overflow = 'auto';
     }
 
     const loaders = {
@@ -898,7 +854,7 @@ const App = {
 
     let html = '';
 
-    /* ---- Fund badges (Modern Ambient Glow) ---- */
+    /* ---- Fund badges ---- */
     if (cashbook) {
       html += `<div class="fund-badges">
         <div class="fund-badge blue">
@@ -916,13 +872,41 @@ const App = {
       </div>`;
     }
 
-    /* ---- KPI cards ---- */
-    html += '<div class="kpi-grid">';
-    html += `<div class="kpi-card"><div class="kpi-label">เงินคงเหลือรวม (รายงานประจำวัน)</div><div class="kpi-value">฿${App.fmt(data.dailyTotal)}</div><div class="kpi-sub">ณ วันที่ ${App.esc(data.dateThai)}</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">ยอดรวมทุกทะเบียน</div><div class="kpi-value">฿${App.fmt(data.summaryTotal)}</div><div class="kpi-sub">${summaryRows.length} ทะเบียนที่ใช้งาน</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">จำนวนบัญชีที่ใช้งาน</div><div class="kpi-value">${dailyLines.length}</div><div class="kpi-sub">บัญชีในรายงานประจำวัน</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">วันที่บันทึกล่าสุด</div><div class="kpi-value" style="font-size:18px">${App.esc(data.date)}</div><div class="kpi-sub">วันที่เคลื่อนไหวล่าสุด</div></div>`;
-    html += '</div>';
+    /* ---- Timeline KPIs ---- */
+    html += `<div class="dashboard-timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-label">เงินคงเหลือรวม (รายงานประจำวัน)</div>
+          <div class="timeline-value">฿${App.fmt(data.dailyTotal)}</div>
+          <div class="timeline-sub">ณ วันที่ ${App.esc(data.dateThai)}</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-label">ยอดรวมทุกทะเบียน</div>
+          <div class="timeline-value">฿${App.fmt(data.summaryTotal)}</div>
+          <div class="timeline-sub">${summaryRows.length} ทะเบียนที่ใช้งาน</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-label">จำนวนบัญชีที่ใช้งาน</div>
+          <div class="timeline-value">${dailyLines.length}</div>
+          <div class="timeline-sub">บัญชีในรายงานประจำวัน</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-label">วันที่บันทึกล่าสุด</div>
+          <div class="timeline-value" style="font-size:20px">${App.esc(data.date)}</div>
+          <div class="timeline-sub">วันที่เคลื่อนไหวล่าสุด</div>
+        </div>
+      </div>
+    </div>`;
 
     /* ---- Dashboard grid ---- */
     html += '<div class="dashboard-grid">';
@@ -1023,13 +1007,24 @@ const App = {
       const r = state.currentReport;
       const sizeClass = App.getSizeClass(r.lines.length);
 
-      html += '<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr); flex-shrink:0; margin-bottom:12px;">';
-      html += `<div class="kpi-card"><div class="kpi-label">ยอดเงินคงเหลือรวม</div><div class="kpi-value">฿${App.fmt(r.total)}</div><div class="kpi-sub">ณ วันที่ ${r.dateThai}</div></div>`;
-      html += `<div class="kpi-card"><div class="kpi-label">จำนวนบัญชี</div><div class="kpi-value">${r.lines.length}</div><div class="kpi-sub">รายการบัญชีที่ใช้งาน</div></div>`;
-      html += `<div class="kpi-card" style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
-        <div class="kpi-label">ไฟล์รายงาน PDF</div>
-        <button class="btn btn-success" style="margin-top:8px;" onclick="App.downloadPdf('${r.date}')" id="btn-download-pdf">📄 ดาวน์โหลด PDF</button>
+      /* เปลี่ยนจาก kpi-grid เป็น fund-badges */
+      html += '<div class="fund-badges" style="margin-bottom:12px; flex-shrink:0;">';
+      
+      html += `<div class="fund-badge blue">
+        <div class="badge-label"><span class="badge-icon">💰</span> ยอดเงินคงเหลือรวม</div>
+        <div class="badge-value">฿${App.fmt(r.total)}</div>
       </div>`;
+      
+      html += `<div class="fund-badge pink">
+        <div class="badge-label"><span class="badge-icon">📁</span> จำนวนบัญชี</div>
+        <div class="badge-value">${r.lines.length}</div>
+      </div>`;
+      
+      html += `<div class="fund-badge purple" style="padding: 10px 20px;">
+        <div class="badge-label"><span class="badge-icon">📄</span> ไฟล์รายงาน PDF</div>
+        <button class="btn btn-success" style="padding: 6px 14px; font-size: 12px;" onclick="App.downloadPdf('${r.date}')" id="btn-download-pdf">ดาวน์โหลด PDF</button>
+      </div>`;
+      
       html += '</div>';
 
       html += '<div class="card" style="padding:0; flex:1; min-height:0; display:flex; flex-direction:column;">';
@@ -1092,7 +1087,7 @@ const App = {
       App.toast('ไม่สามารถสร้าง PDF ได้: ' + err.message, 'error');
     } finally {
       if (btn) {
-        btn.innerHTML = '📄 ดาวน์โหลด PDF';
+        btn.innerHTML = 'ดาวน์โหลด PDF';
         btn.disabled = false;
       }
     }
