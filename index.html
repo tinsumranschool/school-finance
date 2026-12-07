@@ -337,7 +337,7 @@
     .actions-cell { white-space: nowrap; text-align: right; }
     .actions-cell .btn { margin-left: 6px; }
 
-    /* ----- Sticky Note (Post-it) ----- */
+    /* ----- Sticky Note ----- */
     .sticky-note-container {
       display: flex;
       justify-content: flex-end;
@@ -347,10 +347,8 @@
       background: #fef08a;
       color: #713f12;
       padding: 16px 20px;
-      border-radius: 2px 2px 20px 2px; /* Cute fold effect */
-      box-shadow: 
-        2px 4px 8px rgba(0, 0, 0, 0.1),
-        inset 0 0 40px rgba(255,255,255,0.4);
+      border-radius: 2px 2px 20px 2px;
+      box-shadow: 2px 4px 8px rgba(0,0,0,0.1), inset 0 0 40px rgba(255,255,255,0.4);
       max-width: 400px;
       font-family: 'Sarabun', sans-serif;
       transform: rotate(-1.5deg);
@@ -367,65 +365,37 @@
       position: absolute;
       top: -10px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) rotate(2deg);
       width: 60px;
       height: 20px;
       background: rgba(255, 255, 255, 0.5);
       border: 1px solid rgba(0,0,0,0.05);
       box-shadow: 0 1px 2px rgba(0,0,0,0.1);
       backdrop-filter: blur(2px);
-      transform: translateX(-50%) rotate(2deg);
     }
-    .sticky-note h4 {
-      font-size: 14px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed #ca8a04;
-      padding-bottom: 4px;
-      color: #854d0e;
-    }
-    .sticky-note ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      font-size: 13px;
-    }
-    .sticky-note li {
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .sticky-note .amount {
-      font-weight: 700;
-      color: #b45309;
-    }
+    .sticky-note h4 { font-size: 14px; font-weight: 800; margin-bottom: 8px; border-bottom: 1px dashed #ca8a04; padding-bottom: 4px; color: #854d0e; }
+    .sticky-note ul { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+    .sticky-note li { margin-bottom: 6px; display: flex; justify-content: space-between; gap: 10px; }
+    .sticky-note .amount { font-weight: 700; color: #b45309; }
 
-    /* =========================================
-       Responsive (Mobile) 
-       ========================================= */
+    /* Responsive */
     @media (max-width: 768px) {
       .topbar { flex-direction: column; gap: 10px; padding: 15px; }
       .brand { width: 100%; justify-content: center; font-size: 18px; }
       .nav-tabs { width: 100%; justify-content: flex-start; padding: 4px; }
       .nav-tabs button { padding: 6px 12px; font-size: 13px; }
       .container { padding: 12px; }
-      
       .dashboard-grid { grid-template-columns: 1fr; }
       .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
       .fund-badges { flex-direction: column; gap: 8px; }
       .fund-badge { min-width: 100%; padding: 12px; }
-      
       .card { padding: 16px; }
       .kpi-value { font-size: 22px; }
       .table-wrap { max-height: 65vh; overflow-y: auto; }
-      
       .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 12px; }
       .filter-bar { flex-direction: column; align-items: stretch; }
       .filter-bar .form-group { min-width: 100%; }
-      
       .card-header { flex-direction: column; align-items: flex-start !important; }
-      
       .sticky-note-container { justify-content: center; }
       .sticky-note { transform: rotate(0deg); max-width: 100%; width: 100%; }
     }
@@ -445,22 +415,19 @@
     <button data-tab="entry">📒 บันทึกรายการ</button>
     <button data-tab="ledger">📘 ทะเบียนคุม</button>
     <button data-tab="cashbook">📗 สมุดเงินสด</button>
+    <button data-tab="daily">📈 เงินคงเหลือประจำวัน</button>
   </div>
   <button class="btn-icon" onclick="App.refresh()" title="รีเฟรชข้อมูล">🔄</button>
 </nav>
 
 <main class="container">
-  <section id="view-dashboard" class="view">
-    <div id="dashboard-content" class="loading">
-      <div class="spinner"></div><br>กำลังโหลดข้อมูล...
-    </div>
-  </section>
-
+  <section id="view-dashboard" class="view"><div id="dashboard-content" class="loading"><div class="spinner"></div><br>กำลังโหลดข้อมูล...</div></section>
   <section id="view-settings" class="view" style="display:none"></section>
   <section id="view-payee" class="view" style="display:none"></section>
   <section id="view-entry" class="view" style="display:none"></section>
   <section id="view-ledger" class="view" style="display:none"></section>
   <section id="view-cashbook" class="view" style="display:none"></section>
+  <section id="view-daily" class="view" style="display:none"></section>
 </main>
 
 <div id="modal" class="modal" style="display:none">
@@ -486,6 +453,7 @@ const App = {
   entryOptions: null,
   filterOpts: null,
   ledgerFilters: null,
+  dailyDates: null,
 
   init() {
     document.querySelectorAll('.nav-tabs button').forEach(btn => {
@@ -507,7 +475,8 @@ const App = {
     const loaders = {
       dashboard: App.loadDashboard, settings: App.loadSettings,
       payee: App.loadPayee, entry: App.loadEntry,
-      ledger: App.loadLedger, cashbook: App.loadCashbook
+      ledger: App.loadLedger, cashbook: App.loadCashbook,
+      daily: App.loadDaily
     };
     try {
       if (loaders[tab]) loaders[tab]();
@@ -519,6 +488,7 @@ const App = {
     App.entryOptions = null;
     App.filterOpts = null;
     App.ledgerFilters = null;
+    App.dailyDates = null;
     App.go(App.current);
     App.toast('รีเฟรชข้อมูลล่าสุดแล้ว', 'success');
   },
@@ -528,6 +498,7 @@ const App = {
     App.entryOptions = null;
     App.filterOpts = null;
     App.ledgerFilters = null;
+    App.dailyDates = null;
   },
 
   toast(msg, type) {
@@ -564,7 +535,7 @@ const App = {
           if(script.parentNode) document.body.removeChild(script);
           reject(new Error('การเชื่อมต่อหมดเวลา (Timeout)'));
         }
-      }, 15000);
+      }, 30000); // เพิ่มเวลาเป็น 30 วินาทีเพื่อรอสร้าง PDF
 
       window[callbackName] = (data) => {
         clearTimeout(timeoutId);
@@ -644,21 +615,11 @@ const App = {
     el.className = '';
 
     let html = '';
-
     if (cashbook) {
       html += `<div class="fund-badges">
-        <div class="fund-badge blue">
-          <span>🏦 เงินงบประมาณ:</span>
-          <span style="font-size:18px; color:#1e3a8a">฿${App.fmt(cashbook.budget)}</span>
-        </div>
-        <div class="fund-badge pink">
-          <span>💼 เงินนอกงบ:</span>
-          <span style="font-size:18px; color:#831843">฿${App.fmt(cashbook.nonBudget)}</span>
-        </div>
-        <div class="fund-badge purple">
-          <span>🏛️ เงินแผ่นดิน:</span>
-          <span style="font-size:18px; color:#4c1d95">฿${App.fmt(cashbook.stateRev)}</span>
-        </div>
+        <div class="fund-badge blue"><span>🏦 เงินงบประมาณ:</span><span style="font-size:18px; color:#1e3a8a">฿${App.fmt(cashbook.budget)}</span></div>
+        <div class="fund-badge pink"><span>💼 เงินนอกงบ:</span><span style="font-size:18px; color:#831843">฿${App.fmt(cashbook.nonBudget)}</span></div>
+        <div class="fund-badge purple"><span>🏛️ เงินแผ่นดิน:</span><span style="font-size:18px; color:#4c1d95">฿${App.fmt(cashbook.stateRev)}</span></div>
       </div>`;
     }
 
@@ -670,8 +631,6 @@ const App = {
     html += '</div>';
 
     html += '<div class="dashboard-grid">';
-    
-    // Daily report
     html += '<div class="card">';
     html += `<div class="card-header"><div><div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div><div class="card-subtitle">${App.esc(data.dateThai)}</div></div></div>`;
     if (!(data.dailyLines || []).length) {
@@ -680,35 +639,16 @@ const App = {
       html += '<div class="table-wrap"><table><thead><tr><th>บัญชีธนาคาร</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>';
       data.dailyLines.forEach(l => {
         const parts = l.name.split(' ');
-        let bankName = '';
-        let accNo = '';
-        if (parts.length > 1) {
-          accNo = parts.pop();
-          bankName = parts.join(' ');
-        } else {
-          bankName = l.name;
-        }
-        
+        let bankName = ''; let accNo = '';
+        if (parts.length > 1) { accNo = parts.pop(); bankName = parts.join(' '); } else { bankName = l.name; }
         const logoPath = App.getBankLogo(l.name);
-        const logoHtml = logoPath 
-          ? `<img src="${logoPath}" class="bank-logo" alt="${App.esc(bankName)}" onerror="this.style.display='none'">`
-          : `<span style="font-size:20px">🏦</span>`;
-
-        html += `<tr>
-          <td>
-            <div class="bank-cell">
-              ${logoHtml}
-              <span class="bank-acc">${App.esc(accNo || bankName)}</span>
-            </div>
-          </td>
-          <td class="num">${App.fmt(l.amount)}</td>
-        </tr>`;
+        const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-logo" onerror="this.style.display='none'">` : `<span style="font-size:20px">🏦</span>`;
+        html += `<tr><td><div class="bank-cell">${logoHtml}<span class="bank-acc">${App.esc(accNo || bankName)}</span></div></td><td class="num">${App.fmt(l.amount)}</td></tr>`;
       });
       html += `</tbody><tfoot><tr style="background:rgba(255,255,255,0.9); font-weight:700;"><td>รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.dailyTotal)}</td></tr></tfoot></table></div>`;
     }
     html += '</div>';
 
-    // Summary
     html += '<div class="card">';
     html += `<div class="card-header" style="align-items: flex-end;"><div><div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div></div><div class="card-subtitle" style="margin:0;">ณ วันที่ ${App.esc(data.date)}</div></div>`;
     if (!(data.summaryRows || []).length) {
@@ -721,8 +661,113 @@ const App = {
       html += `</tbody><tfoot><tr style="background:rgba(255,255,255,0.9); font-weight:700;"><td colspan="3">รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.summaryTotal)}</td></tr></tfoot></table></div>`;
     }
     html += '</div></div>';
+    el.innerHTML = html;
+  },
+
+  /* ---------- DAILY REPORT (NEW) ---------- */
+  async loadDaily() {
+    const el = document.getElementById('view-daily');
+    if (App.tabData['daily']) {
+      App.renderDaily(App.tabData['daily']);
+      return;
+    }
+
+    el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
+    try {
+      let dates = App.dailyDates;
+      if (!dates) {
+        dates = await App.call('getDailyDates');
+        App.dailyDates = dates;
+      }
+      
+      if (dates.length === 0) {
+        el.innerHTML = '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูลการบันทึก</div>';
+        return;
+      }
+
+      const latestDate = dates[0];
+      const report = await App.call('getDailyReport', { date: latestDate });
+      
+      App.tabData['daily'] = { dates, currentReport: report, selectedDate: latestDate };
+      App.renderDaily(App.tabData['daily']);
+    } catch (err) {
+      el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+    }
+  },
+
+  renderDaily(state) {
+    const el = document.getElementById('view-daily');
+    
+    let html = '<div class="view-header"><h1>รายงานเงินคงเหลือประจำวัน</h1><p class="view-desc">เลือกวันที่เพื่อดูยอดคงเหลือและดาวน์โหลด PDF</p></div>';
+    
+    // แถบเลือกวันที่
+    html += '<div class="filter-bar" style="margin-bottom:24px; background:rgba(255,255,255,0.8);">';
+    html += '<div class="form-group" style="margin-bottom:0; min-width:300px;">';
+    html += '<label>เลือกวันที่</label>';
+    html += '<select class="form-control" id="daily-date-picker" onchange="App.changeDailyDate(this.value)">';
+    state.dates.forEach(d => {
+      const disp = d.split('-').reverse().join('/'); // yyyy-mm-dd -> dd/mm/yyyy
+      html += `<option value="${d}" ${state.selectedDate === d ? 'selected' : ''}>${disp}</option>`;
+    });
+    html += '</select></div></div>';
+
+    if (state.currentReport && !state.currentReport.error) {
+      const r = state.currentReport;
+      
+      html += '<div class="kpi-grid">';
+      html += `<div class="kpi-card"><div class="kpi-label">ยอดเงินคงเหลือรวม</div><div class="kpi-value">฿${App.fmt(r.total)}</div><div class="kpi-sub">ณ วันที่ ${r.dateThai}</div></div>`;
+      html += `<div class="kpi-card"><div class="kpi-label">จำนวนบัญชี</div><div class="kpi-value">${r.lines.length}</div><div class="kpi-sub">รายการบัญชีที่ใช้งาน</div></div>`;
+      
+      if (r.pdfUrl) {
+        html += `<div class="kpi-card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
+          <div class="kpi-label">ไฟล์รายงาน PDF</div>
+          <a href="${r.pdfUrl}" target="_blank" class="btn btn-success" style="margin-top:8px;">📄 ดาวน์โหลด PDF</a>
+        </div>`;
+      } else {
+        html += `<div class="kpi-card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; background:#fef2f2;">
+          <div class="kpi-label">ไฟล์รายงาน PDF</div>
+          <span style="color:#dc2626; font-size:12px; margin-top:8px;">ไม่พบไฟล์ PDF</span>
+        </div>`;
+      }
+      html += '</div>';
+
+      html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>บัญชีธนาคาร</th><th class="num">จำนวนเงินคงเหลือ</th></tr></thead><tbody>';
+      r.lines.forEach(l => {
+        const parts = l.name.split(' ');
+        let bankName = ''; let accNo = '';
+        if (parts.length > 1) { accNo = parts.pop(); bankName = parts.join(' '); } else { bankName = l.name; }
+        const logoPath = App.getBankLogo(l.name);
+        const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-logo" onerror="this.style.display='none'">` : `<span style="font-size:20px">🏦</span>`;
+        
+        html += `<tr>
+          <td><div class="bank-cell">${logoHtml}<span class="bank-acc">${App.esc(accNo || bankName)}</span></div></td>
+          <td class="num pos" style="font-weight:700;">${App.fmt(l.amount)}</td>
+        </tr>`;
+      });
+      html += `</tbody><tfoot><tr style="background:rgba(255,255,255,0.9); font-weight:700;"><td>รวมทั้งสิ้น</td><td class="num pos" style="font-size:16px;">฿${App.fmt(r.total)}</td></tr></tfoot></table></div></div>`;
+    } else {
+      html += `<div class="empty-state"><div class="icon">⚠️</div>ไม่สามารถดึงข้อมูลของวันนี้ได้</div>`;
+    }
 
     el.innerHTML = html;
+  },
+
+  async changeDailyDate(dateStr) {
+    if (!App.tabData['daily']) return;
+    const state = App.tabData['daily'];
+    state.selectedDate = dateStr;
+    
+    // แสดง loading ชั่วคราว
+    const tableWrap = document.querySelector('#view-daily .card');
+    if (tableWrap) tableWrap.innerHTML = '<div class="loading" style="padding:40px;"><div class="spinner"></div><br>กำลังโหลดข้อมูล...</div>';
+
+    try {
+      const report = await App.call('getDailyReport', { date: dateStr });
+      state.currentReport = report;
+      App.renderDaily(state);
+    } catch (err) {
+      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
+    }
   },
 
   /* ---------- SETTINGS ---------- */
@@ -1028,7 +1073,7 @@ const App = {
 
     try {
       await App.call('saveEntry', data);
-      App.closeModal(); App.toast('บันทึกรายการสำเร็จ', 'success');
+      App.closeModal(); App.toast('บันทึกและสร้าง PDF สำเร็จ!', 'success');
       App.markDirty(); App.loadEntry();
     } catch (err) { App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); }
   },
@@ -1037,7 +1082,7 @@ const App = {
     if (!confirm('ต้องการลบรายการนี้หรือไม่?')) return;
     try {
       await App.call('deleteEntry', { row });
-      App.toast('ลบรายการแล้ว', 'success');
+      App.toast('ลบรายการและอัปเดต PDF แล้ว', 'success');
       App.markDirty(); App.loadEntry();
     } catch (err) { App.toast('ไม่สามารถลบ: ' + err.message, 'error'); }
   },
@@ -1083,7 +1128,7 @@ const App = {
     opts.docTypes.forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`);
     html += `</select></div></div>`;
 
-    // --- คำนวณและแสดง Sticky Note ---
+    // คำนวณ Sticky Note
     let stickyNoteHtml = '';
     if (f.register && f.register !== 'ทั้งหมด' && entries) {
       const targetReg = String(f.register).trim();
@@ -1101,20 +1146,16 @@ const App = {
         const isLendToReg = allRegs.includes(eLendTo);
         const isRetToReg = allRegs.includes(eRetTo);
 
-        // 1. ทะเบียนที่เลือก ยืมคนอื่น (ทะเบียนอื่นให้ยืม)
         if (eLendTo === targetReg && e.lendAmt > 0 && isLendToReg) {
           borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
         }
-        // 2. ทะเบียนที่เลือก คืนให้ทะเบียนอื่น
         if (eReg === targetReg && eRetTo && e.retAmt > 0 && isRetToReg) {
           returnBorrowMap[eRetTo] = (returnBorrowMap[eRetTo] || 0) + e.retAmt;
         }
         
-        // 3. ทะเบียนที่เลือก ให้บุคคลภายนอกยืม
         if (eReg === targetReg && eLendTo && e.lendAmt > 0 && !isLendToReg) {
           lendToPeopleMap[eLendTo] = (lendToPeopleMap[eLendTo] || 0) + e.lendAmt;
         }
-        // 4. บุคคลภายนอกคืนให้ทะเบียนที่เลือก
         if (eReg === targetReg && eRetTo && e.retAmt > 0 && !isRetToReg) {
           returnFromPeopleMap[eRetTo] = (returnFromPeopleMap[eRetTo] || 0) + e.retAmt;
         }
@@ -1145,16 +1186,13 @@ const App = {
           <div class="sticky-note-container">
             <div class="sticky-note">
               <h4>📌 โน้ตกันลืม: ยอดค้างชำระ</h4>
-              <ul>
-                ${noteItems.join('')}
-              </ul>
+              <ul>${noteItems.join('')}</ul>
             </div>
           </div>
         `;
       }
     }
 
-    // แสดง Sticky Note ก่อน KPI Grid
     html += stickyNoteHtml;
 
     html += '<div class="kpi-grid" style="margin-bottom:24px;">';
