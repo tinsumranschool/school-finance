@@ -157,9 +157,9 @@
       padding: 24px;
       box-shadow: var(--shadow);
     }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
     .card-title { font-size: 16px; font-weight: 700; color: var(--primary); }
-    .card-subtitle { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+    .card-subtitle { font-size: 14px; color: var(--text-light); margin-top: 2px; font-weight: 500; }
 
     /* ----- KPI & Badges ----- */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
@@ -209,14 +209,31 @@
     .fund-badge.purple { border-left: 4px solid #8b5cf6; }
 
     /* ----- Dashboard Grid ----- */
-    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
 
     /* ----- Tables ----- */
     .table-wrap {
       overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border);
       background: rgba(255,255,255,0.6); width: 100%;
     }
+    /* ทำให้ตารางสรุปยอดเห็นครบทุกแถวโดยไม่ต้องสกรอลล์ข้างใน */
+    .dashboard-grid .table-wrap {
+      max-height: none; 
+      overflow-y: hidden;
+    }
+    /* ตรึงหัวตาราง (Sticky Header) */
+    .table-sticky {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .table-sticky thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f8fafc;
+      box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1);
+    }
+
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     thead { background: rgba(255,255,255,0.8); }
     th {
@@ -273,7 +290,6 @@
     .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74,122,181,0.15); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
-    @media (max-width: 640px) { .form-row, .form-row-3 { grid-template-columns: 1fr; } }
 
     /* ----- Modal ----- */
     .modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -314,7 +330,6 @@
     .badge-warning { background: #fef3c7; color: #92400e; }
     .badge-danger { background: #fee2e2; color: #991b1b; }
     .badge-info { background: #dbeafe; color: #1e40af; }
-    .badge-secondary { background: #f3f4f6; color: #4b5563; }
 
     .section { margin-bottom: 24px; }
     .section-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid rgba(74, 122, 181, 0.1); color: var(--primary); }
@@ -323,6 +338,36 @@
     .filter-bar label { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
     .actions-cell { white-space: nowrap; text-align: right; }
     .actions-cell .btn { margin-left: 6px; }
+    
+    .loan-alert { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+    .loan-alert h4 { color: #92400e; font-size: 14px; margin-bottom: 8px; font-weight: 700; }
+    .loan-alert ul { margin-left: 20px; color: #b45309; font-size: 13px; margin-bottom: 8px; }
+
+    /* =========================================
+       Responsive (Mobile) 
+       ========================================= */
+    @media (max-width: 768px) {
+      .topbar { flex-direction: column; gap: 10px; padding: 15px; }
+      .brand { width: 100%; justify-content: center; font-size: 18px; }
+      .nav-tabs { width: 100%; justify-content: flex-start; padding: 4px; }
+      .nav-tabs button { padding: 6px 12px; font-size: 13px; }
+      .container { padding: 12px; }
+      
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
+      .fund-badges { flex-direction: column; gap: 8px; }
+      .fund-badge { min-width: 100%; padding: 12px; }
+      
+      .card { padding: 16px; }
+      .kpi-value { font-size: 22px; }
+      .table-wrap { max-height: 65vh; overflow-y: auto; }
+      
+      .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 12px; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .filter-bar .form-group { min-width: 100%; }
+      
+      .card-header { flex-direction: column; align-items: flex-start !important; }
+    }
   </style>
 </head>
 <body>
@@ -376,7 +421,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbwC1e5VuS55QJNlPyDcpGkP
 
 const App = {
   current: 'dashboard',
-  tabData: {},       // แคชข้อมูลของแต่ละแท็บ
+  tabData: {}, 
   entryOptions: null,
   filterOpts: null,
   ledgerFilters: null,
@@ -418,7 +463,6 @@ const App = {
   },
 
   markDirty() {
-    // ล้างแคชเพื่อบังคับให้โหลดข้อมูลใหม่เมื่อมีการแก้ไข
     App.tabData = {};
     App.entryOptions = null;
     App.filterOpts = null;
@@ -512,7 +556,6 @@ const App = {
   async loadDashboard() {
     const el = document.getElementById('dashboard-content');
     
-    // ถ้ามีแคช ให้แสดงทันที
     if (App.tabData['dashboard']) {
       App.renderDashboard(App.tabData['dashboard'].data, App.tabData['dashboard'].cashbook);
       return;
@@ -541,7 +584,7 @@ const App = {
 
     let html = '';
 
-    // --- Badges (ย้ายขึ้นมาด้านบน) ---
+    // --- Badges ---
     if (cashbook) {
       html += `<div class="fund-badges">
         <div class="fund-badge blue">
@@ -609,7 +652,7 @@ const App = {
 
     // Summary
     html += '<div class="card">';
-    html += `<div class="card-header"><div><div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div><div class="card-subtitle">ณ วันที่ ${App.esc(data.date)}</div></div></div>`;
+    html += `<div class="card-header" style="align-items: flex-end;"><div><div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div></div><div class="card-subtitle" style="margin:0;">ณ วันที่ ${App.esc(data.date)}</div></div>`;
     if (!(data.summaryRows || []).length) {
       html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีทะเบียน</div>';
     } else {
@@ -665,7 +708,7 @@ const App = {
     html += '</div>';
 
     html += '<div class="card section"><div class="section-title">📚 ทะเบียนคุมเงิน</div>';
-    html += '<div class="table-wrap"><table><thead><tr><th>#</th><th>ชื่อทะเบียน</th><th>สมุดเล่ม</th><th>ประเภทเงิน</th><th class="num">ยอดยกมา</th></tr></thead><tbody>';
+    html += '<div class="table-wrap table-sticky"><table><thead><tr><th>#</th><th>ชื่อทะเบียน</th><th>สมุดเล่ม</th><th>ประเภทเงิน</th><th class="num">ยอดยกมา</th></tr></thead><tbody>';
     data.registers.forEach(r => {
       const inUse = r.book > 0;
       const style = inUse ? '' : 'opacity:0.5';
@@ -682,7 +725,7 @@ const App = {
     html += '</tbody></table></div></div>';
 
     html += '<div class="card section"><div class="section-title">🏦 สมุดบัญชีธนาคาร</div>';
-    html += '<div class="table-wrap"><table><thead><tr><th>เล่มที่</th><th>ชื่อบัญชี</th><th>สถานะ</th></tr></thead><tbody>';
+    html += '<div class="table-wrap table-sticky"><table><thead><tr><th>เล่มที่</th><th>ชื่อบัญชี</th><th>สถานะ</th></tr></thead><tbody>';
     data.banks.forEach(bk => {
       html += `<tr><td>${bk.num}</td>`;
       html += `<td><input class="form-control" data-bank="name" data-row="${bk.row}" value="${App.esc(bk.name)}"></td>`;
@@ -756,7 +799,7 @@ const App = {
     if (!list.length) {
       html += '<div class="card empty-state"><div class="icon">👥</div>ยังไม่มีข้อมูลคู่จ่าย</div>';
     } else {
-      html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>ชื่อ-นามสกุล</th><th>ชื่อร้าน</th><th>ที่อยู่</th><th>โทร</th><th></th></tr></thead><tbody>';
+      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>ชื่อ-นามสกุล</th><th>ชื่อร้าน</th><th>ที่อยู่</th><th>โทร</th><th></th></tr></thead><tbody>';
       list.forEach(p => {
         html += '<tr data-search="' + App.esc((p.name + ' ' + p.shop + ' ' + p.address + ' ' + p.phone).toLowerCase()) + '">';
         html += `<td>${App.esc(p.name) || '—'}</td><td>${App.esc(p.shop) || '—'}</td><td>${App.esc(p.address) || '—'}</td><td>${App.esc(p.phone) || '—'}</td>`;
@@ -829,7 +872,7 @@ const App = {
     if (!entries.length) {
       html += '<div class="card empty-state"><div class="icon">📒</div>ยังไม่มีรายการ</div>';
     } else {
-      html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr>';
+      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr>';
       html += '<th>วันที่</th><th>ทะเบียน / บัญชี</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th>';
       html += '<th class="num">รับ</th><th class="num">จ่าย</th><th>ชนิดรายการ</th><th>คู่จ่าย</th>';
       html += '<th>ให้...ยืม</th><th class="num">จำนวนที่ให้ยืม</th><th>คืนเงินให้...</th><th class="num">จำนวนที่คืน</th>';
@@ -870,7 +913,11 @@ const App = {
     html += '<div class="form-row">';
     html += `<div class="form-group"><label class="form-label">วันที่ *</label><input type="date" name="date" class="form-control" required value="${e.date || App.todayIso()}"></div>`;
     html += `<div class="form-group"><label class="form-label">ทะเบียน / บัญชี *</label><select name="reg" class="form-control" required><option value="">-- เลือก --</option>`;
-    opts.registers.forEach(r => html += `<option value="${App.esc(r.label)}" ${e.reg===r.label?'selected':''}>${App.esc(r.label)}</option>`);
+    
+    // กรองทะเบียนที่ว่าง (ลำดับ 12-20) ออก
+    const activeRegs = (opts.registers || []).filter(r => r.label && r.label.indexOf('(สำรอง)') === -1);
+    activeRegs.forEach(r => html += `<option value="${App.esc(r.label)}" ${e.reg===r.label?'selected':''}>${App.esc(r.label)}</option>`);
+    
     opts.banks.forEach(b => html += `<option value="${App.esc(b.label)}" ${e.reg===b.label?'selected':''}>🏦 ${App.esc(b.label)}</option>`);
     html += `</select></div></div>`;
 
@@ -950,15 +997,21 @@ const App = {
     try {
       const opts = App.filterOpts || (await App.call('getFilterOptions'));
       App.filterOpts = opts;
-      const data = await App.call('getLedger', App.ledgerFilters || {});
-      App.tabData['ledger'] = { opts, data };
-      App.renderLedger(opts, data);
+      
+      // ดึง getLedger และ getEntries มาใช้ควบคู่กันเพื่อคำนวณยอดค้าง (หาก GS ไม่ได้อัปเดต)
+      const [data, entries] = await Promise.all([
+        App.call('getLedger', App.ledgerFilters || {}),
+        App.call('getEntries')
+      ]);
+      
+      App.tabData['ledger'] = { opts, data, entries };
+      App.renderLedger(opts, data, entries);
     } catch (err) {
       el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
     }
   },
 
-  renderLedger(opts, data) {
+  renderLedger(opts, data, entries) {
     const el = document.getElementById('view-ledger');
     const f = App.ledgerFilters || {};
     let html = '<div class="view-header"><h1>ทะเบียนคุมเงิน</h1><p class="view-desc">รายการเคลื่อนไหวแยกตามทะเบียน พร้อมยอดคงเหลือ</p></div>';
@@ -974,6 +1027,45 @@ const App = {
     opts.docTypes.forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`);
     html += `</select></div></div>`;
 
+    // คำนวณยอดค้างจ่าย (ถ้าเลือกทะเบียนเจาะจง)
+    if (f.register && f.register !== 'ทั้งหมด') {
+      let pendingBorrow = 0;
+      let pendingLend = [];
+      
+      if (data.pendingBorrowFromOthers !== undefined) {
+        // ถ้า GS อัปเดตแล้วให้ใช้ค่านี้เลย
+        pendingBorrow = data.pendingBorrowFromOthers;
+        pendingLend = data.pendingLendToPeople || [];
+      } else if (entries) {
+        // Fallback คำนวณจาก Entries ในกรณี GS ยังเป็นเวอร์ชันเก่า
+        const regEntries = entries.filter(e => e.reg === f.register);
+        regEntries.forEach(e => {
+          if (e.lendTo && e.lendAmt > 0) {
+            const isReg = (opts.registers || []).includes(e.lendTo);
+            if (isReg) pendingBorrow += e.lendAmt;
+            else pendingLend.push({ name: e.lendTo, amount: e.lendAmt });
+          }
+        });
+      }
+
+      if (pendingBorrow > 0 || pendingLend.length > 0) {
+        html += '<div class="loan-alert">';
+        html += '<h4>🔔 ข้อมูลการยืม-คืนของทะเบียนนี้</h4>';
+        if (pendingBorrow > 0) {
+          html += `<div style="color:#dc2626; margin-bottom:6px;">- มียอดค้างชำระที่ยืมจากทะเบียนอื่น: <b>฿${App.fmt(pendingBorrow)}</b></div>`;
+        }
+        if (pendingLend.length > 0) {
+          html += '<div style="color:#2563eb; margin-top:8px;">- รายชื่อบุคคลที่ยืมเงินจากทะเบียนนี้:</div>';
+          html += '<ul>';
+          pendingLend.forEach(p => {
+            html += `<li>${App.esc(p.name)}: ฿${App.fmt(p.amount)}</li>`;
+          });
+          html += '</ul>';
+        }
+        html += '</div>';
+      }
+    }
+
     html += '<div class="kpi-grid" style="margin-bottom:24px">';
     html += `<div class="kpi-card"><div class="kpi-label">ยอดยกมา</div><div class="kpi-value">฿${App.fmt(data.opening)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมรับ</div><div class="kpi-value pos">+฿${App.fmt(data.totalIn)}</div></div>`;
@@ -983,7 +1075,7 @@ const App = {
     if (!data.rows.length) {
       html += '<div class="card empty-state"><div class="icon">📘</div>ไม่พบรายการตามเงื่อนไข</div>';
     } else {
-      html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">คงเหลือ</th></tr></thead><tbody>';
+      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">คงเหลือ</th></tr></thead><tbody>';
       data.rows.forEach(r => {
         html += `<tr><td>${App.esc(r.dateDisplay)}</td><td>${App.esc(r.register)}</td><td>${App.esc(r.type)}</td><td>${App.esc(r.docNo)}</td><td>${App.esc(r.item)}</td><td>${App.esc(r.payee)}</td>`;
         html += `<td class="num pos">${r.inAmt ? App.fmt(r.inAmt) : ''}</td><td class="num neg">${r.outAmt ? App.fmt(r.outAmt) : ''}</td><td class="num"><b>${App.fmt(r.balance)}</b></td></tr>`;
@@ -995,7 +1087,7 @@ const App = {
 
   applyLedgerFilter() {
     App.ledgerFilters = { fund: document.getElementById('l-fund').value, register: document.getElementById('l-reg').value, docType: document.getElementById('l-doc').value };
-    delete App.tabData['ledger']; // ล้างแคชเมื่อเปลี่ยนตัวกรอง
+    delete App.tabData['ledger'];
     App.loadLedger();
   },
 
@@ -1032,7 +1124,7 @@ const App = {
     if (!data.rows.length) {
       html += '<div class="card empty-state"><div class="icon">📗</div>ยังไม่มีรายการ</div>';
     } else {
-      html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th>ประเภทเงิน</th></tr></thead><tbody>';
+      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th>ประเภทเงิน</th></tr></thead><tbody>';
       data.rows.forEach(r => {
         const s = (r.register + ' ' + r.item + ' ' + r.payee + ' ' + r.docNo).toLowerCase();
         const fundLabel = r.isInterest === 1 ? 'รายได้แผ่นดิน' : r.fundType;
