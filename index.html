@@ -182,7 +182,7 @@
     .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 12px; color: #94a3b8; margin-top: 6px; }
 
-    /* ----- Fund Badges (Updated) ----- */
+    /* ----- Fund Badges ----- */
     .fund-badges {
       display: flex;
       gap: 16px;
@@ -214,7 +214,7 @@
     .fund-badge .label-text { font-size: 13px; color: var(--text-light); white-space: nowrap; }
     .fund-badge .value-text { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-    /* ----- Dashboard Grid (Updated) ----- */
+    /* ----- Dashboard Grid ----- */
     .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
 
     /* ----- Tables ----- */
@@ -250,12 +250,56 @@
     .pos { color: #059669; }
     .neg { color: #dc2626; }
 
-    /* ปรับแต่งตาราง Daily (ซ้าย) ให้กระชับ */
-    .daily-table-wrap table { table-layout: auto; }
-    .daily-table-wrap th:last-child, .daily-table-wrap td:last-child { text-align: right; width: 120px; }
-    
-    /* ปรับแต่งตาราง Summary (ขวา) ให้กระชับ */
-    .summary-table td, .summary-table th { padding: 9px 16px; font-size: 13px; }
+    /* ตารางรายงานเงินคงเหลือประจำวัน (ซ้าย) */
+    .daily-table-wrap {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .daily-table-wrap table {
+      table-layout: fixed;
+      height: 100%; /* ทำให้ตารางยืดเต็มพื้นที่ */
+      width: 100%;
+    }
+    .daily-table-wrap th:first-child, 
+    .daily-table-wrap td:first-child {
+      width: 65%;
+    }
+    .daily-table-wrap th:last-child, 
+    .daily-table-wrap td:last-child {
+      width: 35%;
+      text-align: right;
+    }
+    /* ขยายขนาดรูปและตัวเลข */
+    .daily-table-wrap .bank-logo {
+      height: 36px;
+      max-width: 80px;
+    }
+    .daily-table-wrap .bank-acc {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .daily-table-wrap .num {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    /* ดัน Total ลงล่างสุด */
+    .daily-table-wrap tbody {
+      height: 100%;
+    }
+    .daily-table-wrap tfoot {
+      vertical-align: bottom;
+    }
+
+    /* ตารางสรุปยอดคงเหลือทุกทะเบียน (ขวา) */
+    .summary-table td, .summary-table th {
+      padding: 9px 16px;
+      font-size: 13.5px;
+    }
+    .summary-table .num {
+      font-size: 14px;
+      font-weight: 700;
+    }
 
     /* ----- Bank Logos ----- */
     .bank-cell { display: flex; align-items: center; gap: 12px; }
