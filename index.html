@@ -12,12 +12,11 @@
       --primary: #4a7ab5;
       --primary-light: #7ca6d9;
       --secondary: #e98aa8;
-      --secondary-light: #f5b8cb;
-      --text-dark: #2c3e50;
-      --text-light: #6b7280;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
       --bg-card: rgba(255, 255, 255, 0.85);
-      --glass-border: rgba(255, 255, 255, 0.5);
-      --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+      --glass-border: rgba(255, 255, 255, 0.6);
+      --shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,54 +26,124 @@
       color: var(--text-dark);
       font-size: 14px;
       line-height: 1.5;
-      background: linear-gradient(-45deg, #e0eafc, #cfdef3, #fce4ec, #f8bbd0);
-      background-size: 400% 400%;
-      animation: gradientBG 15s ease infinite;
+      background-color: #f0f4f8;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    @keyframes gradientBG {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    /* Animated Background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: 
+        radial-gradient(circle at 10% 20%, rgba(74, 122, 181, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(233, 138, 168, 0.12) 0%, transparent 40%),
+        linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      z-index: -1;
+      animation: bgPulse 15s infinite alternate;
+    }
+    @keyframes bgPulse {
+      0% { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.05); opacity: 1; }
     }
 
-    /* ----- Topbar ----- */
+    /* ----- Topbar (Glassmorphism) ----- */
     .topbar {
-      background: var(--bg-card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.8);
       padding: 12px 24px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+      transition: all 0.3s ease;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--primary); white-space: nowrap; }
-    .brand-icon { font-size: 22px; }
-    .nav-tabs { display: flex; gap: 6px; flex: 1; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+    .brand-logo {
+      height: 42px;
+      width: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border: 2px solid #fff;
+      background: #fff;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(10px);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
     .nav-tabs::-webkit-scrollbar { height: 0; }
     .nav-tabs button {
-      border: none; background: transparent; padding: 8px 16px; border-radius: 999px;
-      font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-light);
-      cursor: pointer; white-space: nowrap; transition: all 0.2s ease;
+      border: none;
+      background: transparent;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .nav-tabs button:hover { background: rgba(0,0,0,0.04); color: var(--primary); }
-    .nav-tabs button.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(74, 122, 181, 0.3); }
+    .nav-tabs button:hover {
+      color: var(--primary);
+      background: rgba(255,255,255,0.8);
+    }
+    .nav-tabs button.active {
+      background: linear-gradient(135deg, var(--primary) 0%, #3a628f 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(74, 122, 181, 0.3);
+      transform: translateY(-1px);
+    }
     .btn-icon {
-      border: 1px solid var(--glass-border); background: #fff; width: 36px; height: 36px;
-      border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;
-      transition: all 0.2s;
+      border: none;
+      background: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: all 0.3s;
+      color: var(--primary);
     }
-    .btn-icon:hover { background: var(--primary-light); color: #fff; transform: rotate(180deg); }
+    .btn-icon:hover {
+      transform: rotate(180deg) scale(1.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
 
     /* ----- Layout ----- */
     .container { max-width: 98%; width: 100%; margin: 0 auto; padding: 24px 20px 60px; }
-    .view-header { margin-bottom: 24px; }
+    .view-header { margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; }
     .view-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; color: var(--primary); }
     .view-desc { color: var(--text-light); font-size: 14px; }
 
@@ -87,13 +156,12 @@
       border-radius: 16px;
       padding: 24px;
       box-shadow: var(--shadow);
-      transition: transform 0.2s;
     }
     .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
     .card-title { font-size: 16px; font-weight: 700; color: var(--primary); }
     .card-subtitle { font-size: 13px; color: var(--text-light); margin-top: 2px; }
 
-    /* ----- KPI ----- */
+    /* ----- KPI & Badges ----- */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .kpi-card {
       background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.6) 100%);
@@ -110,7 +178,35 @@
     }
     .kpi-label { font-size: 13px; color: var(--text-light); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
     .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 12px; color: #9ca3af; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+
+    /* ----- Fund Badges ----- */
+    .fund-badges {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .fund-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      transition: transform 0.2s;
+      flex: 1;
+      min-width: 240px;
+    }
+    .fund-badge:hover { transform: translateY(-2px); }
+    .fund-badge.blue { border-left: 4px solid #3b82f6; }
+    .fund-badge.pink { border-left: 4px solid #ec4899; }
+    .fund-badge.purple { border-left: 4px solid #8b5cf6; }
 
     /* ----- Dashboard Grid ----- */
     .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -119,18 +215,18 @@
     /* ----- Tables ----- */
     .table-wrap {
       overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border);
-      background: rgba(255,255,255,0.5); width: 100%;
+      background: rgba(255,255,255,0.6); width: 100%;
     }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    thead { background: rgba(255,255,255,0.7); }
+    thead { background: rgba(255,255,255,0.8); }
     th {
-      text-align: left; padding: 12px 16px; font-weight: 700; font-size: 12px;
+      text-align: left; padding: 14px 16px; font-weight: 700; font-size: 12px;
       color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;
-      border-bottom: 2px solid rgba(74, 122, 181, 0.2); white-space: nowrap;
+      border-bottom: 2px solid rgba(74, 122, 181, 0.15); white-space: nowrap;
     }
-    td { padding: 12px 16px; border-bottom: 1px solid rgba(0,0,0,0.04); vertical-align: middle; }
+    td { padding: 14px 16px; border-bottom: 1px solid rgba(0,0,0,0.04); vertical-align: middle; }
     tbody tr { transition: background 0.2s; }
-    tbody tr:hover { background: rgba(255,255,255,0.8); }
+    tbody tr:hover { background: rgba(255,255,255,0.9); }
     tbody tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     .pos { color: #059669; }
@@ -140,18 +236,6 @@
     .bank-cell { display: flex; align-items: center; gap: 12px; }
     .bank-logo { height: 28px; max-width: 60px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .bank-acc { font-family: monospace; font-size: 14px; font-weight: 600; color: var(--text-dark); }
-
-    /* ----- Badges (Funds) ----- */
-    .fund-badges { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
-    .fund-badge {
-      display: flex; align-items: center; gap: 8px;
-      padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 13px;
-      border: 1px solid transparent;
-    }
-    .fund-badge.blue { background: #e3f2fd; color: #1565c0; border-color: #bbdefb; }
-    .fund-badge.pink { background: #fce4ec; color: #c2185b; border-color: #f8bbd0; }
-    .fund-badge.purple { background: #f3e5f5; color: #7b1fa2; border-color: #e1bee7; }
-    .fund-badge span { font-size: 15px; font-variant-numeric: tabular-nums; }
 
     /* ----- Buttons ----- */
     .btn {
@@ -244,7 +328,10 @@
 <body>
 
 <nav class="topbar">
-  <div class="brand"><span class="brand-icon">📚</span><span>ระบบบัญชีโรงเรียน</span></div>
+  <div class="brand">
+    <img src="รูปธนาคาร/tinsamran.jpg" class="brand-logo" alt="Logo" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>'">
+    <span>ระบบบัญชีโรงเรียน</span>
+  </div>
   <div class="nav-tabs">
     <button data-tab="dashboard" class="active">📊 แดชบอร์ด</button>
     <button data-tab="settings">⚙️ ตั้งค่า</button>
@@ -258,10 +345,6 @@
 
 <main class="container">
   <section id="view-dashboard" class="view">
-    <div class="view-header">
-      <h1>แดชบอร์ดภาพรวม</h1>
-      <p class="view-desc">สรุปสถานะการเงินของโรงเรียนจากชีตข้อมูลล่าสุด</p>
-    </div>
     <div id="dashboard-content" class="loading">
       <div class="spinner"></div><br>กำลังโหลดข้อมูล...
     </div>
@@ -289,15 +372,14 @@
 <div id="toast" class="toast"></div>
 
 <script>
-// URL ที่ได้จากการ Deploy ของคุณ
 const API_URL = 'https://script.google.com/macros/s/AKfycbwC1e5VuS55QJNlPyDcpGkPPom-y7VAOZhszKsk_2CvqfB63SykDf-BZIzcpMnWTtO5nA/exec';
 
 const App = {
   current: 'dashboard',
-  cache: {},
+  tabData: {},       // แคชข้อมูลของแต่ละแท็บ
   entryOptions: null,
-  loadedTabs: {},       // เก็บสถานะว่าโหลดแท็บไหนไปแล้วบ้าง
-  needsRefresh: true,   // ตัวบอกว่าต้องโหลดข้อมูลใหม่หรือไม่
+  filterOpts: null,
+  ledgerFilters: null,
 
   init() {
     document.querySelectorAll('.nav-tabs button').forEach(btn => {
@@ -316,9 +398,6 @@ const App = {
     document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
     document.getElementById('view-' + tab).style.display = 'block';
 
-    // ถ้าโหลดแท็บนี้แล้ว และไม่มีการอัปเดตข้อมูล ให้ข้ามการโหลด
-    if (App.loadedTabs[tab] && !App.needsRefresh) return;
-
     const loaders = {
       dashboard: App.loadDashboard, settings: App.loadSettings,
       payee: App.loadPayee, entry: App.loadEntry,
@@ -326,24 +405,24 @@ const App = {
     };
     try {
       if (loaders[tab]) loaders[tab]();
-      App.loadedTabs[tab] = true;
-    }
-    catch (err) { App.toast('เกิดข้อผิดพลาด: ' + err.message, 'error'); }
+    } catch (err) { App.toast('เกิดข้อผิดพลาด: ' + err.message, 'error'); }
   },
 
   refresh() {
-    App.cache = {};
+    App.tabData = {};
     App.entryOptions = null;
-    App.loadedTabs = {};       // ล้างประวัติการโหลด
-    App.needsRefresh = true;   // บังคับให้โหลดใหม่
+    App.filterOpts = null;
+    App.ledgerFilters = null;
     App.go(App.current);
     App.toast('รีเฟรชข้อมูลล่าสุดแล้ว', 'success');
   },
 
   markDirty() {
-    // เรียกใช้ฟังก์ชันนี้เมื่อมีการแก้ไข/ลบ/เพิ่มข้อมูล
-    App.needsRefresh = true;
-    App.loadedTabs = {};
+    // ล้างแคชเพื่อบังคับให้โหลดข้อมูลใหม่เมื่อมีการแก้ไข
+    App.tabData = {};
+    App.entryOptions = null;
+    App.filterOpts = null;
+    App.ledgerFilters = null;
   },
 
   toast(msg, type) {
@@ -407,17 +486,16 @@ const App = {
     });
   },
 
-  // ---- ฟังก์ชันช่วยดึงโลโก้ธนาคาร ----
   getBankLogo(name) {
     if (!name) return '';
     if (name.includes('กรุงไทย')) return 'รูปธนาคาร/ธนาคารกรุงไทย.png';
     if (name.includes('กรุงเทพ')) return 'รูปธนาคาร/ธนาคารกรุงเทพ.png';
     if (name.includes('กสิกร')) return 'รูปธนาคาร/ธนาคารกสิกรไทย.png';
     if (name.includes('กรุงศรี')) return 'รูปธนาคาร/ธนาคารกรุงศรี.png';
-    if (name.includes('ทหารไทย')) return 'รูปธนาคาร/ธนาคารทหารไทย.png';
+    if (name.includes('ทหารไทย') || name.includes('ttb')) return 'รูปธนาคาร/ธนาคารทหารไทย.png';
     if (name.includes('ออมสิน')) return 'รูปธนาคาร/ธนาคารออมสิน.png';
     if (name.includes('เกียรตินาคิน')) return 'รูปธนาคาร/ธนาคารเกียรตินาคินภัทร.png';
-    if (name.includes('ไทยพาณิชย์')) return 'รูปธนาคาร/ธนาคารไทยพาณิชย์.png';
+    if (name.includes('ไทยพาณิชย์') || name.includes('scb')) return 'รูปธนาคาร/ธนาคารไทยพาณิชย์.png';
     if (name.includes('ธกส') || name.includes('ธ.ก.ส.')) return 'รูปธนาคาร/ธนาคารธกส.png';
     return ''; 
   },
@@ -433,14 +511,21 @@ const App = {
   /* ---------- DASHBOARD ---------- */
   async loadDashboard() {
     const el = document.getElementById('dashboard-content');
+    
+    // ถ้ามีแคช ให้แสดงทันที
+    if (App.tabData['dashboard']) {
+      App.renderDashboard(App.tabData['dashboard'].data, App.tabData['dashboard'].cashbook);
+      return;
+    }
+
     el.className = 'loading';
     el.innerHTML = '<div class="spinner"></div><br>กำลังโหลดข้อมูล...';
     try {
-      // ดึงข้อมูลทั้ง Dashboard และ Cashbook พร้อมกัน
       const [data, cashbook] = await Promise.all([
         App.call('getDashboard'),
         App.call('getCashbook')
       ]);
+      App.tabData['dashboard'] = { data, cashbook };
       App.renderDashboard(data, cashbook);
     } catch (err) {
       el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div>
@@ -454,13 +539,35 @@ const App = {
     const el = document.getElementById('dashboard-content');
     el.className = '';
 
-    let html = '<div class="kpi-grid">';
+    let html = '';
+
+    // --- Badges (ย้ายขึ้นมาด้านบน) ---
+    if (cashbook) {
+      html += `<div class="fund-badges">
+        <div class="fund-badge blue">
+          <span>🏦 เงินงบประมาณ:</span>
+          <span style="font-size:18px; color:#1e3a8a">฿${App.fmt(cashbook.budget)}</span>
+        </div>
+        <div class="fund-badge pink">
+          <span>💼 เงินนอกงบ:</span>
+          <span style="font-size:18px; color:#831843">฿${App.fmt(cashbook.nonBudget)}</span>
+        </div>
+        <div class="fund-badge purple">
+          <span>🏛️ เงินแผ่นดิน:</span>
+          <span style="font-size:18px; color:#4c1d95">฿${App.fmt(cashbook.stateRev)}</span>
+        </div>
+      </div>`;
+    }
+
+    // --- KPI Grid ---
+    html += '<div class="kpi-grid">';
     html += `<div class="kpi-card"><div class="kpi-label">เงินคงเหลือรวม (รายงานประจำวัน)</div><div class="kpi-value">฿${App.fmt(data.dailyTotal)}</div><div class="kpi-sub">ณ วันที่ ${App.esc(data.dateThai)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">ยอดรวมทุกทะเบียน</div><div class="kpi-value">฿${App.fmt(data.summaryTotal)}</div><div class="kpi-sub">${(data.summaryRows || []).length} ทะเบียนที่ใช้งาน</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">จำนวนบัญชีที่ใช้งาน</div><div class="kpi-value">${(data.dailyLines || []).length}</div><div class="kpi-sub">บัญชีในรายงานประจำวัน</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">วันที่บันทึกล่าสุด</div><div class="kpi-value" style="font-size:20px">${App.esc(data.date)}</div><div class="kpi-sub">วันที่เคลื่อนไหวล่าสุด</div></div>`;
     html += '</div>';
 
+    // --- Tables ---
     html += '<div class="dashboard-grid">';
     
     // Daily report
@@ -471,18 +578,17 @@ const App = {
     } else {
       html += '<div class="table-wrap"><table><thead><tr><th>บัญชีธนาคาร</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>';
       data.dailyLines.forEach(l => {
-        // แยกชื่อธนาคารและเลขบัญชี
         const parts = l.name.split(' ');
         let bankName = '';
         let accNo = '';
         if (parts.length > 1) {
-          accNo = parts.pop(); // ตัวสุดท้ายคือเลขบัญชี
-          bankName = parts.join(' '); // ที่เหลือคือชื่อธนาคาร
+          accNo = parts.pop();
+          bankName = parts.join(' ');
         } else {
           bankName = l.name;
         }
         
-        const logoPath = App.getBankLogo(bankName);
+        const logoPath = App.getBankLogo(l.name);
         const logoHtml = logoPath 
           ? `<img src="${logoPath}" class="bank-logo" alt="${App.esc(bankName)}" onerror="this.style.display='none'">`
           : `<span style="font-size:20px">🏦</span>`;
@@ -498,15 +604,6 @@ const App = {
         </tr>`;
       });
       html += `</tbody><tfoot><tr style="background:rgba(255,255,255,0.9); font-weight:700;"><td>รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.dailyTotal)}</td></tr></tfoot></table></div>`;
-      
-      // --- Badges ยอดคงเหลือ 3 กองทุน ---
-      if (cashbook) {
-        html += `<div class="fund-badges">
-          <div class="fund-badge blue">🏦 เงินงบประมาณ: <span>฿${App.fmt(cashbook.budget)}</span></div>
-          <div class="fund-badge pink">💼 เงินนอกงบ: <span>฿${App.fmt(cashbook.nonBudget)}</span></div>
-          <div class="fund-badge purple">🏛️ เงินแผ่นดิน: <span>฿${App.fmt(cashbook.stateRev)}</span></div>
-        </div>`;
-      }
     }
     html += '</div>';
 
@@ -530,9 +627,15 @@ const App = {
   /* ---------- SETTINGS ---------- */
   async loadSettings() {
     const el = document.getElementById('view-settings');
+    if (App.tabData['settings']) {
+      App.renderSettings(App.tabData['settings']);
+      return;
+    }
+
     el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       const data = await App.call('getSettings');
+      App.tabData['settings'] = data;
       App.renderSettings(data);
     } catch (err) {
       el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
@@ -629,9 +732,15 @@ const App = {
   /* ---------- PAYEE ---------- */
   async loadPayee() {
     const el = document.getElementById('view-payee');
+    if (App.tabData['payee']) {
+      App.renderPayee(App.tabData['payee']);
+      return;
+    }
+
     el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       const list = await App.call('getPayees');
+      App.tabData['payee'] = list;
       App.renderPayee(list);
     } catch (err) {
       el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
@@ -692,6 +801,11 @@ const App = {
   /* ---------- ENTRY ---------- */
   async loadEntry() {
     const el = document.getElementById('view-entry');
+    if (App.tabData['entry']) {
+      App.renderEntry(App.tabData['entry']);
+      return;
+    }
+
     el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       const [entries, opts] = await Promise.all([
@@ -699,6 +813,7 @@ const App = {
         App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions')
       ]);
       App.entryOptions = opts;
+      App.tabData['entry'] = entries;
       App.renderEntry(entries);
     } catch (err) {
       el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
@@ -714,7 +829,6 @@ const App = {
     if (!entries.length) {
       html += '<div class="card empty-state"><div class="icon">📒</div>ยังไม่มีรายการ</div>';
     } else {
-      // ขยายตารางให้เต็มจอ
       html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr>';
       html += '<th>วันที่</th><th>ทะเบียน / บัญชี</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th>';
       html += '<th class="num">รับ</th><th class="num">จ่าย</th><th>ชนิดรายการ</th><th>คู่จ่าย</th>';
@@ -827,11 +941,17 @@ const App = {
   /* ---------- LEDGER ---------- */
   async loadLedger() {
     const el = document.getElementById('view-ledger');
+    if (App.tabData['ledger']) {
+      App.renderLedger(App.tabData['ledger'].opts, App.tabData['ledger'].data);
+      return;
+    }
+
     el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       const opts = App.filterOpts || (await App.call('getFilterOptions'));
       App.filterOpts = opts;
       const data = await App.call('getLedger', App.ledgerFilters || {});
+      App.tabData['ledger'] = { opts, data };
       App.renderLedger(opts, data);
     } catch (err) {
       el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
@@ -875,15 +995,22 @@ const App = {
 
   applyLedgerFilter() {
     App.ledgerFilters = { fund: document.getElementById('l-fund').value, register: document.getElementById('l-reg').value, docType: document.getElementById('l-doc').value };
+    delete App.tabData['ledger']; // ล้างแคชเมื่อเปลี่ยนตัวกรอง
     App.loadLedger();
   },
 
   /* ---------- CASHBOOK ---------- */
   async loadCashbook() {
     const el = document.getElementById('view-cashbook');
+    if (App.tabData['cashbook']) {
+      App.renderCashbook(App.tabData['cashbook']);
+      return;
+    }
+
     el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       const data = await App.call('getCashbook');
+      App.tabData['cashbook'] = data;
       App.renderCashbook(data);
     } catch (err) {
       el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
