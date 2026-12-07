@@ -211,24 +211,22 @@ const App = {
     return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   },
 
-  // ใช้ JSONP เพื่อเลี่ยงการบล็อก CORS
   async call(action, payload = {}) {
     return new Promise((resolve, reject) => {
       const callbackName = 'gas_cb_' + Math.floor(Math.random() * 1000000);
-      
       const script = document.createElement('script');
       
       const timeoutId = setTimeout(() => {
         if (window[callbackName]) {
           delete window[callbackName];
-          document.body.removeChild(script);
+          if(script.parentNode) document.body.removeChild(script);
           reject(new Error('การเชื่อมต่อหมดเวลา (Timeout)'));
         }
       }, 15000);
 
       window[callbackName] = (data) => {
         clearTimeout(timeoutId);
-        document.body.removeChild(script);
+        if(script.parentNode) document.body.removeChild(script);
         delete window[callbackName];
         if (data.error) reject(new Error(data.error));
         else resolve(data);
@@ -242,7 +240,7 @@ const App = {
       script.src = url;
       script.onerror = () => {
         clearTimeout(timeoutId);
-        document.body.removeChild(script);
+        if(script.parentNode) document.body.removeChild(script);
         delete window[callbackName];
         reject(new Error('ไม่สามารถเชื่อมต่อหลังบ้านได้'));
       };
@@ -270,7 +268,7 @@ const App = {
     } catch (err) {
       el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div>
         <b>ไม่สามารถโหลดได้:</b> ${App.esc(err.message)}<br><br>
-        <span style="font-size:12px;color:#dc2626">*หากยังขึ้นแบบนี้ กรุณาตรวจสอบว่าได้ Deploy เวอร์ชันล่าสุดแล้วหรือยังครับ</span>
+        <span style="font-size:12px;color:#dc2626">*หากขึ้นแบบนี้ กรุณาตรวจสอบว่าได้ Deploy เวอร์ชันล่าสุดแล้วหรือยังครับ</span>
       </div>`;
     }
   },
@@ -289,7 +287,7 @@ const App = {
     html += '<div class="dashboard-grid">';
     // Daily report
     html += '<div class="card">';
-    html += '<div class="card-header"><div><div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div><div class="card-subtitle">' + App.esc(data.dateThai) + '</div></div></div>';
+    html += `<div class="card-header"><div><div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div><div class="card-subtitle">${App.esc(data.dateThai)}</div></div></div>`;
     if (!(data.dailyLines || []).length) {
       html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูล</div>';
     } else {
@@ -297,13 +295,14 @@ const App = {
       data.dailyLines.forEach(l => {
         html += `<tr><td>${App.esc(l.name)}</td><td class="num">${App.fmt(l.amount)}</td></tr>`;
       });
-      html += '</tbody><tfoot><tr style="background:#f0fdf4;font-weight:700"><td>รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.dailyTotal)}</td></tr></tfoot></table></div>';
+      // ใช้ Backtick (`) ตรงบรรทัดนี้เพื่อให้ประมวลผลยอดรวม
+      html += `</tbody><tfoot><tr style="background:#f0fdf4;font-weight:700"><td>รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.dailyTotal)}</td></tr></tfoot></table></div>`;
     }
     html += '</div>';
 
     // Summary
     html += '<div class="card">';
-    html += '<div class="card-header"><div><div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div><div class="card-subtitle">ณ วันที่ ' + App.esc(data.date) + '</div></div></div>';
+    html += `<div class="card-header"><div><div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div><div class="card-subtitle">ณ วันที่ ${App.esc(data.date)}</div></div></div>`;
     if (!(data.summaryRows || []).length) {
       html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีทะเบียน</div>';
     } else {
@@ -311,7 +310,8 @@ const App = {
       data.summaryRows.forEach(r => {
         html += `<tr><td>${App.esc(r.code)}</td><td>${App.esc(r.name)}</td><td class="num">${App.fmt(r.opening)}</td><td class="num pos">${App.fmt(r.balance)}</td></tr>`;
       });
-      html += '</tbody><tfoot><tr style="background:#f0fdf4;font-weight:700"><td colspan="3">รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.summaryTotal)}</td></tr></tfoot></table></div>';
+      // ใช้ Backtick (`) ตรงบรรทัดนี้เพื่อให้ประมวลผลยอดรวม
+      html += `</tbody><tfoot><tr style="background:#f0fdf4;font-weight:700"><td colspan="3">รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.summaryTotal)}</td></tr></tfoot></table></div>`;
     }
     html += '</div></div>';
 
@@ -503,12 +503,30 @@ const App = {
     if (!entries.length) {
       html += '<div class="card empty-state"><div class="icon">📒</div>ยังไม่มีรายการ</div>';
     } else {
-      html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr><th>วันที่</th><th>ทะเบียน / บัญชี</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th>หมายเหตุ</th><th></th></tr></thead><tbody>';
+      // เพิ่มคอลัมน์ให้ครบตาม Google Sheet
+      html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr>';
+      html += '<th>วันที่</th><th>ทะเบียน / บัญชี</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th>';
+      html += '<th class="num">รับ</th><th class="num">จ่าย</th><th>ชนิดรายการ</th><th>คู่จ่าย</th>';
+      html += '<th>ให้...ยืม</th><th class="num">จำนวนที่ให้ยืม</th><th>คืนเงินให้...</th><th class="num">จำนวนที่คืน</th>';
+      html += '<th>หมายเหตุ</th><th></th></tr></thead><tbody>';
+      
       entries.forEach(e => {
         const s = (e.reg + ' ' + e.item + ' ' + e.payee + ' ' + e.note + ' ' + e.lendTo + ' ' + e.retTo).toLowerCase();
         html += `<tr data-search="${App.esc(s)}">`;
-        html += `<td style="white-space:nowrap">${App.esc(e.dateDisplay) || '—'}</td><td>${App.esc(e.reg) || '—'}</td><td>${App.esc(e.type) || '—'}</td><td>${App.esc(e.no) || '—'}</td><td>${App.esc(e.item) || '—'}</td>`;
-        html += `<td>${App.esc(e.payee || e.lendTo || e.retTo) || '—'}</td><td class="num pos">${e.inAmt ? App.fmt(e.inAmt) : ''}</td><td class="num neg">${e.outAmt ? App.fmt(e.outAmt) : ''}</td><td>${App.esc(e.note) || ''}</td>`;
+        html += `<td style="white-space:nowrap">${App.esc(e.dateDisplay) || '—'}</td>`;
+        html += `<td>${App.esc(e.reg) || '—'}</td>`;
+        html += `<td>${App.esc(e.type) || '—'}</td>`;
+        html += `<td>${App.esc(e.no) || '—'}</td>`;
+        html += `<td>${App.esc(e.item) || '—'}</td>`;
+        html += `<td class="num pos">${e.inAmt ? App.fmt(e.inAmt) : ''}</td>`;
+        html += `<td class="num neg">${e.outAmt ? App.fmt(e.outAmt) : ''}</td>`;
+        html += `<td>${App.esc(e.kind) || '—'}</td>`;
+        html += `<td>${App.esc(e.payee) || '—'}</td>`;
+        html += `<td>${App.esc(e.lendTo) || '—'}</td>`;
+        html += `<td class="num">${e.lendAmt ? App.fmt(e.lendAmt) : ''}</td>`;
+        html += `<td>${App.esc(e.retTo) || '—'}</td>`;
+        html += `<td class="num">${e.retAmt ? App.fmt(e.retAmt) : ''}</td>`;
+        html += `<td>${App.esc(e.note) || ''}</td>`;
         html += `<td class="actions-cell"><button class="btn btn-sm btn-secondary" onclick='App.editEntry(${JSON.stringify(e).replace(/'/g,"&#39;")})'>✏️</button><button class="btn btn-sm btn-danger" onclick="App.deleteEntry(${e.row})">🗑</button></td></tr>`;
       });
       html += '</tbody></table></div></div>';
@@ -689,7 +707,6 @@ const App = {
     el.innerHTML = html;
   },
 
-  // ฟังก์ชันค้นหาในตาราง (ใช้ร่วมกันทุกหน้า)
   filterTable(inputId, viewId) {
     const q = (document.getElementById(inputId).value || '').toLowerCase().trim();
     document.querySelectorAll(`#${viewId} tbody tr`).forEach(tr => {
