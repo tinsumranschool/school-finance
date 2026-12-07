@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ระบบบัญชีโรงเรียน</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,12 @@
       --neg: #f87171;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      -webkit-tap-highlight-color: transparent; /* ลบไฮไลท์สีฟ้าเวลาแตะบนมือถือ */
+    }
 
     html, body {
       height: 100%;
@@ -42,7 +47,9 @@
       background: #0f172a;
       display: flex;
       flex-direction: column;
+      /* ใช้ 100dvh สำหรับ iOS/Android และ fallback เป็น 100vh */
       height: 100vh;
+      height: 100dvh; 
     }
 
     /* ===== Animated Dark Background ===== */
@@ -167,7 +174,7 @@
       background: rgba(96, 165, 250, 0.2);
     }
 
-    /* ===== Layout (No Scroll on Desktop) ===== */
+    /* ===== Layout ===== */
     .container {
       max-width: 1400px; 
       margin: 0 auto;
@@ -319,6 +326,8 @@
     /* ===== Dashboard Grid ===== */
     .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
     .dashboard-grid > .card { min-height: 0; overflow: hidden; }
+    
+    /* Table Container */
     .dash-table-wrap { 
       flex: 1; 
       min-height: 0; 
@@ -326,10 +335,11 @@
       border: 1px solid var(--glass-border); 
       background: transparent; 
       width: 100%;
-      max-height: 100%;
+      overflow-y: auto; /* ให้เลื่อนได้ถ้าข้อมูลเกิน */
+      -webkit-overflow-scrolling: touch; /* เลื่อนลื่นๆ บน iOS */
     }
     
-    /* Sticky Header for Right Table */
+    /* Sticky Header */
     .dash-table-wrap table thead th {
       position: sticky;
       top: 0;
@@ -339,9 +349,10 @@
       box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4);
     }
 
-    /* ปรับตารางหน้า Dashboard ให้เล็กลงเพื่อแสดง 15 แถว */
-    .dash-table-wrap table th { padding: 6px 10px; font-size: 11px; }
-    .dash-table-wrap table td { padding: 5px 10px; font-size: 12px; }
+    /* ปรับตารางหน้า Dashboard */
+    .dash-table-wrap table { width: 100%; border-collapse: collapse; }
+    .dash-table-wrap table th { padding: 8px 10px; font-size: 11px; white-space: nowrap; }
+    .dash-table-wrap table td { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
 
     /* ===== Global Bank Logo ===== */
     .bank-logo { height: 20px; max-width: 40px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-shrink: 0; }
@@ -478,7 +489,7 @@
     .inline-kpi-value { font-size: 18px; font-weight: 800; color: var(--primary-light); font-variant-numeric: tabular-nums; }
 
     /* ===== Buttons ===== */
-    .btn { border: none; padding: 9px 18px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+    .btn { border: none; padding: 9px 18px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; touch-action: manipulation; }
     .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); }
     .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); }
@@ -564,23 +575,44 @@
     .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
     /* =========================================================================
-       Mobile Responsive Overrides
+       iPad & Tablet Specific Fixes (Landscape and Portrait)
        ========================================================================= */
-    @media (max-width: 1200px) {
+    @media (max-width: 1180px) { 
+      /* iPad Pro / iPad Landscape */
       .bank-card-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
     }
     
     @media (max-width: 1024px) {
+      /* iPad / Tablet Portrait & Landscape */
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 900px) {
+      
+      /* ปลดล็อคการ Scroll ให้เป็นธรรมชาติแบบหน้าจอใหญ่ */
       html, body { height: auto !important; overflow-y: auto !important; overflow-x: hidden !important; }
-      body { display: block; min-height: 100vh; }
-      .container { height: auto !important; overflow: visible !important; padding: 10px 12px; display: block; }
+      body { display: block; min-height: 100vh; min-height: 100dvh; }
+      .container { height: auto !important; overflow: visible !important; padding: 12px; display: block; padding-bottom: 120px; /* เผื่อที่ให้ปุ่มบันทึก */ }
       
       .view, #view-dashboard, #dashboard-content { height: auto !important; overflow: visible !important; display: block !important; }
       
+      /* จัดเรียง Dashboard ใหม่ให้เป็นแนวตั้ง */
+      .dashboard-grid { display: flex; flex-direction: column; gap: 16px; height: auto; overflow: visible; }
+      .dashboard-grid > .card { height: auto; min-height: 300px; overflow: visible; }
+      
+      /* ตารางสรุปยอดฝั่งขวา ไม่ต้องมี scrollbar ซ้อน */
+      .dash-table-wrap { max-height: none !important; overflow-y: visible !important; overflow-x: auto !important; }
+      
+      /* ตารางเลื่อนแนวนอนได้ถ้าจอแคบ */
+      .table-wrap:not(.dash-table-wrap) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+      /* Settings View Padding */
+      .view#view-daily, .view#view-ledger, .view#view-cashbook, .view#view-settings, .view#view-payee, .view#view-entry {
+        height: auto !important;
+        display: block;
+        padding-bottom: 120px !important; /* ป้องกันปุ่ม Save จมขอบล่าง iPad */
+      }
+    }
+
+    @media (max-width: 900px) {
+      /* Mobile: iOS, Android */
       .fund-badges { flex-direction: column; gap: 10px; margin-bottom: 16px; }
       .fund-badge { flex: none; width: 100%; height: 75px; min-height: 75px; padding: 10px 18px; }
       .badge-icon { width: 34px; height: 34px; font-size: 18px; }
@@ -596,10 +628,6 @@
       .timeline-value { font-size: 18px; }
       .timeline-sub { font-size: 12px; margin-top: 2px; }
 
-      .dashboard-grid { display: flex; flex-direction: column; gap: 16px; height: auto; overflow: visible; }
-      .dashboard-grid > .card { height: auto; min-height: 250px; overflow: visible; }
-      .dash-table-wrap { min-height: auto; max-height: none !important; overflow-y: visible !important; }
-
       .top-control-bar { flex-direction: column; align-items: stretch; padding: 12px; }
       .top-control-left, .top-control-right { justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px; }
       .top-control-right .inline-kpi { flex: 1 1 100%; }
@@ -612,13 +640,6 @@
       .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 10px; }
       .filter-bar { flex-direction: column; align-items: stretch; padding: 12px; }
       .filter-bar .form-group { min-width: 100%; }
-      
-      .view#view-daily, .view#view-ledger, .view#view-cashbook, .view#view-settings, .view#view-payee, .view#view-entry {
-        height: auto !important;
-        display: block;
-        padding-bottom: 40px;
-      }
-      .table-wrap:not(.dash-table-wrap) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     }
 
     @media (max-width: 768px) {
@@ -721,7 +742,8 @@ const App = {
     
     const viewEl = document.getElementById('view-' + tab);
     
-    if (window.innerWidth > 900) {
+    // หน้าจอคอมพิวเตอร์ (กว้างกว่า 1024px) ให้ล็อคไม่ให้ Scroll หน้าเว็บ
+    if (window.innerWidth > 1024) {
       if (['dashboard', 'daily'].includes(tab)) {
         viewEl.style.display = 'flex';
         viewEl.style.flexDirection = 'column';
@@ -733,6 +755,7 @@ const App = {
         viewEl.style.overflow = 'auto';
       }
     } else {
+      // สำหรับ iPad, Tablet, มือถือ ให้ปล่อยให้หน้าเว็บ Scroll ปกติ
       viewEl.style.display = 'block';
     }
 
@@ -998,19 +1021,14 @@ const App = {
     if (!summaryRows.length) {
       html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีทะเบียน</div>';
     } else {
-      // กำหนดความสูงของตาราง: ถ้าเกิน 15 แถวให้จำกัดความสูงและ scroll
-      const tableWrapStyle = summaryRows.length > 15 
-        ? 'max-height: 580px; overflow-y: auto;' 
-        : 'overflow-y: auto;';
-
-      html += `<div class="table-wrap dash-table-wrap" style="border:none; background:transparent; ${tableWrapStyle}">`;
-      html += '<table style="width:100%; border-collapse:collapse; min-width:600px;">';
+      html += `<div class="table-wrap dash-table-wrap" style="border:none; background:transparent; overflow-x:auto;">`;
+      html += '<table style="width:100%; border-collapse:collapse; min-width:500px;">';
       html += `<thead><tr>
         <th style="width:10%;">รหัส</th>
-        <th style="width:30%;">ทะเบียน</th>
+        <th style="width:35%;">ทะเบียน</th>
         <th style="width:25%;">บัญชีธนาคาร</th>
         <th class="num" style="width:15%;">ยกมา</th>
-        <th class="num" style="width:20%;">คงเหลือ</th>
+        <th class="num" style="width:15%;">คงเหลือ</th>
       </tr></thead><tbody>`;
       
       summaryRows.forEach(r => {
@@ -1020,7 +1038,7 @@ const App = {
         if (bInfo) {
           const logo = App.getBankLogo(bInfo.name);
           const logoHtml = logo ? `<img src="${logo}" class="bank-logo" style="height:20px; max-width:40px; margin-right:6px;">` : '';
-          bankInfo = `<div style="display:flex; align-items:center;">${logoHtml}<span style="font-family:monospace; font-size:12px; color:var(--text-light);">${App.esc(bInfo.name)}</span></div>`;
+          bankInfo = `<div style="display:flex; align-items:center;">${logoHtml}<span style="font-family:monospace; font-size:12px; color:var(--text-light); white-space:nowrap;">${App.esc(bInfo.name)}</span></div>`;
         }
 
         // แจ้งเตือนรายวัน (Daily Notification)
@@ -1031,6 +1049,7 @@ const App = {
         const readDate = localStorage.getItem('readReg_' + r.name);
         const isUnread = latestDate && latestDate !== readDate;
         
+        // ลบ text-decoration: underline ออก
         let nameHtml = `<span style="color:var(--text-dark); font-weight:600;">${App.esc(r.name)}</span>`;
         if (isUnread) {
             nameHtml = `<span style="cursor:pointer; color:var(--primary-light); font-weight:600; display:inline-flex; align-items:center;" onclick="App.showRegisterModal('${App.esc(r.name)}')">
@@ -1128,7 +1147,6 @@ const App = {
     const regInfo = settings.registers.find(r => r.name === regName);
     if (!regInfo) return;
 
-    // --- ค้นหา Movement ล่าสุด ---
     let latestDate = '';
     entries.forEach(e => {
         if (e.reg === regName && e.date > latestDate) latestDate = e.date;
@@ -1146,17 +1164,14 @@ const App = {
             latestMovementsHtml += '</tbody></table>';
         }
         
-        // Mark as read
         localStorage.setItem('readReg_' + regName, latestDate);
-        // Re-render to remove dot
         setTimeout(() => App.renderDashboard(App.tabData['dashboard'].data, App.tabData['dashboard'].cashbook), 100);
     }
 
-    // --- คำนวณยืม/ให้ยืม ---
-    let borrowMap = {}; // ยืมจากทะเบียนอื่น
-    let returnBorrowMap = {}; // คืนให้ทะเบียนอื่น
-    let lendToPeopleMap = {}; // ให้คนอื่นยืม
-    let returnFromPeopleMap = {}; // คนอื่นคืนให้
+    let borrowMap = {};
+    let returnBorrowMap = {};
+    let lendToPeopleMap = {};
+    let returnFromPeopleMap = {};
 
     entries.forEach(e => {
       const eReg = String(e.reg || '').trim();
@@ -1185,7 +1200,6 @@ const App = {
       </div>
     `;
 
-    // แทรก Latest Movements
     html += latestMovementsHtml;
 
     let hasBorrow = false;
@@ -1282,7 +1296,6 @@ const App = {
     if (state.currentReport && !state.currentReport.error) {
       const r = state.currentReport;
 
-      /* ---- Top Control Bar ---- */
       html += '<div class="top-control-bar">';
       
       html += '<div class="top-control-left" style="flex: 1; max-width: 300px;">';
@@ -1314,15 +1327,12 @@ const App = {
       html += '</div>';
       html += '</div>';
 
-      /* ---- Bank Cards Grid (Daily View) ---- */
       html += '<div class="card" style="padding:0; flex:1; min-height:0; display:flex; flex-direction:column; background:transparent; border:none; box-shadow:none;">';
       html += '<div style="flex:1; min-height:0; overflow-y:auto; padding:4px;">';
       
       if (r.lines.length === 0) {
         html += '<div class="empty-state"><div class="icon">📭</div>ไม่มีข้อมูลบัญชี</div>';
       } else {
-        const banks = App.entryOptions?.banks || [];
-
         html += '<div class="bank-card-grid">';
         r.lines.forEach(l => {
           const parts = l.name.split(' ');
@@ -1466,7 +1476,7 @@ const App = {
     });
     html += '</tbody></table></div></div>';
 
-    html += '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px"><button class="btn btn-primary" onclick="App.saveSettings()">💾 บันทึกทั้งหมด</button></div>';
+    html += '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px; margin-bottom: 50px;"><button class="btn btn-primary" onclick="App.saveSettings()">💾 บันทึกทั้งหมด</button></div>';
     el.innerHTML = html;
   },
 
