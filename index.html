@@ -9,341 +9,139 @@
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #60a5fa;
-      --primary-light: #93c5fd;
-      --primary-dark: #3b82f6;
-      --secondary: #f472b6;
-      --accent-purple: #a78bfa;
-      --accent-teal: #2dd4bf;
-      --text-dark: #e2e8f0;
-      --text-light: #94a3b8;
-      --text-muted: #64748b;
-      --bg-card: rgba(30, 41, 59, 0.55);
-      --bg-card-solid: rgba(30, 41, 59, 0.9);
-      --glass-border: rgba(148, 163, 184, 0.15);
-      --glass-border-light: rgba(148, 163, 184, 0.25);
+      --primary: #60a5fa; --primary-light: #93c5fd; --primary-dark: #3b82f6;
+      --secondary: #f472b6; --accent-purple: #a78bfa; --accent-teal: #2dd4bf;
+      --text-dark: #e2e8f0; --text-light: #94a3b8; --text-muted: #64748b;
+      --bg-card: rgba(30, 41, 59, 0.55); --bg-card-solid: rgba(30, 41, 59, 0.9);
+      --glass-border: rgba(148, 163, 184, 0.15); --glass-border-light: rgba(148, 163, 184, 0.25);
       --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-      --pos: #34d399;
-      --neg: #f87171;
+      --pos: #34d399; --neg: #f87171;
     }
-
-    * { 
-      box-sizing: border-box; 
-      margin: 0; 
-      padding: 0; 
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      height: 100%;
-      overflow: hidden;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; }
     body {
-      font-family: 'Sarabun', -apple-system, sans-serif;
-      color: var(--text-dark);
-      font-size: 14px;
-      line-height: 1.5;
-      background: #0f172a;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      height: 100dvh; 
+      font-family: 'Sarabun', -apple-system, sans-serif; color: var(--text-dark);
+      font-size: 14px; line-height: 1.5; background: #0f172a;
+      display: flex; flex-direction: column; height: 100vh; height: 100dvh;
     }
-
     body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
+      content: ''; position: fixed; inset: 0;
       background:
         radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.22) 0%, transparent 45%),
         radial-gradient(circle at 80% 15%, rgba(167, 139, 250, 0.18) 0%, transparent 45%),
         radial-gradient(circle at 85% 85%, rgba(244, 114, 182, 0.15) 0%, transparent 45%),
         radial-gradient(circle at 15% 85%, rgba(45, 212, 191, 0.14) 0%, transparent 45%),
         linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      background-size: 160% 160%;
-      animation: bgShift 28s ease-in-out infinite;
-      z-index: -1;
-      pointer-events: none;
+      background-size: 160% 160%; animation: bgShift 28s ease-in-out infinite;
+      z-index: -1; pointer-events: none;
     }
     @keyframes bgShift {
       0%, 100% { background-position: 0% 0%; }
-      25%       { background-position: 100% 0%; }
-      50%       { background-position: 100% 100%; }
-      75%       { background-position: 0% 100%; }
+      25% { background-position: 100% 0%; }
+      50% { background-position: 100% 100%; }
+      75% { background-position: 0% 100%; }
     }
-    @keyframes pulse {
-      0% { transform: scale(1); opacity: 1; box-shadow: 0 0 6px #ef4444; }
-      50% { transform: scale(1.3); opacity: 0.7; box-shadow: 0 0 12px #ef4444; }
-      100% { transform: scale(1); opacity: 1; box-shadow: 0 0 6px #ef4444; }
-    }
-
     .topbar {
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--glass-border);
-      padding: 10px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-      gap: 12px;
-      z-index: 100;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+      background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border); padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0; gap: 12px; z-index: 100; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      font-size: 17px;
-      color: var(--primary-light);
-      letter-spacing: 0.5px;
-      flex-shrink: 0;
-    }
-    .brand-logo {
-      height: 40px;
-      width: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-      border: 2px solid rgba(148, 163, 184, 0.3);
-      background: #fff;
-    }
-    .nav-tabs {
-      display: flex;
-      gap: 4px;
-      background: rgba(30, 41, 59, 0.6);
-      backdrop-filter: blur(10px);
-      padding: 5px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      overflow-x: auto;
-      scrollbar-width: none;
-      max-width: 100%;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; color: var(--primary-light); letter-spacing: 0.5px; flex-shrink: 0; }
+    .brand-logo { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.4); border: 2px solid rgba(148, 163, 184, 0.3); background: #fff; }
+    .nav-tabs { display: flex; gap: 4px; background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); padding: 5px; border-radius: 999px; border: 1px solid var(--glass-border); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
     .nav-tabs::-webkit-scrollbar { height: 0; }
-    .nav-tabs button {
-      border: none;
-      background: transparent;
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-light);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .nav-tabs button:hover {
-      color: var(--primary-light);
-      background: rgba(96, 165, 250, 0.1);
-    }
-    .nav-tabs button.active {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(96, 165, 250, 0.4);
-      transform: translateY(-1px);
-    }
+    .nav-tabs button { border: none; background: transparent; padding: 7px 16px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-light); cursor: pointer; white-space: nowrap; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; gap: 6px; }
+    .nav-tabs button:hover { color: var(--primary-light); background: rgba(96, 165, 250, 0.1); }
+    .nav-tabs button.active { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; box-shadow: 0 4px 14px rgba(96, 165, 250, 0.4); transform: translateY(-1px); }
     .btn-icon {
-      border: 1px solid var(--glass-border);
-      background: rgba(30, 41, 59, 0.8);
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-      transition: all 0.3s;
-      color: var(--primary-light);
-      flex-shrink: 0;
+      border: 1px solid var(--glass-border); background: rgba(30, 41, 59, 0.8);
+      width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+      font-size: 16px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3); transition: all 0.3s;
+      color: var(--primary-light); flex-shrink: 0;
     }
-    .btn-icon:hover {
-      transform: rotate(180deg) scale(1.05);
-      background: rgba(96, 165, 250, 0.2);
+    .btn-icon:hover { transform: rotate(180deg) scale(1.05); background: rgba(96, 165, 250, 0.2); }
+    .btn-icon.btn-bell:hover { transform: scale(1.1); }
+    .btn-bell { position: relative; }
+    .btn-bell.has-unread {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
     }
-
-    .container {
-      max-width: 1400px; 
-      margin: 0 auto;
-      width: 100%;
-      flex: 1;
-      min-height: 0;
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+    .bell-badge {
+      position: absolute; top: -5px; right: -5px;
+      min-width: 18px; height: 18px; padding: 0 5px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff; font-size: 10px; font-weight: 800; line-height: 1;
+      border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); animation: bellPulse 2s ease-in-out infinite;
+      pointer-events: none; border: 1.5px solid #0f172a;
     }
-    .view {
-      flex: 1;
-      min-height: 0;
+    @keyframes bellPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); }
+      50% { transform: scale(1.15); box-shadow: 0 0 14px rgba(239, 68, 68, 1); }
     }
+    .container { max-width: 1400px; margin: 0 auto; width: 100%; flex: 1; min-height: 0; padding: 12px 16px; display: flex; flex-direction: column; overflow: hidden; }
+    .view { flex: 1; min-height: 0; position: relative; }
     .view-header { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
     .view-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; color: var(--primary-light); }
     .view-desc { color: var(--text-light); font-size: 13px; }
-
-    .card {
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 12px 16px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
+    .card { background: var(--bg-card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 0; position: relative; }
     .card-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; flex-shrink: 0; }
     .card-title { font-size: 15px; font-weight: 700; color: var(--primary-light); }
     .card-subtitle { font-size: 12px; color: var(--text-light); font-weight: 500; }
-
-    #dashboard-content {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px; 
-      overflow: hidden;
+    
+    /* Smooth Loading Overlay */
+    .smooth-loading-overlay {
+      position: absolute; inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; border-radius: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .smooth-loading-overlay .spinner {
+      margin-bottom: 0; width: 40px; height: 40px; border-width: 4px;
+      border-color: rgba(96, 165, 250, 0.2); border-top-color: var(--primary);
     }
 
-    .dashboard-timeline {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      position: relative;
-      padding: 5px 20px 10px 20px;
-      flex-shrink: 0;
-      width: 100%;
-    }
-    .dashboard-timeline::before {
-      content: '';
-      position: absolute;
-      top: 20px; 
-      left: 10%;
-      right: 10%;
-      height: 2px;
-      background: linear-gradient(90deg, 
-        transparent 0%, 
-        rgba(96, 165, 250, 0.4) 20%, 
-        rgba(167, 139, 250, 0.4) 50%, 
-        rgba(244, 114, 182, 0.4) 80%, 
-        transparent 100%
-      );
-      z-index: 0;
-    }
-    .timeline-item {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      z-index: 1;
-      padding: 0 10px;
-    }
-    .timeline-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #0f172a;
-      border: 3px solid var(--primary);
-      box-shadow: 0 0 14px var(--primary), inset 0 0 6px var(--primary);
-      margin-bottom: 8px;
-      margin-top: 8px;
-      position: relative;
-      z-index: 2;
-      transition: all 0.3s ease;
-    }
+    #dashboard-content { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden; position: relative; }
+    .dashboard-timeline { display: flex; justify-content: space-between; align-items: flex-start; position: relative; padding: 5px 20px 10px 20px; flex-shrink: 0; width: 100%; }
+    .dashboard-timeline::before { content: ''; position: absolute; top: 20px; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent 0%, rgba(96, 165, 250, 0.4) 20%, rgba(167, 139, 250, 0.4) 50%, rgba(244, 114, 182, 0.4) 80%, transparent 100%); z-index: 0; }
+    .timeline-item { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; padding: 0 10px; }
+    .timeline-dot { width: 14px; height: 14px; border-radius: 50%; background: #0f172a; border: 3px solid var(--primary); box-shadow: 0 0 14px var(--primary), inset 0 0 6px var(--primary); margin-bottom: 8px; margin-top: 8px; position: relative; z-index: 2; transition: all 0.3s ease; }
     .timeline-item:nth-child(2) .timeline-dot { border-color: var(--accent-purple); box-shadow: 0 0 14px var(--accent-purple), inset 0 0 6px var(--accent-purple); }
     .timeline-item:nth-child(3) .timeline-dot { border-color: var(--secondary); box-shadow: 0 0 14px var(--secondary), inset 0 0 6px var(--secondary); }
     .timeline-item:nth-child(4) .timeline-dot { border-color: var(--accent-teal); box-shadow: 0 0 14px var(--accent-teal), inset 0 0 6px var(--accent-teal); }
     .timeline-item:hover .timeline-dot { transform: scale(1.3); }
-    
     .timeline-content { text-align: center; transition: transform 0.3s ease; }
     .timeline-item:hover .timeline-content { transform: translateY(-3px); }
     .timeline-label { font-size: 12px; color: var(--text-light); margin-bottom: 4px; font-weight: 600; letter-spacing: 0.5px; }
     .timeline-value { font-size: 20px; font-weight: 800; color: var(--text-dark); font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(226, 232, 240, 0.3); line-height: 1.2; }
     .timeline-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
     .fund-badges { display: flex; gap: 12px; flex-shrink: 0; width: 100%; flex-wrap: wrap; }
-    .fund-badge {
-      flex: 1 1 0; 
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 20px;
-      border-radius: 16px;
-      background: rgba(30, 41, 59, 0.4);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-      position: relative;
-      overflow: hidden;
-      transition: all 0.3s ease;
-    }
-    .fund-badge::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: -30px;
-      width: 120px;
-      height: 120px;
-      transform: translateY(-50%);
-      background: var(--badge-color);
-      filter: blur(45px);
-      opacity: 0.3;
-      border-radius: 50%;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
+    .fund-badge { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-radius: 16px; background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); position: relative; overflow: hidden; transition: all 0.3s ease; }
+    .fund-badge::before { content: ''; position: absolute; top: 50%; left: -30px; width: 120px; height: 120px; transform: translateY(-50%); background: var(--badge-color); filter: blur(45px); opacity: 0.3; border-radius: 50%; pointer-events: none; transition: opacity 0.3s ease; }
     .fund-badge:hover { transform: translateY(-3px); background: rgba(30, 41, 59, 0.6); border-color: var(--badge-border); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
     .fund-badge:hover::before { opacity: 0.5; }
     .fund-badge.blue   { --badge-color: #60a5fa; --badge-border: rgba(96, 165, 250, 0.4); }
     .fund-badge.pink   { --badge-color: #f472b6; --badge-border: rgba(244, 114, 182, 0.4); }
     .fund-badge.purple { --badge-color: #a78bfa; --badge-border: rgba(167, 139, 250, 0.4); }
-
     .badge-label { font-size: 13px; color: var(--text-light); font-weight: 600; display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
     .badge-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font-size: 18px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.05); }
     .badge-value { font-size: 20px; font-weight: 800; color: var(--badge-color); text-shadow: 0 0 16px var(--badge-color); position: relative; z-index: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
-
     .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
     .dashboard-grid > .card { min-height: 0; overflow: hidden; }
-    
-    .dash-table-wrap { 
-      flex: 1; 
-      min-height: 0; 
-      border-radius: 12px; 
-      border: 1px solid var(--glass-border); 
-      background: transparent; 
-      width: 100%;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    .dash-table-wrap table thead th {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4);
-    }
-
+    .dash-table-wrap { flex: 1; min-height: 0; border-radius: 12px; border: 1px solid var(--glass-border); background: transparent; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .dash-table-wrap table thead th { position: sticky; top: 0; z-index: 10; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4); }
     .dash-table-wrap table { width: 100%; border-collapse: collapse; }
     .dash-table-wrap table th { padding: 8px 10px; font-size: 11px; white-space: nowrap; }
     .dash-table-wrap table td { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
-
     .bank-logo { height: 20px; max-width: 40px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-shrink: 0; }
-
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border); background: transparent; width: 100%; flex: 1; min-height: 0; }
     .table-sticky { max-height: 70vh; overflow-y: auto; }
     .table-sticky thead th { position: sticky; top: 0; z-index: 10; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4); }
@@ -357,121 +155,23 @@
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     .pos { color: var(--pos); }
     .neg { color: var(--neg); }
-
-    .bank-card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 16px;
-      padding: 12px 8px;
-    }
-    .bank-card {
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 24px 12px 20px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      position: relative;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: pointer;
-      margin-top: 10px;
-    }
-    .bank-card:hover {
-      transform: translateY(-5px) scale(1.02);
-      border-color: rgba(96, 165, 250, 0.4);
-      box-shadow: 0 8px 25px rgba(96, 165, 250, 0.15);
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
-    }
-    
-    .bank-logo-wrapper {
-      position: relative;
-      display: inline-block;
-      margin-bottom: 12px;
-    }
-    .bank-card-logo {
-      height: 48px;
-      max-width: 80px;
-      object-fit: contain;
-      border-radius: 8px;
-      background: #fff;
-      padding: 4px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-    }
-
-    .bank-card-acc {
-      font-size: 14px;
-      font-family: monospace;
-      font-weight: 700;
-      color: var(--primary-light);
-      margin-bottom: 8px;
-    }
-    .bank-card-amount {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--pos);
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 10px rgba(52, 211, 153, 0.3);
-    }
-    
-    .bank-card.total {
-      grid-column: 1 / -1;
-      flex-direction: row;
-      justify-content: space-between;
-      padding: 20px 30px;
-      background: linear-gradient(135deg, rgba(96, 165, 250, 0.15) 0%, rgba(30, 41, 59, 0.8) 100%);
-      border-color: rgba(96, 165, 250, 0.3);
-      cursor: default;
-    }
-    .bank-card.total:hover {
-      transform: none;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    }
-    .bank-card.total .bank-card-acc {
-      font-family: 'Sarabun', sans-serif;
-      font-size: 18px;
-      color: var(--text-dark);
-      margin: 0;
-    }
-    .bank-card.total .bank-card-amount {
-      font-size: 28px;
-      color: #fff;
-      text-shadow: 0 0 15px var(--primary);
-      margin: 0;
-    }
-
-    .top-control-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      background: rgba(30, 41, 59, 0.4);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 12px 20px;
-      margin-bottom: 16px;
-      flex-shrink: 0;
-    }
+    .bank-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; padding: 12px 8px; }
+    .bank-card { background: linear-gradient(145deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px 12px 20px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; margin-top: 10px; }
+    .bank-card:hover { transform: translateY(-5px) scale(1.02); border-color: rgba(96, 165, 250, 0.4); box-shadow: 0 8px 25px rgba(96, 165, 250, 0.15); background: linear-gradient(145deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%); }
+    .bank-logo-wrapper { position: relative; display: inline-block; margin-bottom: 12px; }
+    .bank-card-logo { height: 48px; max-width: 80px; object-fit: contain; border-radius: 8px; background: #fff; padding: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .bank-card-acc { font-size: 14px; font-family: monospace; font-weight: 700; color: var(--primary-light); margin-bottom: 8px; }
+    .bank-card-amount { font-size: 20px; font-weight: 800; color: var(--pos); font-variant-numeric: tabular-nums; text-shadow: 0 0 10px rgba(52, 211, 153, 0.3); }
+    .bank-card.total { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding: 20px 30px; background: linear-gradient(135deg, rgba(96, 165, 250, 0.15) 0%, rgba(30, 41, 59, 0.8) 100%); border-color: rgba(96, 165, 250, 0.3); cursor: default; }
+    .bank-card.total:hover { transform: none; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    .bank-card.total .bank-card-acc { font-family: 'Sarabun', sans-serif; font-size: 18px; color: var(--text-dark); margin: 0; }
+    .bank-card.total .bank-card-amount { font-size: 28px; color: #fff; text-shadow: 0 0 15px var(--primary); margin: 0; }
+    .top-control-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 20px; margin-bottom: 16px; flex-shrink: 0; }
     .top-control-left { display: flex; align-items: center; gap: 12px; }
     .top-control-right { display: flex; align-items: center; gap: 16px; flex: 1; justify-content: space-between; }
-    
-    .inline-kpi {
-      display: flex;
-      flex-direction: column;
-      background: rgba(15, 23, 42, 0.5);
-      padding: 8px 16px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.05);
-      flex: 1;
-    }
+    .inline-kpi { display: flex; flex-direction: column; background: rgba(15, 23, 42, 0.5); padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); flex: 1; }
     .inline-kpi-label { font-size: 11px; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
     .inline-kpi-value { font-size: 18px; font-weight: 800; color: var(--primary-light); font-variant-numeric: tabular-nums; }
-
     .btn { border: none; padding: 9px 18px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; touch-action: manipulation; }
     .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); }
     .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
@@ -484,7 +184,6 @@
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.35); transform: none !important; box-shadow: none; }
     .btn-saved { background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; }
-
     .form-group { margin-bottom: 14px; }
     .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
     .form-control { width: 100%; padding: 9px 13px; border: 1px solid var(--glass-border-light); border-radius: 10px; font-family: inherit; font-size: 13px; background: rgba(15, 23, 42, 0.6); color: var(--text-dark); transition: all 0.2s; }
@@ -492,7 +191,6 @@
     .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-
     .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; flex-shrink: 0; }
     .search-box { flex: 1; min-width: 200px; max-width: 400px; position: relative; }
     .search-box input { width: 100%; padding: 9px 14px 9px 38px; border: 1px solid var(--glass-border); border-radius: 10px; font-family: inherit; font-size: 13px; background: rgba(15, 23, 42, 0.6); color: var(--text-dark); transition: all 0.2s; }
@@ -502,7 +200,6 @@
     .filter-bar { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end; background: rgba(30, 41, 59, 0.5); padding: 14px; border-radius: 12px; border: 1px solid var(--glass-border); flex-shrink: 0; }
     .filter-bar .form-group { margin-bottom: 0; min-width: 160px; }
     .filter-bar label { font-size: 11px; font-weight: 700; color: var(--primary-light); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
-
     .modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); }
     .modal-box { position: relative; background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98)); border: 1px solid var(--glass-border-light); border-radius: 20px; max-width: 850px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); animation: modalIn 0.3s ease; color: var(--text-dark); }
@@ -513,39 +210,26 @@
     .btn-close:hover { background: rgba(148, 163, 184, 0.3); color: var(--text-dark); }
     .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
     .modal-footer { padding: 14px 22px; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 10px; background: rgba(15, 23, 42, 0.5); border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
-
     .toast { position: fixed; bottom: 24px; right: 24px; background: rgba(30, 41, 59, 0.97); color: var(--text-dark); border: 1px solid var(--glass-border-light); padding: 12px 22px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.5); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; z-index: 2000; pointer-events: none; max-width: 400px; }
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.success { background: rgba(5, 150, 105, 0.97); border-color: rgba(52, 211, 153, 0.4); }
     .toast.error { background: rgba(220, 38, 38, 0.97); border-color: rgba(248, 113, 113, 0.4); }
-
     .loading { text-align: center; padding: 60px 20px; color: var(--text-light); font-size: 14px; }
     .spinner { display: inline-block; width: 30px; height: 30px; border: 3px solid rgba(96, 165, 250, 0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
     .empty-state .icon { font-size: 42px; margin-bottom: 10px; opacity: 0.5; }
-
     .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-success { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; }
     .badge-warning { background: rgba(251, 191, 36, 0.15); color: #fcd34d; }
     .badge-danger  { background: rgba(248, 113, 113, 0.15); color: #fca5a5; }
     .badge-info    { background: rgba(96, 165, 250, 0.15); color: #93c5fd; }
-    .reg-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
-      background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; line-height: 1;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); animation: badgePulse 2s infinite;
-    }
-    @keyframes badgePulse {
-      0%, 100% { box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); }
-      50%      { box-shadow: 0 0 14px rgba(239, 68, 68, 1); }
-    }
-
+    .reg-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); animation: badgePulse 2s infinite; }
+    @keyframes badgePulse { 0%, 100% { box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); } 50% { box-shadow: 0 0 14px rgba(239, 68, 68, 1); } }
     .section { margin-bottom: 20px; }
     .section-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(96, 165, 250, 0.2); color: var(--primary-light); }
     .actions-cell { white-space: nowrap; text-align: right; }
     .actions-cell .btn { margin-left: 6px; }
-
     .sticky-note-container { display: flex; justify-content: flex-end; margin-bottom: 16px; }
     .sticky-note { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #451a03; padding: 14px 18px; border-radius: 2px 2px 20px 2px; box-shadow: 2px 4px 12px rgba(0,0,0,0.35), inset 0 0 40px rgba(255,255,255,0.3); max-width: 400px; font-family: 'Sarabun', sans-serif; transform: rotate(-1.5deg); position: relative; border: 1px solid #d97706; animation: popIn 0.3s ease-out; }
     @keyframes popIn { 0% { transform: scale(0.9) rotate(0deg); opacity: 0; } 100% { transform: scale(1) rotate(-1.5deg); opacity: 1; } }
@@ -554,18 +238,13 @@
     .sticky-note ul { list-style: none; padding: 0; margin: 0; font-size: 12px; }
     .sticky-note li { margin-bottom: 5px; display: flex; justify-content: space-between; gap: 10px; }
     .sticky-note .amount { font-weight: 700; color: #7c2d12; }
-
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex-shrink: 0; }
     .kpi-card { background: linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(30, 41, 59, 0.4) 100%); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px 14px; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
     .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent-purple), var(--secondary)); }
     .kpi-label { font-size: 11px; color: var(--text-light); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
     .kpi-value { font-size: 20px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
-    @media (max-width: 1180px) { 
-      .bank-card-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-    }
-    
+    @media (max-width: 1180px) { .bank-card-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       html, body { height: auto !important; overflow-y: auto !important; overflow-x: hidden !important; }
@@ -576,20 +255,15 @@
       .dashboard-grid > .card { height: auto; min-height: 300px; overflow: visible; }
       .dash-table-wrap { max-height: none !important; overflow-y: visible !important; overflow-x: auto !important; }
       .table-wrap:not(.dash-table-wrap) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      .view#view-daily, .view#view-ledger, .view#view-cashbook, .view#view-settings, .view#view-payee, .view#view-entry {
-        height: auto !important;
-        display: block;
-        padding-bottom: 120px !important;
-      }
+      .view#view-daily, .view#view-ledger, .view#view-cashbook, .view#view-settings, .view#view-payee, .view#view-entry { height: auto !important; display: block; padding-bottom: 120px !important; }
+      .smooth-loading-overlay { border-radius: 0; position: fixed; }
     }
-
     @media (max-width: 900px) {
       .fund-badges { flex-direction: column; gap: 10px; margin-bottom: 16px; }
       .fund-badge { flex: none; width: 100%; height: 75px; min-height: 75px; padding: 10px 18px; }
       .badge-icon { width: 34px; height: 34px; font-size: 18px; }
       .badge-value { font-size: 20px; }
       .badge-label { font-size: 13px; gap: 10px; }
-
       .dashboard-timeline { flex-direction: column; padding-left: 24px; gap: 24px; position: relative; margin-bottom: 16px; }
       .dashboard-timeline::before { display: block; top: 10px; bottom: 10px; left: 8px; right: auto; width: 2px; height: auto; background: linear-gradient(180deg, transparent, rgba(96,165,250,0.4), rgba(167,139,250,0.4), rgba(244,114,182,0.4), transparent); }
       .timeline-item { flex-direction: row; align-items: flex-start; justify-content: flex-start; padding: 0; background: none; border: none; width: 100%; gap: 16px; }
@@ -598,21 +272,17 @@
       .timeline-label { font-size: 13px; color: var(--text-light); margin-bottom: 2px; }
       .timeline-value { font-size: 18px; }
       .timeline-sub { font-size: 12px; margin-top: 2px; }
-
       .top-control-bar { flex-direction: column; align-items: stretch; padding: 12px; }
       .top-control-left, .top-control-right { justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px; }
       .top-control-right .inline-kpi { flex: 1 1 100%; }
       .top-control-right .btn { width: 100%; justify-content: center; }
-      
       .bank-card-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-      
       .view-header { margin-bottom: 16px; flex-direction: column; align-items: flex-start; }
       .kpi-grid { grid-template-columns: 1fr; }
       .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 10px; }
       .filter-bar { flex-direction: column; align-items: stretch; padding: 12px; }
       .filter-bar .form-group { min-width: 100%; }
     }
-
     @media (max-width: 768px) {
       .topbar { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
       .brand { width: 100%; justify-content: center; font-size: 16px; }
@@ -640,6 +310,10 @@
     <button data-tab="cashbook">📗 สมุดเงินสด</button>
     <button data-tab="daily">📈 เงินคงเหลือประจำวัน</button>
   </div>
+  <button class="btn-icon btn-bell" id="btn-bell" onclick="App.showTodayNotification()" title="แจ้งเตือนล่าสุด (กันเหนียว กดดูซ้ำได้ไม่จำกัด)">
+    🔔
+    <span class="bell-badge" id="bell-badge" style="display:none">0</span>
+  </button>
   <button class="btn-icon" onclick="App.refresh()" title="รีเฟรชข้อมูล">🔄</button>
 </nav>
 
@@ -677,6 +351,7 @@ const App = {
   filterOpts: null,
   ledgerFilters: null,
   dailyDates: null,
+  cashbookFilter: 'ทั้งหมด',
   _entrySaved: false,
   _entrySavedRow: null,
 
@@ -701,20 +376,35 @@ const App = {
     App.go('dashboard');
   },
 
+  showOverlay(element) {
+    const el = typeof element === 'string' ? document.querySelector(element) : element;
+    if (!el) return null;
+    let overlay = el.querySelector(':scope > .smooth-loading-overlay');
+    if (overlay) return overlay;
+    overlay = document.createElement('div');
+    overlay.className = 'smooth-loading-overlay';
+    overlay.innerHTML = '<div class="spinner"></div>';
+    const computedStyle = window.getComputedStyle(el);
+    if (computedStyle.position === 'static') el.style.position = 'relative';
+    el.appendChild(overlay);
+    return overlay;
+  },
+
+  hideOverlay(overlay) {
+    if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+  },
+
   go(tab) {
     App.current = tab;
     document.querySelectorAll('.nav-tabs button').forEach(b =>
       b.classList.toggle('active', b.dataset.tab === tab));
-    
     document.querySelectorAll('.view').forEach(v => {
       v.style.display = 'none';
       v.style.flexDirection = '';
       v.style.height = '';
       v.style.overflow = '';
     });
-    
     const viewEl = document.getElementById('view-' + tab);
-    
     if (window.innerWidth > 1024) {
       if (['dashboard', 'daily'].includes(tab)) {
         viewEl.style.display = 'flex';
@@ -729,7 +419,6 @@ const App = {
     } else {
       viewEl.style.display = 'block';
     }
-
     const loaders = {
       dashboard: App.loadDashboard, settings: App.loadSettings,
       payee: App.loadPayee, entry: App.loadEntry,
@@ -848,6 +537,71 @@ const App = {
     return App.regEntries(regName).filter(e => !seen.has(App.entrySig(e)));
   },
 
+  updateBellBadge() {
+    const entries = App.tabData['entries'] || [];
+    const seen = App._seenSet();
+    const unread = entries.filter(e => !seen.has(App.entrySig(e))).length;
+    const badge = document.getElementById('bell-badge');
+    const btn = document.getElementById('btn-bell');
+    if (badge && btn) {
+      if (unread > 0) {
+        badge.textContent = unread > 99 ? '99+' : String(unread);
+        badge.style.display = 'inline-flex';
+        btn.classList.add('has-unread');
+      } else {
+        badge.style.display = 'none';
+        btn.classList.remove('has-unread');
+      }
+    }
+  },
+
+  showTodayNotification() {
+    const entries = App.tabData['entries'] || [];
+    if (!entries.length) {
+      App.toast('ยังไม่มีรายการเคลื่อนไหวในระบบ', 'error');
+      return;
+    }
+    let latestDate = '';
+    entries.forEach(e => { if (e.date > latestDate) latestDate = e.date; });
+    const latestList = entries.filter(e => e.date === latestDate);
+    const latestDateDisplay = latestDate ? latestDate.split('-').reverse().join('/') : '';
+    const seen = App._seenSet();
+    const unreadCount = latestList.filter(e => !seen.has(App.entrySig(e))).length;
+
+    let html = `
+      <div style="text-align:center; margin-bottom:16px;">
+        <h3 style="color:var(--primary-light); margin-bottom:4px;">🔔 แจ้งเตือนล่าสุด</h3>
+        <div style="color:var(--text-light); font-size:13px;">
+          วันที่ ${latestDateDisplay} • ${latestList.length} รายการ${unreadCount > 0 ? ` • <span style="color:var(--secondary);">ยังไม่อ่าน ${unreadCount}</span>` : ''}
+        </div>
+      </div>
+    `;
+
+    html += '<div class="table-wrap" style="max-height:500px; overflow-y:auto;"><table><thead><tr>';
+    html += '<th>ทะเบียน</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th><th style="text-align:center;">สถานะ</th>';
+    html += '</tr></thead><tbody>';
+
+    latestList.sort((a, b) => (a.row - b.row)).forEach(e => {
+      const isUnread = !seen.has(App.entrySig(e));
+      const statusBadge = isUnread
+        ? '<span class="badge badge-danger">ใหม่</span>'
+        : '<span class="badge badge-success">อ่านแล้ว</span>';
+      const rowStyle = isUnread ? 'background:rgba(244,114,182,0.08);' : '';
+      html += `<tr style="${rowStyle}">`;
+      html += `<td style="font-size:12px;">${App.esc(e.reg)}</td>`;
+      html += `<td>${App.esc(e.item)}</td>`;
+      html += `<td class="num pos">${e.inAmt ? App.fmt(e.inAmt) : ''}</td>`;
+      html += `<td class="num neg">${e.outAmt ? App.fmt(e.outAmt) : ''}</td>`;
+      html += `<td style="text-align:center;">${statusBadge}</td>`;
+      html += '</tr>';
+    });
+
+    html += '</tbody></table></div>';
+    html += '<div style="margin-top:12px; padding:10px; background:rgba(96,165,250,0.08); border-radius:8px; border:1px solid rgba(96,165,250,0.2); font-size:12px; color:var(--text-light); text-align:center;">💡 ปุ่มนี้เป็นปุ่ม "กันเหนียว" — กดดูซ้ำได้ไม่จำกัด ไม่กระทบสถานะแจ้งเตือน</div>';
+
+    App.openModal('แจ้งเตือนล่าสุด', html, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
+  },
+
   _movementRows(list, key) {
     const muted = 'font-size:11px; color:var(--text-muted);';
     return list.slice()
@@ -886,7 +640,6 @@ const App = {
     return new Promise((resolve, reject) => {
       const callbackName = 'gas_cb_' + Math.floor(Math.random() * 1000000);
       const script = document.createElement('script');
-
       const timeoutId = setTimeout(() => {
         if (window[callbackName]) {
           delete window[callbackName];
@@ -894,7 +647,6 @@ const App = {
           reject(new Error('การเชื่อมต่อหมดเวลา (Timeout)'));
         }
       }, 30000);
-
       window[callbackName] = (data) => {
         clearTimeout(timeoutId);
         if(script.parentNode) document.body.removeChild(script);
@@ -902,12 +654,10 @@ const App = {
         if (data.error) reject(new Error(data.error));
         else resolve(data);
       };
-
       let url = `${API_URL}?action=${encodeURIComponent(action)}&callback=${callbackName}`;
       if (Object.keys(payload).length > 0) {
         url += `&payload=${encodeURIComponent(JSON.stringify(payload))}`;
       }
-
       script.src = url;
       script.onerror = () => {
         clearTimeout(timeoutId);
@@ -915,7 +665,6 @@ const App = {
         delete window[callbackName];
         reject(new Error('ไม่สามารถเชื่อมต่อหลังบ้านได้'));
       };
-
       document.body.appendChild(script);
     });
   },
@@ -944,9 +693,13 @@ const App = {
 
   async loadDashboard() {
     const el = document.getElementById('dashboard-content');
-
-    el.className = 'loading';
-    el.innerHTML = '<div class="spinner"></div><br>กำลังโหลดข้อมูล...';
+    let overlay = null;
+    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) {
+      overlay = App.showOverlay(el);
+    } else {
+      el.className = 'loading';
+      el.innerHTML = '<div class="spinner"></div><br>กำลังโหลดข้อมูล...';
+    }
     try {
       const [data, cashbook, opts, settings, entries] = await Promise.all([
         App.call('getDashboard'),
@@ -962,17 +715,15 @@ const App = {
       App.tabData['dashboard'] = { data, cashbook };
       App.renderDashboard(data, cashbook);
     } catch (err) {
-      el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div>
-        <b>ไม่สามารถโหลดได้:</b> ${App.esc(err.message)}<br><br>
-        <span style="font-size:12px;color:#f87171">*หากขึ้นแบบนี้ กรุณาตรวจสอบการ Deploy ครับ</span>
-      </div>`;
+      if (overlay) App.hideOverlay(overlay);
+      else el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><b>ไม่สามารถโหลดได้:</b> ${App.esc(err.message)}</div>`;
+      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
   },
 
   renderDashboard(data, cashbook) {
     const el = document.getElementById('dashboard-content');
     el.className = '';
-
     const dailyLines  = data.dailyLines  || [];
     const summaryRows = data.summaryRows || [];
     const banks = App.entryOptions?.banks || [];
@@ -1048,16 +799,12 @@ const App = {
         const parts = l.name.split(' ');
         let bankName = ''; let accNo = '';
         if (parts.length > 1) { accNo = parts.pop(); bankName = parts.join(' '); } else { bankName = l.name; }
-        
         const logoPath = App.getBankLogo(l.name);
         const logoHtml = logoPath
           ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">`
           : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
-        
         html += `<div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}">
-          <div class="bank-logo-wrapper">
-            ${logoHtml}
-          </div>
+          <div class="bank-logo-wrapper">${logoHtml}</div>
           <div class="bank-card-acc">${App.esc(accNo || bankName)}</div>
           <div class="bank-card-amount">${App.fmt(l.amount)}</div>
         </div>`;
@@ -1090,24 +837,23 @@ const App = {
         <th class="num" style="width:15%;">ยกมา</th>
         <th class="num" style="width:15%;">คงเหลือ</th>
       </tr></thead><tbody>`;
-      
+
       summaryRows.forEach(r => {
         let bankInfo = '<span style="color:var(--text-muted)">-</span>';
         const bInfo = banks.find(b => b.num == r.book);
-        
         if (bInfo) {
           const logo = App.getBankLogo(bInfo.name);
           const logoHtml = logo ? `<img src="${logo}" class="bank-logo" style="height:20px; max-width:40px; margin-right:6px;">` : '';
           bankInfo = `<div style="display:flex; align-items:center;">${logoHtml}<span style="font-family:monospace; font-size:12px; color:var(--text-light); white-space:nowrap;">${App.esc(bInfo.name)}</span></div>`;
         }
-
         const unreadCount = App.regUnread(r.name).length;
         const badgeHtml = unreadCount > 0
           ? `<span class="reg-badge" title="มีการเคลื่อนไหวใหม่ ${unreadCount} รายการ">${unreadCount}</span>`
           : '';
         const nameColor = unreadCount > 0 ? 'var(--primary-light)' : 'var(--text-dark)';
-        const nameHtml = `<span style="cursor:pointer; color:${nameColor}; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="App.showRegisterModal(this.dataset.name)" data-name="${App.esc(r.name)}">${App.esc(r.name)}${badgeHtml}</span>`;
-
+        const nameHtml = unreadCount > 0
+          ? `<span style="cursor:pointer; color:${nameColor}; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="App.showRegisterModal(this.dataset.name)" data-name="${App.esc(r.name)}">${App.esc(r.name)}${badgeHtml}</span>`
+          : `<span style="color:var(--text-dark); font-weight:600; display:inline-flex; align-items:center; gap:8px;">${App.esc(r.name)}</span>`;
         html += `<tr>
           <td>${App.esc(r.code)}</td>
           <td>${nameHtml}</td>
@@ -1116,13 +862,13 @@ const App = {
           <td class="num pos">${App.fmt(r.balance)}</td>
         </tr>`;
       });
-      
       html += `</tbody></table>`;
       html += '</div>';
     }
     html += '</div></div>';
 
     el.innerHTML = html;
+    App.updateBellBadge();
   },
 
   showBankModal(bankName) {
@@ -1132,12 +878,9 @@ const App = {
     const banks = App.entryOptions?.banks || [];
     const settings = App.tabData['settings'];
     if (!settings || !settings.registers) return;
-
     const bInfo = banks.find(b => b.name === bankName);
     if (!bInfo) return;
-
     const linkedRegs = settings.registers.filter(r => r.book == bInfo.num);
-
     let interestIn = 0;
     let interestOut = 0;
     entries.forEach(e => {
@@ -1147,16 +890,13 @@ const App = {
       }
     });
     const netInterest = interestIn - interestOut;
-
     let html = `
       <div style="text-align:center; margin-bottom:16px;">
         ${App.getBankLogo(bankName) ? `<img src="${App.getBankLogo(bankName)}" onerror="this.style.display='none'" style="height:60px; border-radius:8px; background:#fff; padding:4px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">` : '<span style="font-size:40px">🏦</span>'}
         <h3 style="margin-top:8px; color:var(--primary-light);">${App.esc(bankName)}</h3>
       </div>
-      
       <div class="section-title">📚 ทะเบียนที่ผูกกับบัญชีนี้</div>
     `;
-
     if (linkedRegs.length === 0) {
       html += '<div style="text-align:center; color:var(--text-muted); padding:10px;">ไม่มีทะเบียนผูกกับบัญชีนี้</div>';
     } else {
@@ -1168,7 +908,6 @@ const App = {
       });
       html += '</tbody></table>';
     }
-
     html += `
       <div class="section-title" style="margin-top:16px;">💰 ข้อมูลดอกเบี้ย</div>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
@@ -1186,7 +925,6 @@ const App = {
         </div>
       </div>
     `;
-
     App.openModal('รายละเอียดบัญชีธนาคาร', html, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
   },
 
@@ -1195,75 +933,48 @@ const App = {
     const settings = App.tabData['settings'];
     if (!settings || !settings.registers) return;
     const allRegKeys = settings.registers.map(r => App.regKey(r.name));
-
     const cleanRegName = App.regKey(regName);
     const regInfo = settings.registers.find(r => App.regKey(r.name) === cleanRegName);
     if (!regInfo) return;
-
     const related = App.regEntries(cleanRegName);
     const seen = App._seenSet();
     const unreadList = related.filter(e => !seen.has(App.entrySig(e)));
-
-    let movementList = unreadList;
-    let movementTitle = unreadList.length ? `🔔 รายการใหม่ (${unreadList.length})` : '';
-    if (!unreadList.length && related.length) {
-      let latestDate = '';
-      related.forEach(e => { if (e.date > latestDate) latestDate = e.date; });
-      movementList = related.filter(e => e.date === latestDate);
-      movementTitle = `🔔 การเคลื่อนไหวล่าสุด (${latestDate.split('-').reverse().join('/')})`;
-    }
-
+    if (!unreadList.length) return;
+    let latestDate = '';
+    unreadList.forEach(e => { if (e.date > latestDate) latestDate = e.date; });
+    const latestList = unreadList.filter(e => e.date === latestDate);
+    const latestDateDisplay = latestDate ? latestDate.split('-').reverse().join('/') : '';
     let latestMovementsHtml = '';
-    if (movementList.length) {
-      latestMovementsHtml += `<div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(244,114,182,0.3);">${movementTitle}</div>`;
-      latestMovementsHtml += '<table style="width:100%; margin-bottom:16px; font-size:13px;"><thead><tr><th>วันที่</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>';
-      latestMovementsHtml += App._movementRows(movementList, cleanRegName);
-      latestMovementsHtml += '</tbody></table>';
-    }
-
+    latestMovementsHtml += `<div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(244,114,182,0.3);">🔔 รายการใหม่ (${latestList.length}) วันที่ ${latestDateDisplay}</div>`;
+    latestMovementsHtml += '<table style="width:100%; margin-bottom:16px; font-size:13px;"><thead><tr><th>วันที่</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>';
+    latestMovementsHtml += App._movementRows(latestList, cleanRegName);
+    latestMovementsHtml += '</tbody></table>';
     if (related.length) {
       related.forEach(e => seen.add(App.entrySig(e)));
       App._seenSave(seen);
       setTimeout(() => {
         const d = App.tabData['dashboard'];
         if (d && App.current === 'dashboard') App.renderDashboard(d.data, d.cashbook);
+        App.updateBellBadge();
       }, 100);
     }
-
     let borrowMap = {};
     let returnBorrowMap = {};
     let lendToPeopleMap = {};
     let returnFromPeopleMap = {};
-
     entries.forEach(e => {
       const eReg = App.regKey(e.reg);
       const eLendTo = App.regKey(e.lendTo);
       const eRetTo = App.regKey(e.retTo);
       const isLendToReg = allRegKeys.includes(eLendTo);
       const isRetToReg = allRegKeys.includes(eRetTo);
-
-      if (eLendTo === cleanRegName && e.lendAmt > 0 && isLendToReg) {
-        borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
-      }
-      if (eReg === cleanRegName && eRetTo && e.retAmt > 0 && isRetToReg) {
-        returnBorrowMap[eRetTo] = (returnBorrowMap[eRetTo] || 0) + e.retAmt;
-      }
-      if (eReg === cleanRegName && eLendTo && e.lendAmt > 0 && !isLendToReg) {
-        lendToPeopleMap[eLendTo] = (lendToPeopleMap[eLendTo] || 0) + e.lendAmt;
-      }
-      if (eReg === cleanRegName && eRetTo && e.retAmt > 0 && !isRetToReg) {
-        returnFromPeopleMap[eRetTo] = (returnFromPeopleMap[eRetTo] || 0) + e.retAmt;
-      }
+      if (eLendTo === cleanRegName && e.lendAmt > 0 && isLendToReg) borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
+      if (eReg === cleanRegName && eRetTo && e.retAmt > 0 && isRetToReg) returnBorrowMap[eRetTo] = (returnBorrowMap[eRetTo] || 0) + e.retAmt;
+      if (eReg === cleanRegName && eLendTo && e.lendAmt > 0 && !isLendToReg) lendToPeopleMap[eLendTo] = (lendToPeopleMap[eLendTo] || 0) + e.lendAmt;
+      if (eReg === cleanRegName && eRetTo && e.retAmt > 0 && !isRetToReg) returnFromPeopleMap[eRetTo] = (returnFromPeopleMap[eRetTo] || 0) + e.retAmt;
     });
-
-    let html = `
-      <div style="text-align:center; margin-bottom:16px;">
-        <h3 style="color:var(--primary-light);">ทะเบียน: ${App.esc(regName)}</h3>
-      </div>
-    `;
-
+    let html = `<div style="text-align:center; margin-bottom:16px;"><h3 style="color:var(--primary-light);">ทะเบียน: ${App.esc(regName)}</h3></div>`;
     html += latestMovementsHtml;
-
     let hasBorrow = false;
     let borrowHtml = '<ul style="list-style:none; padding:0; margin:0;">';
     Object.keys(borrowMap).forEach(lender => {
@@ -1279,11 +990,7 @@ const App = {
       }
     });
     borrowHtml += '</ul>';
-
-    if (hasBorrow) {
-        html += `<div class="section-title" style="margin-top:16px;">📥 ยืมเงินจากทะเบียนอื่น (ต้องคืน)</div>` + borrowHtml;
-    }
-
+    if (hasBorrow) html += `<div class="section-title" style="margin-top:16px;">📥 ยืมเงินจากทะเบียนอื่น (ต้องคืน)</div>` + borrowHtml;
     let hasLend = false;
     let lendHtml = '<ul style="list-style:none; padding:0; margin:0;">';
     Object.keys(lendToPeopleMap).forEach(person => {
@@ -1299,38 +1006,25 @@ const App = {
       }
     });
     lendHtml += '</ul>';
-
-    if (hasLend) {
-        html += `<div class="section-title" style="margin-top:16px;">📤 ให้บุคคล/ทะเบียนอื่นยืม (ต้องรับคืน)</div>` + lendHtml;
-    }
-
-    if (!latestMovementsHtml && !hasBorrow && !hasLend) {
-        html += `<div style="text-align:center; color:var(--text-muted); padding:20px;">ไม่พบข้อมูลการเคลื่อนไหว</div>`;
-    }
-
+    if (hasLend) html += `<div class="section-title" style="margin-top:16px;">📤 ให้บุคคล/ทะเบียนอื่นยืม (ต้องรับคืน)</div>` + lendHtml;
     App.openModal('รายละเอียดทะเบียน', html, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
   },
 
   async loadDaily() {
     const el = document.getElementById('view-daily');
-    if (App.tabData['daily']) {
-      App.renderDaily(App.tabData['daily']);
-      return;
+    let overlay = null;
+    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) {
+      overlay = App.showOverlay(el);
+    } else {
+      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     }
-
-    el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       let dates = App.dailyDates;
-      if (!dates) {
-        dates = await App.call('getDailyDates');
-        App.dailyDates = dates;
-      }
-
+      if (!dates) { dates = await App.call('getDailyDates'); App.dailyDates = dates; }
       if (dates.length === 0) {
         el.innerHTML = '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูลการบันทึก</div>';
         return;
       }
-
       const latestDate = dates[0];
       const [report, opts, settings, entries] = await Promise.all([
         App.call('getDailyReport', { date: latestDate }),
@@ -1338,27 +1032,25 @@ const App = {
         App.call('getSettings'),
         App.call('getEntries')
       ]);
-      
       App.entryOptions = opts;
       App.tabData['settings'] = settings;
       App.tabData['entries'] = entries;
       App.tabData['daily'] = { dates, currentReport: report, selectedDate: latestDate };
       App.renderDaily(App.tabData['daily']);
+      App.updateBellBadge();
     } catch (err) {
-      el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      if (overlay) App.hideOverlay(overlay);
+      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
   },
 
   renderDaily(state) {
     const el = document.getElementById('view-daily');
-
     let html = '<div class="view-header" style="flex-shrink:0"><h1>รายงานเงินคงเหลือประจำวัน</h1><p class="view-desc">เลือกวันที่เพื่อดูยอดคงเหลือและดาวน์โหลด PDF</p></div>';
-
     if (state.currentReport && !state.currentReport.error) {
       const r = state.currentReport;
-
       html += '<div class="top-control-bar">';
-      
       html += '<div class="top-control-left" style="flex: 1; max-width: 300px;">';
       html += '<div class="form-group" style="margin-bottom:0; width:100%;">';
       html += '<label style="margin-bottom:4px;">เลือกวันที่</label>';
@@ -1368,29 +1060,13 @@ const App = {
         html += `<option value="${d}" ${state.selectedDate === d ? 'selected' : ''}>${disp}</option>`;
       });
       html += '</select></div></div>';
-      
       html += '<div class="top-control-right">';
-      
-      html += `<div class="inline-kpi">
-        <span class="inline-kpi-label">💰 ยอดเงินคงเหลือรวม</span>
-        <span class="inline-kpi-value" style="color:var(--primary-light)">฿${App.fmt(r.total)}</span>
-      </div>`;
-      
-      html += `<div class="inline-kpi">
-        <span class="inline-kpi-label">📁 จำนวนบัญชี</span>
-        <span class="inline-kpi-value" style="color:var(--secondary)">${r.lines.length}</span>
-      </div>`;
-      
-      html += `<div style="flex:1; display:flex; align-items:center;">
-        <button class="btn btn-success" onclick="App.downloadPdf('${r.date}')" id="btn-download-pdf" style="height:100%; padding: 10px 20px; width:100%; justify-content:center;">📄 ดาวน์โหลด PDF</button>
-      </div>`;
-      
-      html += '</div>';
-      html += '</div>';
-
+      html += `<div class="inline-kpi"><span class="inline-kpi-label">💰 ยอดเงินคงเหลือรวม</span><span class="inline-kpi-value" style="color:var(--primary-light)">฿${App.fmt(r.total)}</span></div>`;
+      html += `<div class="inline-kpi"><span class="inline-kpi-label">📁 จำนวนบัญชี</span><span class="inline-kpi-value" style="color:var(--secondary)">${r.lines.length}</span></div>`;
+      html += `<div style="flex:1; display:flex; align-items:center;"><button class="btn btn-success" onclick="App.downloadPdf('${r.date}')" id="btn-download-pdf" style="height:100%; padding: 10px 20px; width:100%; justify-content:center;">📄 ดาวน์โหลด PDF</button></div>`;
+      html += '</div></div>';
       html += '<div class="card" style="padding:0; flex:1; min-height:0; display:flex; flex-direction:column; background:transparent; border:none; box-shadow:none;">';
       html += '<div style="flex:1; min-height:0; overflow-y:auto; padding:4px;">';
-      
       if (r.lines.length === 0) {
         html += '<div class="empty-state"><div class="icon">📭</div>ไม่มีข้อมูลบัญชี</div>';
       } else {
@@ -1401,30 +1077,19 @@ const App = {
           if (parts.length > 1) { accNo = parts.pop(); bankName = parts.join(' '); } else { bankName = l.name; }
           const logoPath = App.getBankLogo(l.name);
           const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">` : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
-
           html += `<div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}">
-            <div class="bank-logo-wrapper">
-              ${logoHtml}
-            </div>
+            <div class="bank-logo-wrapper">${logoHtml}</div>
             <div class="bank-card-acc">${App.esc(accNo || bankName)}</div>
             <div class="bank-card-amount">${App.fmt(l.amount)}</div>
           </div>`;
         });
-        
-        html += `<div class="bank-card total">
-          <div class="bank-card-acc">รวมทั้งสิ้น</div>
-          <div class="bank-card-amount">฿${App.fmt(r.total)}</div>
-        </div>`;
-        
+        html += `<div class="bank-card total"><div class="bank-card-acc">รวมทั้งสิ้น</div><div class="bank-card-amount">฿${App.fmt(r.total)}</div></div>`;
         html += '</div>';
       }
-      
       html += '</div></div>';
-      
     } else {
       html += `<div class="empty-state"><div class="icon">⚠️</div>ไม่สามารถดึงข้อมูลของวันนี้ได้</div>`;
     }
-
     el.innerHTML = html;
   },
 
@@ -1435,29 +1100,27 @@ const App = {
     const token = (App._dailyToken = (App._dailyToken || 0) + 1);
     state.selectedDate = dateStr;
 
-    const tableWrap = document.querySelector('#view-daily .card');
-    if (tableWrap) tableWrap.innerHTML = '<div class="loading" style="padding:40px;"><div class="spinner"></div><br>กำลังโหลดข้อมูล...</div>';
+    const viewDaily = document.getElementById('view-daily');
+    let overlay = null;
+    if (viewDaily.innerHTML.trim() !== '') overlay = App.showOverlay(viewDaily);
 
     try {
       const report = await App.call('getDailyReport', { date: dateStr });
       if (token !== App._dailyToken) return;
       state.currentReport = report;
-      App.renderDaily(state);
+      App.renderDaily(state); // This replaces innerHTML and removes overlay
     } catch (err) {
       if (token !== App._dailyToken) return;
       state.selectedDate = prevDate;
       App.renderDaily(state);
+      if (overlay) App.hideOverlay(overlay);
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
   },
 
   async downloadPdf(dateStr) {
     const btn = document.getElementById('btn-download-pdf');
-    if (btn) {
-      btn.innerHTML = '⏳ กำลังสร้าง PDF...';
-      btn.disabled = true;
-    }
-
+    if (btn) { btn.innerHTML = '⏳ กำลังสร้าง PDF...'; btn.disabled = true; }
     const win = window.open('', '_blank');
     try {
       const res = await App.call('getPdfUrl', { date: dateStr });
@@ -1472,27 +1135,26 @@ const App = {
       if (win) win.close();
       App.toast('ไม่สามารถสร้าง PDF ได้: ' + err.message, 'error');
     } finally {
-      if (btn) {
-        btn.innerHTML = '📄 ดาวน์โหลด PDF';
-        btn.disabled = false;
-      }
+      if (btn) { btn.innerHTML = '📄 ดาวน์โหลด PDF'; btn.disabled = false; }
     }
   },
 
   async loadSettings() {
     const el = document.getElementById('view-settings');
-    if (App.tabData['settings']) {
-      App.renderSettings(App.tabData['settings']);
-      return;
+    let overlay = null;
+    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) {
+      overlay = App.showOverlay(el);
+    } else {
+      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     }
-
-    el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       const data = await App.call('getSettings');
       App.tabData['settings'] = data;
       App.renderSettings(data);
     } catch (err) {
-      el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      if (overlay) App.hideOverlay(overlay);
+      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
   },
 
@@ -1500,7 +1162,6 @@ const App = {
     const el = document.getElementById('view-settings');
     const b = data.basics;
     let html = '<div class="view-header"><h1>ตั้งค่าระบบ</h1><p class="view-desc">แก้ไขข้อมูลพื้นฐาน ทะเบียน และสมุดบัญชีธนาคาร</p></div>';
-
     html += '<div class="card section"><div class="section-title">📋 ข้อมูลพื้นฐาน</div>';
     html += '<div class="form-row">';
     html += `<div class="form-group"><label class="form-label">ชื่อส่วนราชการ</label><input class="form-control" id="s-school" value="${App.esc(b.schoolName)}"></div>`;
@@ -1517,7 +1178,6 @@ const App = {
     html += '</div>';
     html += `<div class="form-group"><label class="form-label">ยอดยกมาเงินรายได้แผ่นดิน</label><input type="number" step="0.01" class="form-control" id="s-strev" value="${b.stateRevOpening}"></div>`;
     html += '</div>';
-
     html += '<div class="card section"><div class="section-title">📚 ทะเบียนคุมเงิน</div>';
     html += '<div class="table-wrap table-sticky"><table><thead><tr><th>#</th><th>ชื่อทะเบียน</th><th>สมุดเล่ม</th><th>ประเภทเงิน</th><th class="num">ยอดยกมา</th></tr></thead><tbody>';
     data.registers.forEach(r => {
@@ -1536,7 +1196,6 @@ const App = {
       html += `<td><input type="number" step="0.01" class="form-control num" data-reg="opening" data-row="${r.row}" value="${r.opening}"></td></tr>`;
     });
     html += '</tbody></table></div></div>';
-
     html += '<div class="card section"><div class="section-title">🏦 สมุดบัญชีธนาคาร</div>';
     html += '<div class="table-wrap table-sticky"><table><thead><tr><th>เล่มที่</th><th>ชื่อบัญชี</th><th>สถานะ</th></tr></thead><tbody>';
     data.banks.forEach(bk => {
@@ -1547,7 +1206,6 @@ const App = {
       html += `</select></td></tr>`;
     });
     html += '</tbody></table></div></div>';
-
     html += '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px; margin-bottom: 50px;"><button class="btn btn-primary" onclick="App.saveSettings()">💾 บันทึกทั้งหมด</button></div>';
     el.innerHTML = html;
   },
@@ -1576,9 +1234,7 @@ const App = {
       banks[row] = banks[row] || { row };
       banks[row][el.dataset.bank] = el.value;
     });
-
     Object.values(registers).forEach(r => { r.book = Number(r.book) || 0; r.opening = Number(r.opening) || 0; });
-
     App._savingSettings = true;
     try {
       await App.call('saveSettings', { basics, registers: Object.values(registers), banks: Object.values(banks) });
@@ -1593,18 +1249,20 @@ const App = {
 
   async loadPayee() {
     const el = document.getElementById('view-payee');
-    if (App.tabData['payee']) {
-      App.renderPayee(App.tabData['payee']);
-      return;
+    let overlay = null;
+    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) {
+      overlay = App.showOverlay(el);
+    } else {
+      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     }
-
-    el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       const list = await App.call('getPayees');
       App.tabData['payee'] = list;
       App.renderPayee(list);
     } catch (err) {
-      el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      if (overlay) App.hideOverlay(overlay);
+      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
   },
 
@@ -1613,7 +1271,6 @@ const App = {
     let html = '<div class="view-header"><h1>ข้อมูลคู่จ่าย</h1><p class="view-desc">บุคคล / ร้านค้าที่รับเงินจากโรงเรียน</p></div>';
     html += '<div class="toolbar"><div class="search-box"><input id="payee-search" placeholder="ค้นหาชื่อ/ที่อยู่/เบอร์..." oninput="App.filterTable(\'payee-search\', \'view-payee\')"></div>';
     html += '<button class="btn btn-success" onclick="App.editPayee(null)">➕ เพิ่มคู่จ่าย</button></div>';
-
     if (!list.length) {
       html += '<div class="card empty-state"><div class="icon">👥</div>ยังไม่มีข้อมูลคู่จ่าย</div>';
     } else {
@@ -1646,7 +1303,6 @@ const App = {
     const fd = new FormData(document.getElementById('payee-form'));
     const data = { row: fd.get('row') ? Number(fd.get('row')) : null, name: fd.get('name'), shop: fd.get('shop'), address: fd.get('address'), phone: fd.get('phone') };
     if (!data.row) data.reqId = App._payeeReqId || (App._payeeReqId = App.newReqId());
-
     const btn = document.getElementById('btn-save-payee');
     App._savingPayee = true;
     if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก...'; }
@@ -1674,12 +1330,13 @@ const App = {
 
   async loadEntry() {
     const el = document.getElementById('view-entry');
-    if (App.tabData['entry']) {
-      App.renderEntry(App.tabData['entry']);
-      return;
+    if (App.tabData['entry']) { App.renderEntry(App.tabData['entry']); return; }
+    let overlay = null;
+    if (el.querySelector('table')) {
+      overlay = App.showOverlay(el);
+    } else {
+      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     }
-
-    el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       const [entries, opts] = await Promise.all([
         App.call('getEntries'),
@@ -1687,9 +1344,13 @@ const App = {
       ]);
       App.entryOptions = opts;
       App.tabData['entry'] = entries;
+      App.tabData['entries'] = entries;
+      App.updateBellBadge();
       App.renderEntry(entries);
     } catch (err) {
-      el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      if (overlay) App.hideOverlay(overlay);
+      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
   },
 
@@ -1698,7 +1359,6 @@ const App = {
     let html = '<div class="view-header"><h1>บันทึกรายการรับ-จ่าย</h1><p class="view-desc">รายการเคลื่อนไหวทั้งหมดจากชีต "บันทึกรายการ"</p></div>';
     html += '<div class="toolbar"><div class="search-box"><input id="entry-search" placeholder="ค้นหารายการ/ทะเบียน/คู่จ่าย..." oninput="App.filterTable(\'entry-search\', \'view-entry\')"></div>';
     html += '<button class="btn btn-success" onclick="App.editEntry(null)">➕ เพิ่มรายการ</button></div>';
-
     if (!entries.length) {
       html += '<div class="card empty-state"><div class="icon">📒</div>ยังไม่มีรายการ</div>';
     } else {
@@ -1707,7 +1367,6 @@ const App = {
       html += '<th class="num">รับ</th><th class="num">จ่าย</th><th>ชนิดรายการ</th><th>คู่จ่าย</th>';
       html += '<th>ให้...ยืม</th><th class="num">จำนวนที่ให้ยืม</th><th>คืนเงินให้...</th><th class="num">จำนวนที่คืน</th>';
       html += '<th>หมายเหตุ</th><th></th></tr></thead><tbody>';
-
       entries.forEach(e => {
         const s = (e.reg + ' ' + e.item + ' ' + e.payee + ' ' + e.note + ' ' + e.lendTo + ' ' + e.retTo).toLowerCase();
         html += `<tr data-search="${App.esc(s)}">`;
@@ -1736,25 +1395,19 @@ const App = {
     const opts = App.entryOptions;
     const isEdit = !!(e && e.row);
     e = e || {};
-
     App._savingEntry = false;
     App._entrySaved = false;
     App._entrySavedRow = isEdit ? Number(e.row) : null;
     App._entryReqId = isEdit ? null : App.newReqId();
-
     let html = '<form id="entry-form" onsubmit="return false">';
     if (isEdit) html += `<input type="hidden" name="row" value="${e.row}">`;
-
     html += '<div class="form-row">';
     html += `<div class="form-group"><label class="form-label">วันที่ *</label><input type="date" name="date" class="form-control" required value="${e.date || App.todayIso()}"></div>`;
     html += `<div class="form-group"><label class="form-label">ทะเบียน / บัญชี *</label><select name="reg" class="form-control" required><option value="">-- เลือก --</option>`;
-
     const activeRegs = (opts.registers || []).filter(r => r.label && r.label.indexOf('(สำรอง)') === -1);
     activeRegs.forEach(r => html += `<option value="${App.esc(r.label)}" ${e.reg===r.label?'selected':''}>${App.esc(r.label)}</option>`);
-
     opts.banks.forEach(b => html += `<option value="${App.esc(b.label)}" ${e.reg===b.label?'selected':''}>🏦 ${App.esc(b.label)}</option>`);
     html += `</select></div></div>`;
-
     html += '<div class="form-row-3">';
     html += `<div class="form-group"><label class="form-label">ประเภท</label><select name="type" class="form-control"><option value="">-</option>`;
     opts.types.forEach(t => html += `<option ${e.type===t?'selected':''}>${t}</option>`);
@@ -1763,20 +1416,16 @@ const App = {
     html += `<div class="form-group"><label class="form-label">ชนิดรายการ</label><select name="kind" class="form-control"><option value="">-</option>`;
     opts.kinds.forEach(k => html += `<option ${e.kind===k?'selected':''}>${k}</option>`);
     html += `</select></div></div>`;
-
     html += `<div class="form-group"><label class="form-label">รายการ</label><input class="form-control" name="item" list="item-list" value="${App.esc(e.item)}"><datalist id="item-list">`;
     opts.commonItems.forEach(i => html += `<option value="${App.esc(i)}">`);
     html += `</datalist></div>`;
-
     html += '<div class="form-row">';
     html += `<div class="form-group"><label class="form-label">รับ (บาท)</label><input type="number" step="0.01" min="0" name="inAmt" class="form-control" value="${e.inAmt||''}"></div>`;
     html += `<div class="form-group"><label class="form-label">จ่าย (บาท)</label><input type="number" step="0.01" min="0" name="outAmt" class="form-control" value="${e.outAmt||''}"></div>`;
     html += '</div>';
-
     html += `<div class="form-group"><label class="form-label">คู่จ่าย</label><select name="payee" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
     opts.payees.forEach(p => html += `<option ${e.payee===p?'selected':''}>${App.esc(p)}</option>`);
     html += `</select></div>`;
-
     html += '<div style="background:rgba(244,114,182,0.08);padding:14px;border-radius:12px;margin-bottom:14px;border:1px solid rgba(244,114,182,0.25)"><div style="font-size:12px;font-weight:700;color:#f9a8d4;margin-bottom:12px">💸 ให้ยืม / คืนเงิน <span style="font-weight:400;opacity:0.7">(ถ้าใช้ส่วนนี้ ไม่ต้องกรอก รับ-จ่าย ด้านบน)</span></div>';
     html += '<div class="form-row">';
     html += `<div class="form-group"><label class="form-label">ให้...ยืม</label><select name="lendTo" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
@@ -1786,15 +1435,12 @@ const App = {
     html += `<div class="form-group"><label class="form-label">คืนเงินให้...</label><select name="retTo" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
     opts.loanOptions.forEach(o => html += `<option ${e.retTo===o?'selected':''}>${App.esc(o)}</option>`);
     html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่คืน</label><input type="number" step="0.01" min="0" name="retAmt" class="form-control" value="${e.retAmt||''}"></div></div></div>`;
-
     html += `<div class="form-group"><label class="form-label">หมายเหตุ</label><textarea name="note" class="form-control" rows="2">${App.esc(e.note)}</textarea></div></form>`;
-
     App.openModal(
       isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่',
       html,
       `<button class="btn btn-secondary" onclick="App.closeModal()">ปิด</button><button id="btn-save-entry" class="btn btn-primary" onclick="App.saveEntry()">💾 บันทึก</button>`
     );
-
     const form = document.getElementById('entry-form');
     if (form) {
       const unlock = () => {
@@ -1812,57 +1458,45 @@ const App = {
   async saveEntry() {
     if (App._savingEntry) return;
     if (App._entrySaved) return;
-
     const form = document.getElementById('entry-form');
     if (!form || !form.reportValidity()) return;
-
     const fd = new FormData(form);
     const data = {};
     ['row','date','reg','type','no','item','kind','payee',
      'lendTo','lendAmt','retTo','retAmt','note','inAmt','outAmt']
       .forEach(k => data[k] = fd.get(k));
-
     if (App._entrySavedRow) data.row = App._entrySavedRow;
-
     const isEdit = !!data.row && Number(data.row) > 0;
     if (isEdit) data.row = Number(data.row);
     if (data.lendAmt) data.lendAmt = Number(data.lendAmt);
     if (data.retAmt)  data.retAmt  = Number(data.retAmt);
     if (data.inAmt  !== '') data.inAmt  = Number(data.inAmt);
     if (data.outAmt !== '') data.outAmt = Number(data.outAmt);
-
     if (![data.inAmt, data.outAmt, data.lendAmt, data.retAmt].some(v => Number(v) > 0)) {
       App.toast('กรุณากรอกจำนวนเงินอย่างน้อย 1 ช่อง (รับ / จ่าย / ให้ยืม / คืนเงิน)', 'error');
       return;
     }
-
     if (!isEdit) {
       data.reqId = App._entryReqId || (App._entryReqId = App.newReqId());
       const dup = App.findDuplicateEntry(data);
       if (dup && !confirm('มีรายการที่ข้อมูลเหมือนกันอยู่แล้ว (แถว ' + dup.row + ')\nต้องการบันทึกซ้ำจริงหรือไม่?')) return;
     }
-
     App._savingEntry = true;
     const btn = document.getElementById('btn-save-entry');
     if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก'; }
-
     try {
       const res = await App.call('saveEntry', data);
-
       App._entrySaved = true;
       if (res && res.row) App._entrySavedRow = Number(res.row);
       if (btn) { btn.innerHTML = '✅ บันทึกแล้ว'; btn.classList.add('btn-saved'); }
-
       App.toast(
         (res && res.mode === 'update') ? 'อัปเดตข้อมูลสำเร็จ' :
         (res && res.mode === 'dedup-update') ? 'อัปเดตข้อมูลสำเร็จ (กันซ้ำ)' :
         'บันทึกข้อมูลสำเร็จ',
         'success'
       );
-
       App.markDirty();
       try { await App.loadEntry(); } catch (e) { }
-
     } catch (err) {
       App._entrySaved = false;
       if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '💾 บันทึก'; }
@@ -1893,21 +1527,30 @@ const App = {
       App.renderLedger(App.tabData['ledger'].opts, App.tabData['ledger'].data, App.tabData['ledger'].entries);
       return;
     }
-
-    el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
+    let overlay = null;
+    if (el.querySelector('table')) {
+      overlay = App.showOverlay(el);
+    } else {
+      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
+    }
     try {
       const opts = App.filterOpts || (await App.call('getFilterOptions'));
       App.filterOpts = opts;
-
-      const [data, entries] = await Promise.all([
+      const promises = [
         App.call('getLedger', App.ledgerFilters || {}),
         App.call('getEntries')
-      ]);
-
+      ];
+      if (!App.tabData['settings']) promises.push(App.call('getSettings'));
+      const [data, entries, settings] = await Promise.all(promises);
+      if (settings) App.tabData['settings'] = settings;
       App.tabData['ledger'] = { opts, data, entries };
+      App.tabData['entries'] = entries;
+      App.updateBellBadge();
       App.renderLedger(opts, data, entries);
     } catch (err) {
-      el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      if (overlay) App.hideOverlay(overlay);
+      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
   },
 
@@ -1915,70 +1558,59 @@ const App = {
     const el = document.getElementById('view-ledger');
     const f = App.ledgerFilters || {};
     let html = '<div class="view-header"><h1>ทะเบียนคุมเงิน</h1><p class="view-desc">รายการเคลื่อนไหวแยกตามทะเบียน พร้อมยอดคงเหลือ</p></div>';
-
     html += '<div class="filter-bar">';
     html += `<div class="form-group"><label>ประเภทเงิน</label><select class="form-control" id="l-fund" onchange="App.applyLedgerFilter()">`;
     opts.funds.forEach(fd => html += `<option ${f.fund===fd?'selected':''}>${fd}</option>`);
     html += `</select></div>`;
+    
     html += `<div class="form-group"><label>ทะเบียน</label><select class="form-control" id="l-reg" onchange="App.applyLedgerFilter()"><option value="ทั้งหมด">ทั้งหมด</option>`;
-    opts.registers.forEach(r => html += `<option ${f.register===r?'selected':''}>${App.esc(r)}</option>`);
+    const settings = App.tabData['settings'];
+    let displayRegs = opts.registers;
+    if (settings && settings.registers) {
+        displayRegs = opts.registers.filter(regName => {
+            if (f.fund === 'ทั้งหมด' || f.fund === 'รายได้แผ่นดิน') return true;
+            const rObj = settings.registers.find(x => App.regKey(x.name) === App.regKey(regName));
+            return rObj && rObj.fund === f.fund;
+        });
+    }
+    displayRegs.forEach(r => html += `<option ${f.register===r?'selected':''}>${App.esc(r)}</option>`);
     html += `</select></div>`;
+    
     html += `<div class="form-group"><label>ประเภทเอกสาร</label><select class="form-control" id="l-doc" onchange="App.applyLedgerFilter()">`;
     opts.docTypes.forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`);
     html += `</select></div></div>`;
-
     let stickyNoteHtml = '';
     if (f.register && f.register !== 'ทั้งหมด' && entries) {
       const targetReg = String(f.register).trim();
       const allRegs = opts.registers || [];
-
       let borrowMap = {};
       let returnBorrowMap = {};
       let lendToPeopleMap = {};
       let returnFromPeopleMap = {};
-
       entries.forEach(e => {
         const eReg = String(e.reg || '').trim();
         const eLendTo = String(e.lendTo || '').trim();
         const eRetTo = String(e.retTo || '').trim();
         const isLendToReg = allRegs.includes(eLendTo);
         const isRetToReg = allRegs.includes(eRetTo);
-
-        if (eLendTo === targetReg && e.lendAmt > 0 && isLendToReg) {
-          borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
-        }
-        if (eReg === targetReg && eRetTo && e.retAmt > 0 && isRetToReg) {
-          returnBorrowMap[eRetTo] = (returnBorrowMap[eRetTo] || 0) + e.retAmt;
-        }
-
-        if (eReg === targetReg && eLendTo && e.lendAmt > 0 && !isLendToReg) {
-          lendToPeopleMap[eLendTo] = (lendToPeopleMap[eLendTo] || 0) + e.lendAmt;
-        }
-        if (eReg === targetReg && eRetTo && e.retAmt > 0 && !isRetToReg) {
-          returnFromPeopleMap[eRetTo] = (returnFromPeopleMap[eRetTo] || 0) + e.retAmt;
-        }
+        if (eLendTo === targetReg && e.lendAmt > 0 && isLendToReg) borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
+        if (eReg === targetReg && eRetTo && e.retAmt > 0 && isRetToReg) returnBorrowMap[eRetTo] = (returnBorrowMap[eRetTo] || 0) + e.retAmt;
+        if (eReg === targetReg && eLendTo && e.lendAmt > 0 && !isLendToReg) lendToPeopleMap[eLendTo] = (lendToPeopleMap[eLendTo] || 0) + e.lendAmt;
+        if (eReg === targetReg && eRetTo && e.retAmt > 0 && !isRetToReg) returnFromPeopleMap[eRetTo] = (returnFromPeopleMap[eRetTo] || 0) + e.retAmt;
       });
-
       let noteItems = [];
-
       Object.keys(borrowMap).forEach(lenderReg => {
         const b = borrowMap[lenderReg] || 0;
         const r = returnBorrowMap[lenderReg] || 0;
         const pending = b - r;
-        if (pending > 0.01) {
-          noteItems.push(`<li><span>ค้างคืน <b>${App.esc(lenderReg)}</b></span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
-        }
+        if (pending > 0.01) noteItems.push(`<li><span>ค้างคืน <b>${App.esc(lenderReg)}</b></span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
       });
-
       Object.keys(lendToPeopleMap).forEach(person => {
         const l = lendToPeopleMap[person] || 0;
         const r = returnFromPeopleMap[person] || 0;
         const pending = l - r;
-        if (pending > 0.01) {
-          noteItems.push(`<li><span>ให้ <b>${App.esc(person)}</b> ยืม</span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
-        }
+        if (pending > 0.01) noteItems.push(`<li><span>ให้ <b>${App.esc(person)}</b> ยืม</span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
       });
-
       if (noteItems.length > 0) {
         stickyNoteHtml = `
           <div class="sticky-note-container">
@@ -1990,15 +1622,12 @@ const App = {
         `;
       }
     }
-
     html += stickyNoteHtml;
-
     html += '<div class="kpi-grid" style="margin-bottom:20px;">';
     html += `<div class="kpi-card"><div class="kpi-label">ยอดยกมา</div><div class="kpi-value">฿${App.fmt(data.opening)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมรับ</div><div class="kpi-value pos">+฿${App.fmt(data.totalIn)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมจ่าย</div><div class="kpi-value neg">-฿${App.fmt(data.totalOut)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">คงเหลือ</div><div class="kpi-value">฿${App.fmt(data.closing)}</div></div></div>`;
-
     if (!data.rows.length) {
       html += '<div class="card empty-state"><div class="icon">📘</div>ไม่พบรายการตามเงื่อนไข</div>';
     } else {
@@ -2013,45 +1642,73 @@ const App = {
   },
 
   applyLedgerFilter() {
-    App.ledgerFilters = { fund: document.getElementById('l-fund').value, register: document.getElementById('l-reg').value, docType: document.getElementById('l-doc').value };
+    const fund = document.getElementById('l-fund').value;
+    let register = document.getElementById('l-reg').value;
+    const docType = document.getElementById('l-doc').value;
+
+    const settings = App.tabData['settings'];
+    if (settings && settings.registers && register !== 'ทั้งหมด') {
+        const rObj = settings.registers.find(x => App.regKey(x.name) === App.regKey(register));
+        if (fund !== 'ทั้งหมด' && fund !== 'รายได้แผ่นดิน' && (!rObj || rObj.fund !== fund)) {
+            register = 'ทั้งหมด';
+        }
+    }
+
+    App.ledgerFilters = { fund: fund, register: register, docType: docType };
     delete App.tabData['ledger'];
     App.loadLedger();
   },
 
   async loadCashbook() {
     const el = document.getElementById('view-cashbook');
-    if (App.tabData['cashbook']) {
-      App.renderCashbook(App.tabData['cashbook']);
-      return;
+    if (App.tabData['cashbook']) { App.renderCashbook(App.tabData['cashbook']); return; }
+    let overlay = null;
+    if (el.querySelector('table')) {
+      overlay = App.showOverlay(el);
+    } else {
+      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     }
-
-    el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
       const data = await App.call('getCashbook');
       App.tabData['cashbook'] = data;
       App.renderCashbook(data);
     } catch (err) {
-      el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      if (overlay) App.hideOverlay(overlay);
+      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
+      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
   },
 
   renderCashbook(data) {
     const el = document.getElementById('view-cashbook');
     let html = '<div class="view-header"><h1>สมุดเงินสด</h1><p class="view-desc">รายการรับ-จ่ายเงินสดทั้งหมด (ไม่รวมโอน/ยืมระหว่างทะเบียน)</p></div>';
-
+    
     html += '<div class="kpi-grid">';
     html += `<div class="kpi-card"><div class="kpi-label">เงินงบประมาณ</div><div class="kpi-value">฿${App.fmt(data.budget)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">เงินนอกงบประมาณ</div><div class="kpi-value">฿${App.fmt(data.nonBudget)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รายได้แผ่นดิน (รวมทุกเล่ม)</div><div class="kpi-value">฿${App.fmt(data.stateRev)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมทั้งสิ้น</div><div class="kpi-value">฿${App.fmt(data.budget + data.nonBudget + data.stateRev)}</div></div></div>`;
+    
+    html += '<div class="filter-bar" style="margin-bottom:12px; margin-top:16px;">';
+    html += `<div class="form-group" style="margin-bottom:0; min-width:200px;"><label>กรองประเภทเงิน</label><select class="form-control" id="cb-filter-fund" onchange="App.applyCashbookFilter(this.value)">`;
+    ['ทั้งหมด', 'งบประมาณ', 'นอกงบประมาณ', 'รายได้แผ่นดิน'].forEach(f => {
+        html += `<option ${App.cashbookFilter === f ? 'selected' : ''}>${f}</option>`;
+    });
+    html += `</select></div>`;
+    html += '<div class="search-box" style="max-width:none; flex:1; margin-bottom:0;"><input id="cb-search" placeholder="ค้นหารายการ/ทะเบียน/คู่จ่าย..." oninput="App.filterTable(\'cb-search\', \'view-cashbook\')"></div>';
+    html += '</div>';
+    
+    const filteredRows = data.rows.filter(r => {
+        if (App.cashbookFilter === 'ทั้งหมด') return true;
+        const fundLabel = r.isInterest === 1 ? 'รายได้แผ่นดิน' : r.fundType;
+        return fundLabel === App.cashbookFilter;
+    });
 
-    html += '<div class="toolbar"><div class="search-box"><input id="cb-search" placeholder="ค้นหารายการ/ทะเบียน/คู่จ่าย..." oninput="App.filterTable(\'cb-search\', \'view-cashbook\')"></div></div>';
-
-    if (!data.rows.length) {
-      html += '<div class="card empty-state"><div class="icon">📗</div>ยังไม่มีรายการ</div>';
+    if (!filteredRows.length) {
+      html += '<div class="card empty-state"><div class="icon">📗</div>ไม่พบรายการตามเงื่อนไข</div>';
     } else {
       html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th>ประเภทเงิน</th></tr></thead><tbody>';
-      data.rows.forEach(r => {
+      filteredRows.forEach(r => {
         const s = (r.register + ' ' + r.item + ' ' + r.payee + ' ' + r.docNo).toLowerCase();
         const fundLabel = r.isInterest === 1 ? 'รายได้แผ่นดิน' : r.fundType;
         const fundCls = fundLabel === 'งบประมาณ' ? 'badge-info' : fundLabel === 'นอกงบประมาณ' ? 'badge-warning' : 'badge-success';
@@ -2061,6 +1718,11 @@ const App = {
       html += '</tbody></table></div></div>';
     }
     el.innerHTML = html;
+  },
+
+  applyCashbookFilter(val) {
+    App.cashbookFilter = val;
+    App.renderCashbook(App.tabData['cashbook']);
   },
 
   filterTable(inputId, viewId) {
