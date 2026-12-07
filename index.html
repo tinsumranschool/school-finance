@@ -216,12 +216,10 @@
       overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border);
       background: rgba(255,255,255,0.6); width: 100%;
     }
-    /* ทำให้ตารางสรุปยอดเห็นครบทุกแถวโดยไม่ต้องสกรอลล์ข้างใน */
     .dashboard-grid .table-wrap {
       max-height: none; 
       overflow-y: hidden;
     }
-    /* ตรึงหัวตาราง (Sticky Header) */
     .table-sticky {
       max-height: 70vh;
       overflow-y: auto;
@@ -341,28 +339,28 @@
 
     /* ----- Sticky Note (Post-it) ----- */
     .sticky-note-container {
-      position: relative;
       display: flex;
       justify-content: flex-end;
-      margin-bottom: -15px;
-      z-index: 5;
-      pointer-events: none;
+      margin-bottom: 20px;
     }
     .sticky-note {
       background: #fef08a;
       color: #713f12;
       padding: 16px 20px;
-      border-radius: 2px;
+      border-radius: 2px 2px 20px 2px; /* Cute fold effect */
       box-shadow: 
-        0 4px 6px -1px rgba(0, 0, 0, 0.1), 
-        0 2px 4px -1px rgba(0, 0, 0, 0.06),
-        inset 0 0 40px rgba(255,255,255,0.5);
-      max-width: 350px;
+        2px 4px 8px rgba(0, 0, 0, 0.1),
+        inset 0 0 40px rgba(255,255,255,0.4);
+      max-width: 400px;
       font-family: 'Sarabun', sans-serif;
-      transform: rotate(-1deg);
+      transform: rotate(-1.5deg);
       position: relative;
-      pointer-events: auto;
       border: 1px solid #fde047;
+      animation: popIn 0.3s ease-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.9) rotate(0deg); opacity: 0; }
+      100% { transform: scale(1) rotate(-1.5deg); opacity: 1; }
     }
     .sticky-note::before {
       content: '';
@@ -370,12 +368,13 @@
       top: -10px;
       left: 50%;
       transform: translateX(-50%);
-      width: 80px;
-      height: 25px;
-      background: rgba(255, 255, 255, 0.4);
+      width: 60px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.5);
       border: 1px solid rgba(0,0,0,0.05);
       box-shadow: 0 1px 2px rgba(0,0,0,0.1);
       backdrop-filter: blur(2px);
+      transform: translateX(-50%) rotate(2deg);
     }
     .sticky-note h4 {
       font-size: 14px;
@@ -392,7 +391,7 @@
       font-size: 13px;
     }
     .sticky-note li {
-      margin-bottom: 4px;
+      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       gap: 10px;
@@ -427,7 +426,7 @@
       
       .card-header { flex-direction: column; align-items: flex-start !important; }
       
-      .sticky-note-container { justify-content: center; margin-bottom: 10px; }
+      .sticky-note-container { justify-content: center; }
       .sticky-note { transform: rotate(0deg); max-width: 100%; width: 100%; }
     }
   </style>
@@ -1056,7 +1055,6 @@ const App = {
       const opts = App.filterOpts || (await App.call('getFilterOptions'));
       App.filterOpts = opts;
       
-      // ดึง getLedger และ getEntries มาใช้ควบคู่กันเพื่อคำนวณยอดค้าง
       const [data, entries] = await Promise.all([
         App.call('getLedger', App.ledgerFilters || {}),
         App.call('getEntries')
@@ -1088,53 +1086,56 @@ const App = {
     // --- คำนวณและแสดง Sticky Note ---
     let stickyNoteHtml = '';
     if (f.register && f.register !== 'ทั้งหมด' && entries) {
+      const targetReg = String(f.register).trim();
       const allRegs = opts.registers || [];
-      let borrowedSum = {}; // ทะเบียน -> ยอดกู้
-      let returnedSum = {}; // ทะเบียน -> ยอดคืน
-      let lendPersonSum = {}; // บุคคล -> ยอดให้ยืม
-      let retPersonSum = {};  // บุคคล -> ยอดรับคืน
+      
+      let borrowMap = {}; 
+      let returnBorrowMap = {}; 
+      let lendToPeopleMap = {}; 
+      let returnFromPeopleMap = {}; 
 
       entries.forEach(e => {
-        if (e.reg === f.register) {
-          // ยืมจากทะเบียนอื่น
-          if (e.lendTo && e.lendAmt > 0 && allRegs.includes(e.lendTo)) {
-            borrowedSum[e.lendTo] = (borrowedSum[e.lendTo] || 0) + e.lendAmt;
-          }
-          // คืนให้ทะเบียนอื่น
-          if (e.retTo && e.retAmt > 0 && allRegs.includes(e.retTo)) {
-            returnedSum[e.retTo] = (returnedSum[e.retTo] || 0) + e.retAmt;
-          }
-          // ให้บุคคลภายนอกยืม
-          if (e.lendTo && e.lendAmt > 0 && !allRegs.includes(e.lendTo)) {
-            lendPersonSum[e.lendTo] = (lendPersonSum[e.lendTo] || 0) + e.lendAmt;
-          }
-          // บุคคลภายนอกคืน
-          if (e.retTo && e.retAmt > 0 && !allRegs.includes(e.retTo)) {
-            retPersonSum[e.retTo] = (retPersonSum[e.retTo] || 0) + e.retAmt;
-          }
+        const eReg = String(e.reg || '').trim();
+        const eLendTo = String(e.lendTo || '').trim();
+        const eRetTo = String(e.retTo || '').trim();
+        const isLendToReg = allRegs.includes(eLendTo);
+        const isRetToReg = allRegs.includes(eRetTo);
+
+        // 1. ทะเบียนที่เลือก ยืมคนอื่น (ทะเบียนอื่นให้ยืม)
+        if (eLendTo === targetReg && e.lendAmt > 0 && isLendToReg) {
+          borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
+        }
+        // 2. ทะเบียนที่เลือก คืนให้ทะเบียนอื่น
+        if (eReg === targetReg && eRetTo && e.retAmt > 0 && isRetToReg) {
+          returnBorrowMap[eRetTo] = (returnBorrowMap[eRetTo] || 0) + e.retAmt;
+        }
+        
+        // 3. ทะเบียนที่เลือก ให้บุคคลภายนอกยืม
+        if (eReg === targetReg && eLendTo && e.lendAmt > 0 && !isLendToReg) {
+          lendToPeopleMap[eLendTo] = (lendToPeopleMap[eLendTo] || 0) + e.lendAmt;
+        }
+        // 4. บุคคลภายนอกคืนให้ทะเบียนที่เลือก
+        if (eReg === targetReg && eRetTo && e.retAmt > 0 && !isRetToReg) {
+          returnFromPeopleMap[eRetTo] = (returnFromPeopleMap[eRetTo] || 0) + e.retAmt;
         }
       });
 
       let noteItems = [];
       
-      // สรุปยอดค้างคืนทะเบียน
-      let totalPendingBorrow = 0;
-      Object.keys(borrowedSum).forEach(regName => {
-        const b = borrowedSum[regName] || 0;
-        const r = returnedSum[regName] || 0;
+      Object.keys(borrowMap).forEach(lenderReg => {
+        const b = borrowMap[lenderReg] || 0;
+        const r = returnBorrowMap[lenderReg] || 0;
         const pending = b - r;
-        if (pending > 0) {
-          noteItems.push(`<li><span>ค้างคืน <b>${App.esc(regName)}</b></span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
-          totalPendingBorrow += pending;
+        if (pending > 0.01) {
+          noteItems.push(`<li><span>ค้างคืน <b>${App.esc(lenderReg)}</b></span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
         }
       });
 
-      // สรุปยอดให้บุคคลยืม
-      Object.keys(lendPersonSum).forEach(person => {
-        const l = lendPersonSum[person] || 0;
-        const r = retPersonSum[person] || 0;
+      Object.keys(lendToPeopleMap).forEach(person => {
+        const l = lendToPeopleMap[person] || 0;
+        const r = returnFromPeopleMap[person] || 0;
         const pending = l - r;
-        if (pending > 0) {
+        if (pending > 0.01) {
           noteItems.push(`<li><span>ให้ <b>${App.esc(person)}</b> ยืม</span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
         }
       });
@@ -1153,12 +1154,10 @@ const App = {
       }
     }
 
-    html += '<div class="kpi-grid" style="margin-bottom:24px; position:relative;">';
-    // แทรก Sticky Note ไว้มุมขวาบนของ KPI Grid
-    if (stickyNoteHtml) {
-      html += `<div style="grid-column: 1 / -1; margin-bottom: -15px; display: flex; justify-content: flex-end; z-index: 10;">${stickyNoteHtml}</div>`;
-    }
-    
+    // แสดง Sticky Note ก่อน KPI Grid
+    html += stickyNoteHtml;
+
+    html += '<div class="kpi-grid" style="margin-bottom:24px;">';
     html += `<div class="kpi-card"><div class="kpi-label">ยอดยกมา</div><div class="kpi-value">฿${App.fmt(data.opening)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมรับ</div><div class="kpi-value pos">+฿${App.fmt(data.totalIn)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมจ่าย</div><div class="kpi-value neg">-฿${App.fmt(data.totalOut)}</div></div>`;
