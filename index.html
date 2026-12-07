@@ -550,6 +550,16 @@
     .badge-warning { background: rgba(251, 191, 36, 0.15); color: #fcd34d; }
     .badge-danger  { background: rgba(248, 113, 113, 0.15); color: #fca5a5; }
     .badge-info    { background: rgba(96, 165, 250, 0.15); color: #93c5fd; }
+    .reg-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; line-height: 1;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); animation: badgePulse 2s infinite;
+    }
+    @keyframes badgePulse {
+      0%, 100% { box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); }
+      50%      { box-shadow: 0 0 14px rgba(239, 68, 68, 1); }
+    }
 
     .section { margin-bottom: 20px; }
     .section-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(96, 165, 250, 0.2); color: var(--primary-light); }
@@ -806,6 +816,42 @@ const App = {
     })[c]);
   },
 
+  // ตัดเลขลำดับหน้าชื่อทะเบียนออก เพื่อให้เทียบกันได้
+  // เช่น "1 อาหารกลางวัน (อุดหนุน)" (ชีตบันทึกรายการ) กับ "อาหารกลางวัน (อุดหนุน)" (ตารางสรุป) -> ตรงกัน
+  regKey(s) {
+    return String(s == null ? '' : s).trim().replace(/^\d+\s+/, '').replace(/\s+/g, ' ');
+  },
+
+  // หาการเคลื่อนไหวล่าสุดของทะเบียน และจำนวนรายการที่ยังไม่ได้เปิดดู
+  regNotice(regName) {
+    const key = App.regKey(regName);
+    const entries = App.tabData['entries'] || [];
+    const mine = entries.filter(e => e.date && App.regKey(e.reg) === key);
+    if (!mine.length) return { latestDate: '', total: 0, unread: 0 };
+
+    let latestDate = '';
+    mine.forEach(e => { if (e.date > latestDate) latestDate = e.date; });
+    const total = mine.filter(e => e.date === latestDate).length;
+
+    let readDate = '', readCount = 0;
+    try {
+      const raw = localStorage.getItem('readReg_' + key);
+      if (raw) {
+        if (raw.charAt(0) === '{') {
+          const o = JSON.parse(raw);
+          readDate = o.d || '';
+          readCount = Number(o.n) || 0;
+        } else { // รูปแบบเก่า (เก็บเฉพาะวันที่)
+          readDate = raw;
+          readCount = total;
+        }
+      }
+    } catch (err) { /* localStorage ใช้ไม่ได้ ให้ถือว่ายังไม่เคยอ่าน */ }
+
+    const unread = (readDate !== latestDate) ? total : Math.max(0, total - readCount);
+    return { latestDate, total, unread };
+  },
+
   todayIso() {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
@@ -1037,29 +1083,14 @@ const App = {
           bankInfo = `<div style="display:flex; align-items:center;">${logoHtml}<span style="font-family:monospace; font-size:12px; color:var(--text-light); white-space:nowrap;">${App.esc(bInfo.name)}</span></div>`;
         }
 
-        // แจ้งเตือนรายวัน (Daily Notification) - แก้ไขปัญหาชื่อไม่ตรงกันด้วย trim()
-        let latestDate = '';
-        const cleanRName = String(r.name).trim();
-        
-        entries.forEach(e => {
-            const cleanEReg = String(e.reg || '').trim();
-            // ใช้ trim() ลบช่องว่างส่วนเกินก่อนเทียบ
-            if (cleanEReg === cleanRName && e.date > latestDate) {
-                latestDate = e.date;
-            }
-        });
-        
-        const readDate = localStorage.getItem('readReg_' + cleanRName);
-        const isUnread = latestDate && latestDate !== readDate;
-        
-        // ลบ text-decoration: underline ออก
-        let nameHtml = `<span style="color:var(--text-dark); font-weight:600;">${App.esc(r.name)}</span>`;
-        if (isUnread) {
-            nameHtml = `<span style="cursor:pointer; color:var(--primary-light); font-weight:600; display:inline-flex; align-items:center;" onclick="App.showRegisterModal('${App.esc(r.name)}')">
-              ${App.esc(r.name)} <span style="display:inline-block; width:8px; height:8px; background:#ef4444; border-radius:50%; margin-left:6px; box-shadow:0 0 6px #ef4444; animation: pulse 2s infinite;"></span>
-            </span>`;
-        }
-        
+        // แจ้งเตือนรายวัน: แสดงเลขจำนวนรายการเคลื่อนไหวใหม่ที่ยังไม่ได้เปิดดู
+        const notice = App.regNotice(r.name);
+        const badgeHtml = notice.unread > 0
+          ? `<span class="reg-badge" title="มีการเคลื่อนไหวใหม่ ${notice.unread} รายการ">${notice.unread}</span>`
+          : '';
+        const nameColor = notice.unread > 0 ? 'var(--primary-light)' : 'var(--text-dark)';
+        const nameHtml = `<span style="cursor:pointer; color:${nameColor}; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="App.showRegisterModal('${App.esc(r.name)}')">${App.esc(r.name)}${badgeHtml}</span>`;
+
         html += `<tr>
           <td>${App.esc(r.code)}</td>
           <td>${nameHtml}</td>
@@ -1145,20 +1176,20 @@ const App = {
     const entries = App.tabData['entries'] || [];
     const banks = App.entryOptions?.banks || [];
     const settings = App.tabData['settings'];
-    const allRegs = settings.registers.map(r => r.name);
+    const allRegKeys = settings.registers.map(r => App.regKey(r.name));
 
-    const cleanRegName = String(regName).trim();
-    const regInfo = settings.registers.find(r => String(r.name).trim() === cleanRegName);
+    const cleanRegName = App.regKey(regName);
+    const regInfo = settings.registers.find(r => App.regKey(r.name) === cleanRegName);
     if (!regInfo) return;
 
     let latestDate = '';
     entries.forEach(e => {
-        if (String(e.reg || '').trim() === cleanRegName && e.date > latestDate) latestDate = e.date;
+        if (e.date && App.regKey(e.reg) === cleanRegName && e.date > latestDate) latestDate = e.date;
     });
 
     let latestMovementsHtml = '';
     if (latestDate) {
-        const latestMovements = entries.filter(e => String(e.reg || '').trim() === cleanRegName && e.date === latestDate);
+        const latestMovements = entries.filter(e => App.regKey(e.reg) === cleanRegName && e.date === latestDate);
         if (latestMovements.length > 0) {
             latestMovementsHtml += `<div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(244,114,182,0.3);">🔔 การเคลื่อนไหวล่าสุด (${latestDate.split('-').reverse().join('/')})</div>`;
             latestMovementsHtml += '<table style="width:100%; margin-bottom:16px; font-size:13px;"><thead><tr><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>';
@@ -1169,7 +1200,10 @@ const App = {
         }
         
         // Mark as read
-        localStorage.setItem('readReg_' + cleanRegName, latestDate);
+        const latestCount = entries.filter(e => App.regKey(e.reg) === cleanRegName && e.date === latestDate).length;
+        try {
+            localStorage.setItem('readReg_' + cleanRegName, JSON.stringify({ d: latestDate, n: latestCount }));
+        } catch (err) { /* ignore */ }
         // Re-render to remove dot
         setTimeout(() => App.renderDashboard(App.tabData['dashboard'].data, App.tabData['dashboard'].cashbook), 100);
     }
@@ -1180,11 +1214,11 @@ const App = {
     let returnFromPeopleMap = {};
 
     entries.forEach(e => {
-      const eReg = String(e.reg || '').trim();
-      const eLendTo = String(e.lendTo || '').trim();
-      const eRetTo = String(e.retTo || '').trim();
-      const isLendToReg = allRegs.map(r => String(r).trim()).includes(eLendTo);
-      const isRetToReg = allRegs.map(r => String(r).trim()).includes(eRetTo);
+      const eReg = App.regKey(e.reg);
+      const eLendTo = App.regKey(e.lendTo);
+      const eRetTo = App.regKey(e.retTo);
+      const isLendToReg = allRegKeys.includes(eLendTo);
+      const isRetToReg = allRegKeys.includes(eRetTo);
 
       if (eLendTo === cleanRegName && e.lendAmt > 0 && isLendToReg) {
         borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
