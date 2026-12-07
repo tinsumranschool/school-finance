@@ -12,285 +12,227 @@
       --primary: #60a5fa; --primary-light: #93c5fd; --primary-dark: #3b82f6;
       --secondary: #f472b6; --accent-purple: #a78bfa; --accent-teal: #2dd4bf;
       --text-dark: #e2e8f0; --text-light: #94a3b8; --text-muted: #64748b;
-      --bg-card: rgba(30, 41, 59, 0.55); --bg-card-solid: rgba(30, 41, 59, 0.9);
+      --bg-body: #0f172a; --bg-card: rgba(30, 41, 59, 0.55); --bg-card-solid: rgba(30, 41, 59, 0.9);
+      --bg-input: rgba(15, 23, 42, 0.6); --bg-topbar: rgba(15, 23, 42, 0.78); --bg-table-th: rgba(15, 23, 42, 0.95);
       --glass-border: rgba(148, 163, 184, 0.15); --glass-border-light: rgba(148, 163, 184, 0.25);
       --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
       --pos: #34d399; --neg: #f87171;
     }
+    
+    body.light-mode {
+      --primary: #2563eb; --primary-light: #1d4ed8; --primary-dark: #1e40af;
+      --secondary: #db2777; --accent-purple: #7c3aed; --accent-teal: #0d9488;
+      --text-dark: #1e293b; --text-light: #475569; --text-muted: #94a3b8;
+      --bg-body: #f1f5f9; --bg-card: rgba(255, 255, 255, 0.85); --bg-card-solid: #ffffff;
+      --bg-input: #ffffff; --bg-topbar: rgba(255, 255, 255, 0.85); --bg-table-th: #f8fafc;
+      --glass-border: rgba(0, 0, 0, 0.1); --glass-border-light: rgba(0, 0, 0, 0.15);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --pos: #059669; --neg: #dc2626;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; overflow: hidden; }
     body {
       font-family: 'Sarabun', -apple-system, sans-serif; color: var(--text-dark);
-      font-size: 14px; line-height: 1.5; background: #0f172a;
+      font-size: 14px; line-height: 1.5; background: var(--bg-body);
       display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+      transition: background 0.3s, color 0.3s;
     }
     body::before {
       content: ''; position: fixed; inset: 0;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 80% 15%, rgba(167, 139, 250, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(244, 114, 182, 0.15) 0%, transparent 45%),
-        radial-gradient(circle at 15% 85%, rgba(45, 212, 191, 0.14) 0%, transparent 45%),
-        linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      background: radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.22) 0%, transparent 45%), radial-gradient(circle at 80% 15%, rgba(167, 139, 250, 0.18) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(244, 114, 182, 0.15) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(45, 212, 191, 0.14) 0%, transparent 45%), linear-gradient(135deg, var(--bg-body) 0%, var(--bg-card) 100%);
       background-size: 160% 160%; animation: bgShift 28s ease-in-out infinite;
-      z-index: -1; pointer-events: none;
+      z-index: -1; pointer-events: none; transition: background 0.3s;
     }
-    @keyframes bgShift {
-      0%, 100% { background-position: 0% 0%; }
-      25% { background-position: 100% 0%; }
-      50% { background-position: 100% 100%; }
-      75% { background-position: 0% 100%; }
-    }
+    body.light-mode::before { background: radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.1) 0%, transparent 45%), radial-gradient(circle at 80% 15%, rgba(167, 139, 250, 0.1) 0%, transparent 45%), linear-gradient(135deg, var(--bg-body) 0%, #e2e8f0 100%); }
+    @keyframes bgShift { 0%, 100% { background-position: 0% 0%; } 25% { background-position: 100% 0%; } 50% { background-position: 100% 100%; } 75% { background-position: 0% 100%; } }
+    
     .topbar {
-      background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: var(--bg-topbar); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--glass-border); padding: 10px 20px;
       display: flex; align-items: center; justify-content: space-between;
-      flex-shrink: 0; gap: 12px; z-index: 100; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0; gap: 12px; z-index: 100; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1); transition: background 0.3s, border-color 0.3s;
     }
     .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; color: var(--primary-light); letter-spacing: 0.5px; flex-shrink: 0; }
-    .brand-logo { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.4); border: 2px solid rgba(148, 163, 184, 0.3); background: #fff; }
-    .nav-tabs { display: flex; gap: 4px; background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); padding: 5px; border-radius: 999px; border: 1px solid var(--glass-border); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .brand-logo { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.2); border: 2px solid var(--glass-border-light); background: #fff; }
+    .nav-tabs { display: flex; gap: 4px; background: var(--bg-input); backdrop-filter: blur(10px); padding: 5px; border-radius: 999px; border: 1px solid var(--glass-border); overflow-x: auto; scrollbar-width: none; max-width: 100%; transition: background 0.3s; }
     .nav-tabs::-webkit-scrollbar { height: 0; }
-    .nav-tabs button { border: none; background: transparent; padding: 7px 16px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-light); cursor: pointer; white-space: nowrap; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; gap: 6px; }
+    .nav-tabs button { border: none; background: transparent; padding: 7px 16px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-light); cursor: pointer; white-space: nowrap; transition: all 0.25s; display: flex; align-items: center; gap: 6px; }
     .nav-tabs button:hover { color: var(--primary-light); background: rgba(96, 165, 250, 0.1); }
     .nav-tabs button.active { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; box-shadow: 0 4px 14px rgba(96, 165, 250, 0.4); transform: translateY(-1px); }
-    .btn-icon {
-      border: 1px solid var(--glass-border); background: rgba(30, 41, 59, 0.8);
-      width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
-      font-size: 16px; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3); transition: all 0.3s;
-      color: var(--primary-light); flex-shrink: 0;
-    }
-    .btn-icon:hover { transform: rotate(180deg) scale(1.05); background: rgba(96, 165, 250, 0.2); }
-    .btn-icon.btn-bell:hover { transform: scale(1.1); }
+    
+    .btn-icon { border: 1px solid var(--glass-border); background: var(--bg-input); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s; color: var(--primary-light); flex-shrink: 0; }
+    .btn-icon:hover { transform: scale(1.1); background: var(--glass-border-light); }
+    
     .btn-bell { position: relative; }
-    .btn-bell.has-unread {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
-      background: rgba(239, 68, 68, 0.12);
-      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
-    }
-    .bell-badge {
-      position: absolute; top: -5px; right: -5px;
-      min-width: 18px; height: 18px; padding: 0 5px;
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: #fff; font-size: 10px; font-weight: 800; line-height: 1;
-      border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); animation: bellPulse 2s ease-in-out infinite;
-      pointer-events: none; border: 1.5px solid #0f172a;
-    }
-    @keyframes bellPulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); }
-      50% { transform: scale(1.15); box-shadow: 0 0 14px rgba(239, 68, 68, 1); }
-    }
+    .btn-bell.has-unread { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35); }
+    .bell-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; font-size: 10px; font-weight: 800; line-height: 1; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); animation: bellPulse 2s infinite; pointer-events: none; border: 1.5px solid var(--bg-body); }
+    @keyframes bellPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); } 50% { transform: scale(1.15); box-shadow: 0 0 14px rgba(239, 68, 68, 1); } }
+
     .container { max-width: 1400px; margin: 0 auto; width: 100%; flex: 1; min-height: 0; padding: 12px 16px; display: flex; flex-direction: column; overflow: hidden; }
     .view { flex: 1; min-height: 0; position: relative; }
-    .view-header { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .view-header { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; flex-wrap: wrap; gap: 10px; }
     .view-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; color: var(--primary-light); }
     .view-desc { color: var(--text-light); font-size: 13px; }
-    .card { background: var(--bg-card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 0; position: relative; }
-    .card-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; flex-shrink: 0; }
+    .card { background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 0; position: relative; transition: background 0.3s; }
+    .card-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; flex-shrink: 0; justify-content: space-between; }
     .card-title { font-size: 15px; font-weight: 700; color: var(--primary-light); }
     .card-subtitle { font-size: 12px; color: var(--text-light); font-weight: 500; }
     
-    /* Smooth Loading Overlay */
-    .smooth-loading-overlay {
-      position: absolute; inset: 0;
-      background: rgba(15, 23, 42, 0.4);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 100; border-radius: 16px;
-      animation: fadeIn 0.2s ease;
-    }
+    .smooth-loading-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.2); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 100; border-radius: 16px; animation: fadeIn 0.2s ease; }
+    body.light-mode .smooth-loading-overlay { background: rgba(255, 255, 255, 0.4); }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .smooth-loading-overlay .spinner {
-      margin-bottom: 0; width: 40px; height: 40px; border-width: 4px;
-      border-color: rgba(96, 165, 250, 0.2); border-top-color: var(--primary);
-    }
+    .smooth-loading-overlay .spinner { margin-bottom: 0; width: 40px; height: 40px; border-width: 4px; border-color: rgba(96, 165, 250, 0.2); border-top-color: var(--primary); }
 
     #dashboard-content { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden; position: relative; }
     .dashboard-timeline { display: flex; justify-content: space-between; align-items: flex-start; position: relative; padding: 5px 20px 10px 20px; flex-shrink: 0; width: 100%; }
-    .dashboard-timeline::before { content: ''; position: absolute; top: 20px; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent 0%, rgba(96, 165, 250, 0.4) 20%, rgba(167, 139, 250, 0.4) 50%, rgba(244, 114, 182, 0.4) 80%, transparent 100%); z-index: 0; }
+    .dashboard-timeline::before { content: ''; position: absolute; top: 20px; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.4), rgba(167, 139, 250, 0.4), rgba(244, 114, 182, 0.4), transparent); z-index: 0; }
     .timeline-item { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; padding: 0 10px; }
-    .timeline-dot { width: 14px; height: 14px; border-radius: 50%; background: #0f172a; border: 3px solid var(--primary); box-shadow: 0 0 14px var(--primary), inset 0 0 6px var(--primary); margin-bottom: 8px; margin-top: 8px; position: relative; z-index: 2; transition: all 0.3s ease; }
-    .timeline-item:nth-child(2) .timeline-dot { border-color: var(--accent-purple); box-shadow: 0 0 14px var(--accent-purple), inset 0 0 6px var(--accent-purple); }
-    .timeline-item:nth-child(3) .timeline-dot { border-color: var(--secondary); box-shadow: 0 0 14px var(--secondary), inset 0 0 6px var(--secondary); }
-    .timeline-item:nth-child(4) .timeline-dot { border-color: var(--accent-teal); box-shadow: 0 0 14px var(--accent-teal), inset 0 0 6px var(--accent-teal); }
-    .timeline-item:hover .timeline-dot { transform: scale(1.3); }
-    .timeline-content { text-align: center; transition: transform 0.3s ease; }
-    .timeline-item:hover .timeline-content { transform: translateY(-3px); }
-    .timeline-label { font-size: 12px; color: var(--text-light); margin-bottom: 4px; font-weight: 600; letter-spacing: 0.5px; }
-    .timeline-value { font-size: 20px; font-weight: 800; color: var(--text-dark); font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(226, 232, 240, 0.3); line-height: 1.2; }
+    .timeline-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--bg-body); border: 3px solid var(--primary); box-shadow: 0 0 14px var(--primary); margin-bottom: 8px; margin-top: 8px; z-index: 2; transition: all 0.3s ease; }
+    .timeline-item:nth-child(2) .timeline-dot { border-color: var(--accent-purple); box-shadow: 0 0 14px var(--accent-purple); }
+    .timeline-item:nth-child(3) .timeline-dot { border-color: var(--secondary); box-shadow: 0 0 14px var(--secondary); }
+    .timeline-item:nth-child(4) .timeline-dot { border-color: var(--accent-teal); box-shadow: 0 0 14px var(--accent-teal); }
+    .timeline-content { text-align: center; }
+    .timeline-label { font-size: 12px; color: var(--text-light); margin-bottom: 4px; font-weight: 600; }
+    .timeline-value { font-size: 20px; font-weight: 800; color: var(--text-dark); font-variant-numeric: tabular-nums; line-height: 1.2; }
     .timeline-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
     .fund-badges { display: flex; gap: 12px; flex-shrink: 0; width: 100%; flex-wrap: wrap; }
-    .fund-badge { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-radius: 16px; background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); position: relative; overflow: hidden; transition: all 0.3s ease; }
-    .fund-badge::before { content: ''; position: absolute; top: 50%; left: -30px; width: 120px; height: 120px; transform: translateY(-50%); background: var(--badge-color); filter: blur(45px); opacity: 0.3; border-radius: 50%; pointer-events: none; transition: opacity 0.3s ease; }
-    .fund-badge:hover { transform: translateY(-3px); background: rgba(30, 41, 59, 0.6); border-color: var(--badge-border); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
-    .fund-badge:hover::before { opacity: 0.5; }
-    .fund-badge.blue   { --badge-color: #60a5fa; --badge-border: rgba(96, 165, 250, 0.4); }
-    .fund-badge.pink   { --badge-color: #f472b6; --badge-border: rgba(244, 114, 182, 0.4); }
-    .fund-badge.purple { --badge-color: #a78bfa; --badge-border: rgba(167, 139, 250, 0.4); }
+    .fund-badge { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-radius: 16px; background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); position: relative; overflow: hidden; transition: all 0.3s; }
+    .fund-badge::before { content: ''; position: absolute; top: 50%; left: -30px; width: 120px; height: 120px; transform: translateY(-50%); background: var(--badge-color); filter: blur(45px); opacity: 0.15; border-radius: 50%; }
+    .fund-badge:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+    .fund-badge.blue   { --badge-color: #60a5fa; }
+    .fund-badge.pink   { --badge-color: #f472b6; }
+    .fund-badge.purple { --badge-color: #a78bfa; }
     .badge-label { font-size: 13px; color: var(--text-light); font-weight: 600; display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
-    .badge-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font-size: 18px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.05); }
-    .badge-value { font-size: 20px; font-weight: 800; color: var(--badge-color); text-shadow: 0 0 16px var(--badge-color); position: relative; z-index: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+    .badge-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: var(--glass-border); font-size: 18px; }
+    .badge-value { font-size: 20px; font-weight: 800; color: var(--badge-color); position: relative; z-index: 1; font-variant-numeric: tabular-nums; }
+
     .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
     .dashboard-grid > .card { min-height: 0; overflow: hidden; }
     .dash-table-wrap { flex: 1; min-height: 0; border-radius: 12px; border: 1px solid var(--glass-border); background: transparent; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-    .dash-table-wrap table thead th { position: sticky; top: 0; z-index: 10; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4); }
+    .dash-table-wrap table thead th { position: sticky; top: 0; z-index: 10; background: var(--bg-table-th); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1); }
     .dash-table-wrap table { width: 100%; border-collapse: collapse; }
     .dash-table-wrap table th { padding: 8px 10px; font-size: 11px; white-space: nowrap; }
     .dash-table-wrap table td { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
-    .bank-logo { height: 20px; max-width: 40px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-shrink: 0; }
+    
+    .bank-logo { height: 20px; max-width: 40px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; flex-shrink: 0; }
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border); background: transparent; width: 100%; flex: 1; min-height: 0; }
-    .table-sticky { max-height: 70vh; overflow-y: auto; }
-    .table-sticky thead th { position: sticky; top: 0; z-index: 10; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4); }
+    .table-sticky { max-height: 65vh; overflow-y: auto; }
+    .table-sticky thead th { position: sticky; top: 0; z-index: 10; background: var(--bg-table-th); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; background: transparent; }
-    thead { background: rgba(15, 23, 42, 0.7); }
-    th { text-align: left; padding: 8px 12px; font-weight: 700; font-size: 12px; color: var(--primary-light); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid rgba(96, 165, 250, 0.25); white-space: nowrap; }
-    td { padding: 8px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); vertical-align: middle; color: var(--text-dark); }
-    tbody tr { transition: background 0.2s; background: transparent; }
-    tbody tr:hover { background: rgba(96, 165, 250, 0.07); }
+    thead { background: var(--bg-input); }
+    th { text-align: left; padding: 8px 12px; font-weight: 700; font-size: 12px; color: var(--primary-light); text-transform: uppercase; border-bottom: 1px solid var(--glass-border-light); white-space: nowrap; }
+    td { padding: 8px 12px; border-bottom: 1px solid var(--glass-border); vertical-align: middle; color: var(--text-dark); }
+    tbody tr { transition: background 0.2s; }
+    tbody tr:hover { background: rgba(96, 165, 250, 0.05); }
     tbody tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     .pos { color: var(--pos); }
     .neg { color: var(--neg); }
+
     .bank-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; padding: 12px 8px; }
-    .bank-card { background: linear-gradient(145deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%); border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px 12px 20px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; margin-top: 10px; }
-    .bank-card:hover { transform: translateY(-5px) scale(1.02); border-color: rgba(96, 165, 250, 0.4); box-shadow: 0 8px 25px rgba(96, 165, 250, 0.15); background: linear-gradient(145deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%); }
-    .bank-logo-wrapper { position: relative; display: inline-block; margin-bottom: 12px; }
-    .bank-card-logo { height: 48px; max-width: 80px; object-fit: contain; border-radius: 8px; background: #fff; padding: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .bank-card { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px 12px 20px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: all 0.3s; cursor: pointer; margin-top: 10px; }
+    .bank-card:hover { transform: translateY(-5px) scale(1.02); border-color: var(--primary); box-shadow: 0 8px 25px rgba(96, 165, 250, 0.15); }
+    .bank-logo-wrapper { margin-bottom: 12px; }
+    .bank-card-logo { height: 48px; max-width: 80px; object-fit: contain; border-radius: 8px; background: #fff; padding: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
     .bank-card-acc { font-size: 14px; font-family: monospace; font-weight: 700; color: var(--primary-light); margin-bottom: 8px; }
-    .bank-card-amount { font-size: 20px; font-weight: 800; color: var(--pos); font-variant-numeric: tabular-nums; text-shadow: 0 0 10px rgba(52, 211, 153, 0.3); }
-    .bank-card.total { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding: 20px 30px; background: linear-gradient(135deg, rgba(96, 165, 250, 0.15) 0%, rgba(30, 41, 59, 0.8) 100%); border-color: rgba(96, 165, 250, 0.3); cursor: default; }
-    .bank-card.total:hover { transform: none; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    .bank-card-amount { font-size: 20px; font-weight: 800; color: var(--pos); font-variant-numeric: tabular-nums; }
+    .bank-card.total { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding: 20px 30px; background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, var(--bg-card) 100%); border-color: rgba(96, 165, 250, 0.3); cursor: default; }
+    .bank-card.total:hover { transform: none; }
     .bank-card.total .bank-card-acc { font-family: 'Sarabun', sans-serif; font-size: 18px; color: var(--text-dark); margin: 0; }
-    .bank-card.total .bank-card-amount { font-size: 28px; color: #fff; text-shadow: 0 0 15px var(--primary); margin: 0; }
-    .top-control-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 20px; margin-bottom: 16px; flex-shrink: 0; }
+    .bank-card.total .bank-card-amount { font-size: 28px; color: var(--primary-light); margin: 0; }
+
+    .top-control-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 20px; margin-bottom: 16px; flex-shrink: 0; }
     .top-control-left { display: flex; align-items: center; gap: 12px; }
     .top-control-right { display: flex; align-items: center; gap: 16px; flex: 1; justify-content: space-between; }
-    .inline-kpi { display: flex; flex-direction: column; background: rgba(15, 23, 42, 0.5); padding: 8px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); flex: 1; }
+    .inline-kpi { display: flex; flex-direction: column; background: var(--bg-input); padding: 8px 16px; border-radius: 10px; border: 1px solid var(--glass-border); flex: 1; }
     .inline-kpi-label { font-size: 11px; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
     .inline-kpi-value { font-size: 18px; font-weight: 800; color: var(--primary-light); font-variant-numeric: tabular-nums; }
+
     .btn { border: none; padding: 9px 18px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; touch-action: manipulation; }
-    .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); }
+    .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3); }
     .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
-    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
     .btn-success:hover { filter: brightness(1.1); transform: translateY(-1px); }
-    .btn-secondary { background: rgba(148, 163, 184, 0.15); color: var(--text-dark); }
-    .btn-secondary:hover { background: rgba(148, 163, 184, 0.25); }
+    .btn-secondary { background: var(--glass-border); color: var(--text-dark); }
+    .btn-secondary:hover { background: var(--glass-border-light); }
     .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
     .btn-danger:hover { filter: brightness(1.1); }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.35); transform: none !important; box-shadow: none; }
     .btn-saved { background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; }
+
     .form-group { margin-bottom: 14px; }
     .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
-    .form-control { width: 100%; padding: 9px 13px; border: 1px solid var(--glass-border-light); border-radius: 10px; font-family: inherit; font-size: 13px; background: rgba(15, 23, 42, 0.6); color: var(--text-dark); transition: all 0.2s; }
-    .form-control::placeholder { color: var(--text-muted); }
+    .form-control { width: 100%; padding: 9px 13px; border: 1px solid var(--glass-border-light); border-radius: 10px; font-family: inherit; font-size: 13px; background: var(--bg-input); color: var(--text-dark); transition: all 0.2s; }
     .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
     .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; flex-shrink: 0; }
-    .search-box { flex: 1; min-width: 200px; max-width: 400px; position: relative; }
-    .search-box input { width: 100%; padding: 9px 14px 9px 38px; border: 1px solid var(--glass-border); border-radius: 10px; font-family: inherit; font-size: 13px; background: rgba(15, 23, 42, 0.6); color: var(--text-dark); transition: all 0.2s; }
-    .search-box input::placeholder { color: var(--text-muted); }
+    .search-box { flex: 1; min-width: 200px; position: relative; }
+    .search-box input { width: 100%; padding: 9px 14px 9px 38px; border: 1px solid var(--glass-border); border-radius: 10px; font-family: inherit; font-size: 13px; background: var(--bg-input); color: var(--text-dark); transition: all 0.2s; }
     .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2); }
     .search-box::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: 0.6; }
-    .filter-bar { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end; background: rgba(30, 41, 59, 0.5); padding: 14px; border-radius: 12px; border: 1px solid var(--glass-border); flex-shrink: 0; }
+    .filter-bar { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end; background: var(--bg-card); padding: 14px; border-radius: 12px; border: 1px solid var(--glass-border); flex-shrink: 0; }
     .filter-bar .form-group { margin-bottom: 0; min-width: 160px; }
-    .filter-bar label { font-size: 11px; font-weight: 700; color: var(--primary-light); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
+    .filter-bar label { font-size: 11px; font-weight: 700; color: var(--primary-light); text-transform: uppercase; display: block; margin-bottom: 6px; }
+
     .modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); }
-    .modal-box { position: relative; background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98)); border: 1px solid var(--glass-border-light); border-radius: 20px; max-width: 850px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); animation: modalIn 0.3s ease; color: var(--text-dark); }
+    .modal-box { position: relative; background: var(--bg-card-solid); border: 1px solid var(--glass-border-light); border-radius: 20px; max-width: 850px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); animation: modalIn 0.3s ease; color: var(--text-dark); }
     @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
     .modal-header { padding: 18px 22px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; }
     .modal-header h2 { font-size: 17px; font-weight: 700; color: var(--primary-light); }
-    .btn-close { border: none; background: rgba(148, 163, 184, 0.15); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 15px; color: var(--text-light); display: flex; align-items: center; justify-content: center; }
-    .btn-close:hover { background: rgba(148, 163, 184, 0.3); color: var(--text-dark); }
+    .btn-close { border: none; background: var(--glass-border); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 15px; color: var(--text-dark); display: flex; align-items: center; justify-content: center; }
     .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
-    .modal-footer { padding: 14px 22px; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 10px; background: rgba(15, 23, 42, 0.5); border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
-    .toast { position: fixed; bottom: 24px; right: 24px; background: rgba(30, 41, 59, 0.97); color: var(--text-dark); border: 1px solid var(--glass-border-light); padding: 12px 22px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.5); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; z-index: 2000; pointer-events: none; max-width: 400px; }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    .toast.success { background: rgba(5, 150, 105, 0.97); border-color: rgba(52, 211, 153, 0.4); }
-    .toast.error { background: rgba(220, 38, 38, 0.97); border-color: rgba(248, 113, 113, 0.4); }
-    .loading { text-align: center; padding: 60px 20px; color: var(--text-light); font-size: 14px; }
+    .modal-footer { padding: 14px 22px; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 10px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg-card-solid); color: var(--text-dark); border: 1px solid var(--glass-border-light); padding: 12px 22px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; z-index: 2000; pointer-events: none; max-width: 400px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .toast.success { background: rgba(5, 150, 105, 0.95); color: #fff; border-color: rgba(52, 211, 153, 0.4); }
+    .toast.error { background: rgba(220, 38, 38, 0.95); color: #fff; border-color: rgba(248, 113, 113, 0.4); }
+    .toast-btn { background: rgba(255,255,255,0.2); border: none; color: inherit; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-left: 10px; }
+    .toast-btn:hover { background: rgba(255,255,255,0.3); }
+
     .spinner { display: inline-block; width: 30px; height: 30px; border: 3px solid rgba(96, 165, 250, 0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
     .empty-state .icon { font-size: 42px; margin-bottom: 10px; opacity: 0.5; }
+
     .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .badge-success { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; }
-    .badge-warning { background: rgba(251, 191, 36, 0.15); color: #fcd34d; }
-    .badge-danger  { background: rgba(248, 113, 113, 0.15); color: #fca5a5; }
-    .badge-info    { background: rgba(96, 165, 250, 0.15); color: #93c5fd; }
+    .badge-success { background: rgba(52, 211, 153, 0.15); color: var(--pos); }
+    .badge-warning { background: rgba(251, 191, 36, 0.15); color: #d97706; }
+    .badge-danger  { background: rgba(248, 113, 113, 0.15); color: var(--neg); }
+    .badge-info    { background: rgba(96, 165, 250, 0.15); color: var(--primary); }
     .reg-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); animation: badgePulse 2s infinite; }
     @keyframes badgePulse { 0%, 100% { box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); } 50% { box-shadow: 0 0 14px rgba(239, 68, 68, 1); } }
-    .section { margin-bottom: 20px; }
-    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(96, 165, 250, 0.2); color: var(--primary-light); }
-    .actions-cell { white-space: nowrap; text-align: right; }
-    .actions-cell .btn { margin-left: 6px; }
-    .sticky-note-container { display: flex; justify-content: flex-end; margin-bottom: 16px; }
-    .sticky-note { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #451a03; padding: 14px 18px; border-radius: 2px 2px 20px 2px; box-shadow: 2px 4px 12px rgba(0,0,0,0.35), inset 0 0 40px rgba(255,255,255,0.3); max-width: 400px; font-family: 'Sarabun', sans-serif; transform: rotate(-1.5deg); position: relative; border: 1px solid #d97706; animation: popIn 0.3s ease-out; }
-    @keyframes popIn { 0% { transform: scale(0.9) rotate(0deg); opacity: 0; } 100% { transform: scale(1) rotate(-1.5deg); opacity: 1; } }
-    .sticky-note::before { content: ''; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(2deg); width: 60px; height: 20px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 1px 2px rgba(0,0,0,0.15); backdrop-filter: blur(2px); }
-    .sticky-note h4 { font-size: 13px; font-weight: 800; margin-bottom: 8px; border-bottom: 1px dashed #92400e; padding-bottom: 4px; color: #451a03; }
-    .sticky-note ul { list-style: none; padding: 0; margin: 0; font-size: 12px; }
-    .sticky-note li { margin-bottom: 5px; display: flex; justify-content: space-between; gap: 10px; }
-    .sticky-note .amount { font-weight: 700; color: #7c2d12; }
+
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex-shrink: 0; }
-    .kpi-card { background: linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(30, 41, 59, 0.4) 100%); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px 14px; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
-    .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent-purple), var(--secondary)); }
-    .kpi-label { font-size: 11px; color: var(--text-light); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px 14px; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05); }
+    .kpi-label { font-size: 11px; color: var(--text-light); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; }
     .kpi-value { font-size: 20px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-    @media (max-width: 1180px) { .bank-card-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 16px; padding-bottom: 10px; }
+    .page-btn { background: var(--bg-input); border: 1px solid var(--glass-border); color: var(--text-dark); padding: 5px 12px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .page-btn:hover:not(:disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .page-info { font-size: 13px; color: var(--text-light); }
+
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      html, body { height: auto !important; overflow-y: auto !important; overflow-x: hidden !important; }
-      body { display: block; min-height: 100vh; min-height: 100dvh; }
-      .container { height: auto !important; overflow: visible !important; padding: 12px; display: block; padding-bottom: 120px; }
-      .view, #view-dashboard, #dashboard-content { height: auto !important; overflow: visible !important; display: block !important; }
-      .dashboard-grid { display: flex; flex-direction: column; gap: 16px; height: auto; overflow: visible; }
-      .dashboard-grid > .card { height: auto; min-height: 300px; overflow: visible; }
-      .dash-table-wrap { max-height: none !important; overflow-y: visible !important; overflow-x: auto !important; }
-      .table-wrap:not(.dash-table-wrap) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      .view#view-daily, .view#view-ledger, .view#view-cashbook, .view#view-settings, .view#view-payee, .view#view-entry { height: auto !important; display: block; padding-bottom: 120px !important; }
+      html, body { height: auto !important; overflow-y: auto !important; }
+      .container { height: auto !important; padding-bottom: 120px; }
+      .dashboard-grid { display: flex; flex-direction: column; gap: 16px; height: auto; }
+      .table-wrap:not(.dash-table-wrap) { overflow-x: auto; }
       .smooth-loading-overlay { border-radius: 0; position: fixed; }
     }
-    @media (max-width: 900px) {
-      .fund-badges { flex-direction: column; gap: 10px; margin-bottom: 16px; }
-      .fund-badge { flex: none; width: 100%; height: 75px; min-height: 75px; padding: 10px 18px; }
-      .badge-icon { width: 34px; height: 34px; font-size: 18px; }
-      .badge-value { font-size: 20px; }
-      .badge-label { font-size: 13px; gap: 10px; }
-      .dashboard-timeline { flex-direction: column; padding-left: 24px; gap: 24px; position: relative; margin-bottom: 16px; }
-      .dashboard-timeline::before { display: block; top: 10px; bottom: 10px; left: 8px; right: auto; width: 2px; height: auto; background: linear-gradient(180deg, transparent, rgba(96,165,250,0.4), rgba(167,139,250,0.4), rgba(244,114,182,0.4), transparent); }
-      .timeline-item { flex-direction: row; align-items: flex-start; justify-content: flex-start; padding: 0; background: none; border: none; width: 100%; gap: 16px; }
-      .timeline-dot { margin: 4px 0 0 -24px; flex-shrink: 0; width: 16px; height: 16px; box-shadow: 0 0 10px var(--primary), inset 0 0 4px var(--primary); border-width: 2px; }
-      .timeline-content { text-align: left; flex: 1; }
-      .timeline-label { font-size: 13px; color: var(--text-light); margin-bottom: 2px; }
-      .timeline-value { font-size: 18px; }
-      .timeline-sub { font-size: 12px; margin-top: 2px; }
-      .top-control-bar { flex-direction: column; align-items: stretch; padding: 12px; }
-      .top-control-left, .top-control-right { justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px; }
-      .top-control-right .inline-kpi { flex: 1 1 100%; }
-      .top-control-right .btn { width: 100%; justify-content: center; }
-      .bank-card-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-      .view-header { margin-bottom: 16px; flex-direction: column; align-items: flex-start; }
-      .kpi-grid { grid-template-columns: 1fr; }
-      .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 10px; }
-      .filter-bar { flex-direction: column; align-items: stretch; padding: 12px; }
-      .filter-bar .form-group { min-width: 100%; }
-    }
     @media (max-width: 768px) {
-      .topbar { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
-      .brand { width: 100%; justify-content: center; font-size: 16px; }
-      .nav-tabs { width: 100%; justify-content: flex-start; padding: 4px; }
-      .nav-tabs button { padding: 6px 12px; font-size: 12px; }
-      .sticky-note-container { justify-content: center; }
-      .sticky-note { transform: rotate(0deg); max-width: 100%; width: 100%; margin-top: 10px;}
-      .bank-card-grid { grid-template-columns: 1fr 1fr; }
+      .topbar { flex-wrap: wrap; justify-content: center; }
+      .nav-tabs { width: 100%; justify-content: flex-start; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
@@ -310,11 +252,13 @@
     <button data-tab="cashbook">📗 สมุดเงินสด</button>
     <button data-tab="daily">📈 เงินคงเหลือประจำวัน</button>
   </div>
-  <button class="btn-icon btn-bell" id="btn-bell" onclick="App.showTodayNotification()" title="แจ้งเตือนล่าสุด (กันเหนียว กดดูซ้ำได้ไม่จำกัด)">
-    🔔
-    <span class="bell-badge" id="bell-badge" style="display:none">0</span>
-  </button>
-  <button class="btn-icon" onclick="App.refresh()" title="รีเฟรชข้อมูล">🔄</button>
+  <div style="display:flex; gap:8px;">
+    <button class="btn-icon" id="btn-theme" onclick="App.toggleTheme()" title="สลับโหมด สว่าง/มืด">🌙</button>
+    <button class="btn-icon btn-bell" id="btn-bell" onclick="App.showTodayNotification()" title="แจ้งเตือนล่าสุด">
+      🔔<span class="bell-badge" id="bell-badge" style="display:none">0</span>
+    </button>
+    <button class="btn-icon" onclick="App.refresh()" title="รีเฟรชข้อมูล">🔄</button>
+  </div>
 </nav>
 
 <main class="container">
@@ -349,31 +293,37 @@ const App = {
   tabData: {},
   entryOptions: null,
   filterOpts: null,
-  ledgerFilters: null,
-  dailyDates: null,
+  ledgerFilters: { fund: 'ทั้งหมด', register: 'ทั้งหมด', docType: 'ทั้งหมด' },
   cashbookFilter: 'ทั้งหมด',
+  dailyDates: null,
+  pager: { entry: { page: 1, size: 50 }, ledger: { page: 1, size: 50 }, cashbook: { page: 1, size: 50 }, payee: { page: 1, size: 50 } },
   _entrySaved: false,
   _entrySavedRow: null,
+  _theme: 'dark',
 
   init() {
+    const savedTheme = localStorage.getItem('appTheme') || 'dark';
+    if (savedTheme === 'light') document.body.classList.add('light-mode');
+    App._theme = savedTheme;
+    App.updateThemeButton();
+
     document.querySelectorAll('.nav-tabs button').forEach(btn => {
       btn.onclick = () => App.go(btn.dataset.tab);
     });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') App.closeModal();
-    });
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        if (App.current === 'dashboard' && App.tabData['dashboard']) {
-          App.renderDashboard(App.tabData['dashboard'].data, App.tabData['dashboard'].cashbook);
-        } else if (App.current === 'daily' && App.tabData['daily']) {
-          App.renderDaily(App.tabData['daily']);
-        }
-      }, 200);
-    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') App.closeModal(); });
     App.go('dashboard');
+  },
+
+  toggleTheme() {
+    const isLight = document.body.classList.toggle('light-mode');
+    App._theme = isLight ? 'light' : 'dark';
+    localStorage.setItem('appTheme', App._theme);
+    App.updateThemeButton();
+  },
+
+  updateThemeButton() {
+    const btn = document.getElementById('btn-theme');
+    if (btn) btn.innerHTML = App._theme === 'light' ? '☀️' : '🌙';
   },
 
   showOverlay(element) {
@@ -384,8 +334,7 @@ const App = {
     overlay = document.createElement('div');
     overlay.className = 'smooth-loading-overlay';
     overlay.innerHTML = '<div class="spinner"></div>';
-    const computedStyle = window.getComputedStyle(el);
-    if (computedStyle.position === 'static') el.style.position = 'relative';
+    if (window.getComputedStyle(el).position === 'static') el.style.position = 'relative';
     el.appendChild(overlay);
     return overlay;
   },
@@ -396,275 +345,131 @@ const App = {
 
   go(tab) {
     App.current = tab;
-    document.querySelectorAll('.nav-tabs button').forEach(b =>
-      b.classList.toggle('active', b.dataset.tab === tab));
-    document.querySelectorAll('.view').forEach(v => {
-      v.style.display = 'none';
-      v.style.flexDirection = '';
-      v.style.height = '';
-      v.style.overflow = '';
-    });
+    document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.view').forEach(v => { v.style.display = 'none'; });
     const viewEl = document.getElementById('view-' + tab);
     if (window.innerWidth > 1024) {
       if (['dashboard', 'daily'].includes(tab)) {
-        viewEl.style.display = 'flex';
-        viewEl.style.flexDirection = 'column';
-        viewEl.style.height = '100%';
-        viewEl.style.overflow = 'hidden';
+        viewEl.style.display = 'flex'; viewEl.style.flexDirection = 'column'; viewEl.style.height = '100%'; viewEl.style.overflow = 'hidden';
       } else {
-        viewEl.style.display = 'block';
-        viewEl.style.height = 'auto';
-        viewEl.style.overflow = 'auto';
+        viewEl.style.display = 'block'; viewEl.style.height = 'auto'; viewEl.style.overflow = 'auto';
       }
     } else {
       viewEl.style.display = 'block';
     }
-    const loaders = {
-      dashboard: App.loadDashboard, settings: App.loadSettings,
-      payee: App.loadPayee, entry: App.loadEntry,
-      ledger: App.loadLedger, cashbook: App.loadCashbook,
-      daily: App.loadDaily
-    };
-    try {
-      if (loaders[tab]) loaders[tab]();
-    } catch (err) { App.toast('เกิดข้อผิดพลาด: ' + err.message, 'error'); }
+    const loaders = { dashboard: App.loadDashboard, settings: App.loadSettings, payee: App.loadPayee, entry: App.loadEntry, ledger: App.loadLedger, cashbook: App.loadCashbook, daily: App.loadDaily };
+    try { if (loaders[tab]) loaders[tab](); } catch (err) { App.toast('เกิดข้อผิดพลาด: ' + err.message, 'error'); }
   },
 
   refresh() {
-    App.tabData = {};
-    App.entryOptions = null;
-    App.filterOpts = null;
-    App.ledgerFilters = null;
-    App.dailyDates = null;
-    App.go(App.current);
-    App.toast('รีเฟรชข้อมูลล่าสุดแล้ว', 'success');
+    App.tabData = {}; App.entryOptions = null; App.filterOpts = null; App.ledgerFilters = { fund: 'ทั้งหมด', register: 'ทั้งหมด', docType: 'ทั้งหมด' }; App.dailyDates = null;
+    App.pager = { entry: { page: 1, size: 50 }, ledger: { page: 1, size: 50 }, cashbook: { page: 1, size: 50 }, payee: { page: 1, size: 50 } };
+    App.go(App.current); App.toast('รีเฟรชข้อมูลล่าสุดแล้ว', 'success');
   },
 
   markDirty() {
-    App.tabData = {};
-    App.entryOptions = null;
-    App.filterOpts = null;
-    App.ledgerFilters = null;
-    App.dailyDates = null;
+    App.tabData = {}; App.entryOptions = null; App.filterOpts = null; App.ledgerFilters = null; App.dailyDates = null;
   },
 
-  toast(msg, type) {
+  toast(msg, type, actionHtml = '') {
     const el = document.getElementById('toast');
-    el.textContent = msg;
+    el.innerHTML = `<span>${msg}</span>${actionHtml}`;
     el.className = 'toast show ' + (type || '');
     clearTimeout(App._tTimer);
-    App._tTimer = setTimeout(() => { el.className = 'toast ' + (type || ''); }, 3200);
+    if (!actionHtml) {
+      App._tTimer = setTimeout(() => { el.className = 'toast ' + (type || ''); }, 3200);
+    }
   },
 
-  fmt(n) {
-    return (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  },
-
-  esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-    })[c]);
-  },
-
-  regKey(s) {
-    return String(s == null ? '' : s).trim().replace(/^\d+\s+/, '').replace(/\s+/g, ' ');
-  },
-
-  newReqId() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-  },
+  fmt(n) { return (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
+  esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); },
+  regKey(s) { return String(s == null ? '' : s).trim().replace(/^\d+\s+/, '').replace(/\s+/g, ' '); },
+  newReqId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); },
 
   entrySig(e) {
-    const str = [e.row, e.date, e.reg, e.type, e.no, e.item, e.inAmt, e.outAmt, e.kind, e.payee,
-                 e.lendTo, e.lendAmt, e.retTo, e.retAmt, e.note].join('|');
+    const str = [e.row, e.date, e.reg, e.type, e.no, e.item, e.inAmt, e.outAmt, e.kind, e.payee, e.lendTo, e.lendAmt, e.retTo, e.retAmt, e.note].join('|');
     let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (let i = 0; i < str.length; i++) {
-      const ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
+    for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
     h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
   },
 
-  _seenStore() {
-    try {
-      const o = JSON.parse(localStorage.getItem('regSeenV2') || 'null');
-      if (o && o.v === 2 && Array.isArray(o.seen)) return new Set(o.seen);
-    } catch (err) { }
-    return null;
-  },
-
-  _seenSave(set) {
-    App._seen = set;
-    try { localStorage.setItem('regSeenV2', JSON.stringify({ v: 2, seen: Array.from(set) })); } catch (err) { }
-  },
-
-  _seenSet() {
-    if (!App._seen) App._seen = App._seenStore() || new Set();
-    return App._seen;
-  },
-
+  _seenStore() { try { const o = JSON.parse(localStorage.getItem('regSeenV2') || 'null'); if (o && o.v === 2 && Array.isArray(o.seen)) return new Set(o.seen); } catch (err) {} return null; },
+  _seenSave(set) { App._seen = set; try { localStorage.setItem('regSeenV2', JSON.stringify({ v: 2, seen: Array.from(set) })); } catch (err) {} },
+  _seenSet() { if (!App._seen) App._seen = App._seenStore() || new Set(); return App._seen; },
   syncSeen(entries) {
     if (!Array.isArray(entries)) return;
     const sigs = entries.map(e => App.entrySig(e));
     const stored = App._seenStore() || App._seen || null;
-    let seen;
-    if (!stored) {
-      seen = new Set(sigs);
-    } else if (!sigs.length) {
-      seen = stored;
-    } else {
-      const present = new Set(sigs);
-      seen = new Set(Array.from(stored).filter(x => present.has(x)));
-    }
+    let seen = !stored ? new Set(sigs) : (sigs.length ? new Set(Array.from(stored).filter(x => new Set(sigs).has(x))) : stored);
     App._seenSave(seen);
   },
-
   regEntries(regName) {
     const key = App.regKey(regName);
-    return (App.tabData['entries'] || []).filter(e => {
-      if (!e.date) return false;
-      return App.regKey(e.reg) === key
-        || (e.lendAmt > 0 && App.regKey(e.lendTo) === key)
-        || (e.retAmt > 0 && App.regKey(e.retTo) === key);
-    });
+    return (App.tabData['entries'] || []).filter(e => { if (!e.date) return false; return App.regKey(e.reg) === key || (e.lendAmt > 0 && App.regKey(e.lendTo) === key) || (e.retAmt > 0 && App.regKey(e.retTo) === key); });
   },
-
   regUnread(regName) {
     const seen = App._seenSet();
     return App.regEntries(regName).filter(e => !seen.has(App.entrySig(e)));
   },
-
   updateBellBadge() {
     const entries = App.tabData['entries'] || [];
     const seen = App._seenSet();
     const unread = entries.filter(e => !seen.has(App.entrySig(e))).length;
-    const badge = document.getElementById('bell-badge');
-    const btn = document.getElementById('btn-bell');
+    const badge = document.getElementById('bell-badge'); const btn = document.getElementById('btn-bell');
     if (badge && btn) {
-      if (unread > 0) {
-        badge.textContent = unread > 99 ? '99+' : String(unread);
-        badge.style.display = 'inline-flex';
-        btn.classList.add('has-unread');
-      } else {
-        badge.style.display = 'none';
-        btn.classList.remove('has-unread');
-      }
+      if (unread > 0) { badge.textContent = unread > 99 ? '99+' : String(unread); badge.style.display = 'inline-flex'; btn.classList.add('has-unread'); }
+      else { badge.style.display = 'none'; btn.classList.remove('has-unread'); }
     }
   },
 
   showTodayNotification() {
     const entries = App.tabData['entries'] || [];
-    if (!entries.length) {
-      App.toast('ยังไม่มีรายการเคลื่อนไหวในระบบ', 'error');
-      return;
-    }
-    let latestDate = '';
-    entries.forEach(e => { if (e.date > latestDate) latestDate = e.date; });
+    if (!entries.length) { App.toast('ยังไม่มีรายการเคลื่อนไหวในระบบ', 'error'); return; }
+    let latestDate = ''; entries.forEach(e => { if (e.date > latestDate) latestDate = e.date; });
     const latestList = entries.filter(e => e.date === latestDate);
     const latestDateDisplay = latestDate ? latestDate.split('-').reverse().join('/') : '';
-    const seen = App._seenSet();
-    const unreadCount = latestList.filter(e => !seen.has(App.entrySig(e))).length;
-
-    let html = `
-      <div style="text-align:center; margin-bottom:16px;">
-        <h3 style="color:var(--primary-light); margin-bottom:4px;">🔔 แจ้งเตือนล่าสุด</h3>
-        <div style="color:var(--text-light); font-size:13px;">
-          วันที่ ${latestDateDisplay} • ${latestList.length} รายการ${unreadCount > 0 ? ` • <span style="color:var(--secondary);">ยังไม่อ่าน ${unreadCount}</span>` : ''}
-        </div>
-      </div>
-    `;
-
-    html += '<div class="table-wrap" style="max-height:500px; overflow-y:auto;"><table><thead><tr>';
-    html += '<th>ทะเบียน</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th><th style="text-align:center;">สถานะ</th>';
-    html += '</tr></thead><tbody>';
-
+    const seen = App._seenSet(); const unreadCount = latestList.filter(e => !seen.has(App.entrySig(e))).length;
+    let html = `<div style="text-align:center; margin-bottom:16px;"><h3 style="color:var(--primary-light); margin-bottom:4px;">🔔 แจ้งเตือนล่าสุด</h3><div style="color:var(--text-light); font-size:13px;">วันที่ ${latestDateDisplay} • ${latestList.length} รายการ${unreadCount > 0 ? ` • <span style="color:var(--secondary);">ยังไม่อ่าน ${unreadCount}</span>` : ''}</div></div>`;
+    html += '<div class="table-wrap" style="max-height:500px; overflow-y:auto;"><table><thead><tr><th>ทะเบียน</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th><th style="text-align:center;">สถานะ</th></tr></thead><tbody>';
     latestList.sort((a, b) => (a.row - b.row)).forEach(e => {
       const isUnread = !seen.has(App.entrySig(e));
-      const statusBadge = isUnread
-        ? '<span class="badge badge-danger">ใหม่</span>'
-        : '<span class="badge badge-success">อ่านแล้ว</span>';
+      const statusBadge = isUnread ? '<span class="badge badge-danger">ใหม่</span>' : '<span class="badge badge-success">อ่านแล้ว</span>';
       const rowStyle = isUnread ? 'background:rgba(244,114,182,0.08);' : '';
-      html += `<tr style="${rowStyle}">`;
-      html += `<td style="font-size:12px;">${App.esc(e.reg)}</td>`;
-      html += `<td>${App.esc(e.item)}</td>`;
-      html += `<td class="num pos">${e.inAmt ? App.fmt(e.inAmt) : ''}</td>`;
-      html += `<td class="num neg">${e.outAmt ? App.fmt(e.outAmt) : ''}</td>`;
-      html += `<td style="text-align:center;">${statusBadge}</td>`;
-      html += '</tr>';
+      html += `<tr style="${rowStyle}"><td style="font-size:12px;">${App.esc(e.reg)}</td><td>${App.esc(e.item)}</td><td class="num pos">${e.inAmt ? App.fmt(e.inAmt) : ''}</td><td class="num neg">${e.outAmt ? App.fmt(e.outAmt) : ''}</td><td style="text-align:center;">${statusBadge}</td></tr>`;
     });
-
-    html += '</tbody></table></div>';
-    html += '<div style="margin-top:12px; padding:10px; background:rgba(96,165,250,0.08); border-radius:8px; border:1px solid rgba(96,165,250,0.2); font-size:12px; color:var(--text-light); text-align:center;">💡 ปุ่มนี้เป็นปุ่ม "กันเหนียว" — กดดูซ้ำได้ไม่จำกัด ไม่กระทบสถานะแจ้งเตือน</div>';
-
+    html += '</tbody></table></div><div style="margin-top:12px; padding:10px; background:rgba(96,165,250,0.08); border-radius:8px; border:1px solid rgba(96,165,250,0.2); font-size:12px; color:var(--text-light); text-align:center;">💡 ปุ่มนี้เป็นปุ่ม "กันเหนียว" — กดดูซ้ำได้ไม่จำกัด ไม่กระทบสถานะแจ้งเตือน</div>';
     App.openModal('แจ้งเตือนล่าสุด', html, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
   },
 
   _movementRows(list, key) {
     const muted = 'font-size:11px; color:var(--text-muted);';
-    return list.slice()
-      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.row - a.row))
-      .map(m => {
-        const own = App.regKey(m.reg) === key;
-        let note = '';
-        if (own && m.lendAmt > 0) note += `<div style="${muted}">ให้ ${App.esc(App.regKey(m.lendTo))} ยืม ฿${App.fmt(m.lendAmt)}</div>`;
-        if (own && m.retAmt > 0)  note += `<div style="${muted}">คืนเงินให้ ${App.esc(App.regKey(m.retTo))} ฿${App.fmt(m.retAmt)}</div>`;
-        if (!own && m.lendAmt > 0 && App.regKey(m.lendTo) === key) note += `<div style="${muted}">ยืมจาก ${App.esc(App.regKey(m.reg))} ฿${App.fmt(m.lendAmt)}</div>`;
-        if (!own && m.retAmt > 0 && App.regKey(m.retTo) === key)  note += `<div style="${muted}">ได้รับเงินคืนจาก ${App.esc(App.regKey(m.reg))} ฿${App.fmt(m.retAmt)}</div>`;
-        return `<tr><td style="white-space:nowrap">${App.esc(m.dateDisplay)}</td><td>${App.esc(m.item)}${note}</td>`
-             + `<td class="num pos">${own && m.inAmt ? App.fmt(m.inAmt) : ''}</td>`
-             + `<td class="num neg">${own && m.outAmt ? App.fmt(m.outAmt) : ''}</td></tr>`;
-      }).join('');
+    return list.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.row - a.row)).map(m => {
+      const own = App.regKey(m.reg) === key; let note = '';
+      if (own && m.lendAmt > 0) note += `<div style="${muted}">ให้ ${App.esc(App.regKey(m.lendTo))} ยืม ฿${App.fmt(m.lendAmt)}</div>`;
+      if (own && m.retAmt > 0)  note += `<div style="${muted}">คืนเงินให้ ${App.esc(App.regKey(m.retTo))} ฿${App.fmt(m.retAmt)}</div>`;
+      if (!own && m.lendAmt > 0 && App.regKey(m.lendTo) === key) note += `<div style="${muted}">ยืมจาก ${App.esc(App.regKey(m.reg))} ฿${App.fmt(m.lendAmt)}</div>`;
+      if (!own && m.retAmt > 0 && App.regKey(m.retTo) === key)  note += `<div style="${muted}">ได้รับเงินคืนจาก ${App.esc(App.regKey(m.reg))} ฿${App.fmt(m.retAmt)}</div>`;
+      return `<tr><td style="white-space:nowrap">${App.esc(m.dateDisplay)}</td><td>${App.esc(m.item)}${note}</td><td class="num pos">${own && m.inAmt ? App.fmt(m.inAmt) : ''}</td><td class="num neg">${own && m.outAmt ? App.fmt(m.outAmt) : ''}</td></tr>`;
+    }).join('');
   },
 
   findDuplicateEntry(d) {
-    const list = App.tabData['entry'] || [];
-    const n = v => Number(v) || 0;
-    const t = v => String(v == null ? '' : v);
-    return list.find(e =>
-      t(e.date) === t(d.date) && t(e.reg) === t(d.reg) && t(e.type) === t(d.type) &&
-      t(e.no) === t(d.no) && t(e.item) === t(d.item) &&
-      n(e.inAmt) === n(d.inAmt) && n(e.outAmt) === n(d.outAmt) &&
-      t(e.lendTo) === t(d.lendTo) && n(e.lendAmt) === n(d.lendAmt) &&
-      t(e.retTo) === t(d.retTo) && n(e.retAmt) === n(d.retAmt));
+    const list = App.tabData['entry'] || []; const n = v => Number(v) || 0; const t = v => String(v == null ? '' : v);
+    return list.find(e => t(e.date) === t(d.date) && t(e.reg) === t(d.reg) && t(e.type) === t(d.type) && t(e.no) === t(d.no) && t(e.item) === t(d.item) && n(e.inAmt) === n(d.inAmt) && n(e.outAmt) === n(d.outAmt) && t(e.lendTo) === t(d.lendTo) && n(e.lendAmt) === n(d.lendAmt) && t(e.retTo) === t(d.retTo) && n(e.retAmt) === n(d.retAmt));
   },
-
-  todayIso() {
-    const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-  },
+  todayIso() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); },
 
   async call(action, payload = {}) {
     return new Promise((resolve, reject) => {
-      const callbackName = 'gas_cb_' + Math.floor(Math.random() * 1000000);
-      const script = document.createElement('script');
-      const timeoutId = setTimeout(() => {
-        if (window[callbackName]) {
-          delete window[callbackName];
-          if(script.parentNode) document.body.removeChild(script);
-          reject(new Error('การเชื่อมต่อหมดเวลา (Timeout)'));
-        }
-      }, 30000);
-      window[callbackName] = (data) => {
-        clearTimeout(timeoutId);
-        if(script.parentNode) document.body.removeChild(script);
-        delete window[callbackName];
-        if (data.error) reject(new Error(data.error));
-        else resolve(data);
-      };
+      const callbackName = 'gas_cb_' + Math.floor(Math.random() * 1000000); const script = document.createElement('script');
+      const timeoutId = setTimeout(() => { if (window[callbackName]) { delete window[callbackName]; if(script.parentNode) document.body.removeChild(script); reject(new Error('การเชื่อมต่อหมดเวลา')); } }, 30000);
+      window[callbackName] = (data) => { clearTimeout(timeoutId); if(script.parentNode) document.body.removeChild(script); delete window[callbackName]; if (data.error) reject(new Error(data.error)); else resolve(data); };
       let url = `${API_URL}?action=${encodeURIComponent(action)}&callback=${callbackName}`;
-      if (Object.keys(payload).length > 0) {
-        url += `&payload=${encodeURIComponent(JSON.stringify(payload))}`;
-      }
+      if (Object.keys(payload).length > 0) url += `&payload=${encodeURIComponent(JSON.stringify(payload))}`;
       script.src = url;
-      script.onerror = () => {
-        clearTimeout(timeoutId);
-        if(script.parentNode) document.body.removeChild(script);
-        delete window[callbackName];
-        reject(new Error('ไม่สามารถเชื่อมต่อหลังบ้านได้'));
-      };
+      script.onerror = () => { clearTimeout(timeoutId); if(script.parentNode) document.body.removeChild(script); delete window[callbackName]; reject(new Error('ไม่สามารถเชื่อมต่อหลังบ้านได้')); };
       document.body.appendChild(script);
     });
   },
@@ -684,365 +489,165 @@ const App = {
   },
 
   openModal(title, bodyHtml, footerHtml) {
-    document.getElementById('modal-title').textContent = title;
-    document.getElementById('modal-body').innerHTML = bodyHtml;
-    document.getElementById('modal-footer').innerHTML = footerHtml || '';
-    document.getElementById('modal').style.display = 'flex';
+    document.getElementById('modal-title').textContent = title; document.getElementById('modal-body').innerHTML = bodyHtml; document.getElementById('modal-footer').innerHTML = footerHtml || ''; document.getElementById('modal').style.display = 'flex';
   },
   closeModal() { document.getElementById('modal').style.display = 'none'; },
+
+  exportCSV(dataArray, headers, filename) {
+    if (!dataArray || !dataArray.length) { App.toast('ไม่มีข้อมูลให้ส่งออก', 'error'); return; }
+    const csvRows = [];
+    csvRows.push(headers.join(','));
+    dataArray.forEach(row => {
+      const values = headers.map(header => {
+        const val = row[header] !== undefined ? row[header] : '';
+        const escaped = ('' + val).replace(/"/g, '""');
+        return `"${escaped}"`;
+      });
+      csvRows.push(values.join(','));
+    });
+    const csvString = '\uFEFF' + csvRows.join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${filename}_${App.todayIso()}.csv`;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  },
+
+  renderPagination(containerId, totalItems, currentPage, pageSize, onPageChangeFn) {
+    const totalPages = Math.ceil(totalItems / pageSize) || 1;
+    const html = `
+      <div class="pagination">
+        <button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="${onPageChangeFn}(${currentPage - 1})">« ก่อนหน้า</button>
+        <span class="page-info">หน้า ${currentPage} / ${totalPages} (ทั้งหมด ${totalItems} รายการ)</span>
+        <button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="${onPageChangeFn}(${currentPage + 1})">ถัดไป »</button>
+      </div>
+    `;
+    const el = document.getElementById(containerId);
+    if (el) el.innerHTML = html;
+  },
+
+  changePage(table, newPage) {
+    App.pager[table].page = newPage;
+    if (table === 'entry') App.renderEntry(App.tabData['entry']);
+    else if (table === 'payee') App.renderPayee(App.tabData['payee']);
+    else if (table === 'ledger') App.renderLedger(App.tabData['ledger'].opts, App.tabData['ledger'].data, App.tabData['ledger'].entries);
+    else if (table === 'cashbook') App.renderCashbook(App.tabData['cashbook']);
+  },
 
   async loadDashboard() {
     const el = document.getElementById('dashboard-content');
     let overlay = null;
-    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) {
-      overlay = App.showOverlay(el);
-    } else {
-      el.className = 'loading';
-      el.innerHTML = '<div class="spinner"></div><br>กำลังโหลดข้อมูล...';
-    }
+    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) overlay = App.showOverlay(el);
+    else { el.className = 'loading'; el.innerHTML = '<div class="spinner"></div><br>กำลังโหลดข้อมูล...'; }
     try {
-      const [data, cashbook, opts, settings, entries] = await Promise.all([
-        App.call('getDashboard'),
-        App.call('getCashbook'),
-        App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions'),
-        App.call('getSettings'),
-        App.call('getEntries')
-      ]);
-      App.entryOptions = opts;
-      App.tabData['settings'] = settings;
-      App.tabData['entries'] = entries;
-      App.syncSeen(entries);
-      App.tabData['dashboard'] = { data, cashbook };
-      App.renderDashboard(data, cashbook);
-    } catch (err) {
-      if (overlay) App.hideOverlay(overlay);
-      else el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><b>ไม่สามารถโหลดได้:</b> ${App.esc(err.message)}</div>`;
-      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
-    }
+      const [data, cashbook, opts, settings, entries] = await Promise.all([ App.call('getDashboard'), App.call('getCashbook'), App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions'), App.call('getSettings'), App.call('getEntries') ]);
+      App.entryOptions = opts; App.tabData['settings'] = settings; App.tabData['entries'] = entries; App.syncSeen(entries); App.tabData['dashboard'] = { data, cashbook }; App.renderDashboard(data, cashbook);
+    } catch (err) { if (overlay) App.hideOverlay(overlay); else el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><b>ไม่สามารถโหลดได้:</b> ${App.esc(err.message)}</div>`; App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); }
   },
 
   renderDashboard(data, cashbook) {
-    const el = document.getElementById('dashboard-content');
-    el.className = '';
-    const dailyLines  = data.dailyLines  || [];
-    const summaryRows = data.summaryRows || [];
-    const banks = App.entryOptions?.banks || [];
-    const entries = App.tabData['entries'] || [];
-
+    const el = document.getElementById('dashboard-content'); el.className = '';
+    const dailyLines = data.dailyLines || []; const summaryRows = data.summaryRows || []; const banks = App.entryOptions?.banks || []; const entries = App.tabData['entries'] || [];
     let html = '';
-
     if (cashbook) {
       html += `<div class="fund-badges">
-        <div class="fund-badge blue">
-          <div class="badge-label"><span class="badge-icon">🏦</span> เงินงบประมาณ</div>
-          <div class="badge-value">฿${App.fmt(cashbook.budget)}</div>
-        </div>
-        <div class="fund-badge pink">
-          <div class="badge-label"><span class="badge-icon">💼</span> เงินนอกงบ</div>
-          <div class="badge-value">฿${App.fmt(cashbook.nonBudget)}</div>
-        </div>
-        <div class="fund-badge purple">
-          <div class="badge-label"><span class="badge-icon">🏛️</span> เงินแผ่นดิน</div>
-          <div class="badge-value">฿${App.fmt(cashbook.stateRev)}</div>
-        </div>
+        <div class="fund-badge blue"><div class="badge-label"><span class="badge-icon">🏦</span> เงินงบประมาณ</div><div class="badge-value">฿${App.fmt(cashbook.budget)}</div></div>
+        <div class="fund-badge pink"><div class="badge-label"><span class="badge-icon">💼</span> เงินนอกงบ</div><div class="badge-value">฿${App.fmt(cashbook.nonBudget)}</div></div>
+        <div class="fund-badge purple"><div class="badge-label"><span class="badge-icon">🏛️</span> เงินแผ่นดิน</div><div class="badge-value">฿${App.fmt(cashbook.stateRev)}</div></div>
       </div>`;
     }
-
     html += `<div class="dashboard-timeline">
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <div class="timeline-label">เงินคงเหลือรวม (รายงานประจำวัน)</div>
-          <div class="timeline-value">฿${App.fmt(data.dailyTotal)}</div>
-          <div class="timeline-sub">ณ วันที่ ${App.esc(data.dateThai)}</div>
-        </div>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <div class="timeline-label">ยอดรวมทุกทะเบียน</div>
-          <div class="timeline-value">฿${App.fmt(data.summaryTotal)}</div>
-          <div class="timeline-sub">${summaryRows.length} ทะเบียนที่ใช้งาน</div>
-        </div>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <div class="timeline-label">จำนวนบัญชีที่ใช้งาน</div>
-          <div class="timeline-value">${dailyLines.length}</div>
-          <div class="timeline-sub">บัญชีในรายงานประจำวัน</div>
-        </div>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-          <div class="timeline-label">วันที่บันทึกล่าสุด</div>
-          <div class="timeline-value" style="font-size:20px">${App.esc(data.date)}</div>
-          <div class="timeline-sub">วันที่เคลื่อนไหวล่าสุด</div>
-        </div>
-      </div>
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-label">เงินคงเหลือรวม (รายงานประจำวัน)</div><div class="timeline-value">฿${App.fmt(data.dailyTotal)}</div><div class="timeline-sub">ณ วันที่ ${App.esc(data.dateThai)}</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-label">ยอดรวมทุกทะเบียน</div><div class="timeline-value">฿${App.fmt(data.summaryTotal)}</div><div class="timeline-sub">${summaryRows.length} ทะเบียนที่ใช้งาน</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-label">จำนวนบัญชีที่ใช้งาน</div><div class="timeline-value">${dailyLines.length}</div><div class="timeline-sub">บัญชีในรายงานประจำวัน</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-label">วันที่บันทึกล่าสุด</div><div class="timeline-value" style="font-size:20px">${App.esc(data.date)}</div><div class="timeline-sub">วันที่เคลื่อนไหวล่าสุด</div></div></div>
     </div>`;
-
-    html += '<div class="dashboard-grid">';
-
-    html += '<div class="card">';
-    html += `<div class="card-header">
-      <div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div>
-      <div class="card-subtitle">${App.esc(data.dateThai)}</div>
-    </div>`;
-    if (!dailyLines.length) {
-      html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูล</div>';
-    } else {
-      html += '<div class="table-wrap" style="border:none; background:transparent; padding:0; overflow-y:auto;">';
-      html += '<div class="bank-card-grid">';
+    html += '<div class="dashboard-grid"><div class="card"><div class="card-header"><div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div><div class="card-subtitle">${App.esc(data.dateThai)}</div></div>';
+    if (!dailyLines.length) html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูล</div>';
+    else {
+      html += '<div class="table-wrap" style="border:none; background:transparent; padding:0; overflow-y:auto;"><div class="bank-card-grid">';
       dailyLines.forEach(l => {
-        const parts = l.name.split(' ');
-        let bankName = ''; let accNo = '';
+        const parts = l.name.split(' '); let bankName = ''; let accNo = '';
         if (parts.length > 1) { accNo = parts.pop(); bankName = parts.join(' '); } else { bankName = l.name; }
-        const logoPath = App.getBankLogo(l.name);
-        const logoHtml = logoPath
-          ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">`
-          : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
-        html += `<div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}">
-          <div class="bank-logo-wrapper">${logoHtml}</div>
-          <div class="bank-card-acc">${App.esc(accNo || bankName)}</div>
-          <div class="bank-card-amount">${App.fmt(l.amount)}</div>
-        </div>`;
+        const logoPath = App.getBankLogo(l.name); const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">` : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
+        html += `<div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}"><div class="bank-logo-wrapper">${logoHtml}</div><div class="bank-card-acc">${App.esc(accNo || bankName)}</div><div class="bank-card-amount">${App.fmt(l.amount)}</div></div>`;
       });
-      html += `<div class="bank-card total">
-        <div class="bank-card-acc">รวมทั้งสิ้น</div>
-        <div class="bank-card-amount">฿${App.fmt(data.dailyTotal)}</div>
-      </div>`;
-      html += '</div></div>';
+      html += `<div class="bank-card total"><div class="bank-card-acc">รวมทั้งสิ้น</div><div class="bank-card-amount">฿${App.fmt(data.dailyTotal)}</div></div></div></div>`;
     }
-    html += '</div>';
-
-    html += '<div class="card">';
-    html += `<div class="card-header" style="justify-content: space-between; align-items: center; width: 100%;">
-      <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
-        <div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div>
-        <div class="card-subtitle">ณ วันที่ ${App.esc(data.date)}</div>
-      </div>
-      <div class="card-title" style="color: var(--pos); font-size: 18px; margin: 0;">รวมทั้งสิ้น: ฿${App.fmt(data.summaryTotal)}</div>
-    </div>`;
-    if (!summaryRows.length) {
-      html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีทะเบียน</div>';
-    } else {
-      html += `<div class="table-wrap dash-table-wrap" style="border:none; background:transparent; overflow-x:auto;">`;
-      html += '<table style="width:100%; border-collapse:collapse; min-width:500px;">';
-      html += `<thead><tr>
-        <th style="width:10%;">รหัส</th>
-        <th style="width:35%;">ทะเบียน</th>
-        <th style="width:25%;">บัญชีธนาคาร</th>
-        <th class="num" style="width:15%;">ยกมา</th>
-        <th class="num" style="width:15%;">คงเหลือ</th>
-      </tr></thead><tbody>`;
-
+    html += '</div><div class="card"><div class="card-header"><div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;"><div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div><div class="card-subtitle">ณ วันที่ ${App.esc(data.date)}</div></div><div class="card-title" style="color: var(--pos); font-size: 18px; margin: 0;">รวมทั้งสิ้น: ฿${App.fmt(data.summaryTotal)}</div></div>';
+    if (!summaryRows.length) html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีทะเบียน</div>';
+    else {
+      html += `<div class="table-wrap dash-table-wrap" style="border:none; background:transparent; overflow-x:auto;"><table style="width:100%; border-collapse:collapse; min-width:500px;"><thead><tr><th style="width:10%;">รหัส</th><th style="width:35%;">ทะเบียน</th><th style="width:25%;">บัญชีธนาคาร</th><th class="num" style="width:15%;">ยกมา</th><th class="num" style="width:15%;">คงเหลือ</th></tr></thead><tbody>`;
       summaryRows.forEach(r => {
-        let bankInfo = '<span style="color:var(--text-muted)">-</span>';
-        const bInfo = banks.find(b => b.num == r.book);
-        if (bInfo) {
-          const logo = App.getBankLogo(bInfo.name);
-          const logoHtml = logo ? `<img src="${logo}" class="bank-logo" style="height:20px; max-width:40px; margin-right:6px;">` : '';
-          bankInfo = `<div style="display:flex; align-items:center;">${logoHtml}<span style="font-family:monospace; font-size:12px; color:var(--text-light); white-space:nowrap;">${App.esc(bInfo.name)}</span></div>`;
-        }
-        const unreadCount = App.regUnread(r.name).length;
-        const badgeHtml = unreadCount > 0
-          ? `<span class="reg-badge" title="มีการเคลื่อนไหวใหม่ ${unreadCount} รายการ">${unreadCount}</span>`
-          : '';
+        let bankInfo = '<span style="color:var(--text-muted)">-</span>'; const bInfo = banks.find(b => b.num == r.book);
+        if (bInfo) { const logo = App.getBankLogo(bInfo.name); const logoHtml = logo ? `<img src="${logo}" class="bank-logo" style="height:20px; max-width:40px; margin-right:6px;">` : ''; bankInfo = `<div style="display:flex; align-items:center;">${logoHtml}<span style="font-family:monospace; font-size:12px; color:var(--text-light); white-space:nowrap;">${App.esc(bInfo.name)}</span></div>`; }
+        const unreadCount = App.regUnread(r.name).length; const badgeHtml = unreadCount > 0 ? `<span class="reg-badge" title="มีการเคลื่อนไหวใหม่ ${unreadCount} รายการ">${unreadCount}</span>` : '';
         const nameColor = unreadCount > 0 ? 'var(--primary-light)' : 'var(--text-dark)';
-        const nameHtml = unreadCount > 0
-          ? `<span style="cursor:pointer; color:${nameColor}; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="App.showRegisterModal(this.dataset.name)" data-name="${App.esc(r.name)}">${App.esc(r.name)}${badgeHtml}</span>`
-          : `<span style="color:var(--text-dark); font-weight:600; display:inline-flex; align-items:center; gap:8px;">${App.esc(r.name)}</span>`;
-        html += `<tr>
-          <td>${App.esc(r.code)}</td>
-          <td>${nameHtml}</td>
-          <td>${bankInfo}</td>
-          <td class="num">${App.fmt(r.opening)}</td>
-          <td class="num pos">${App.fmt(r.balance)}</td>
-        </tr>`;
+        const nameHtml = unreadCount > 0 ? `<span style="cursor:pointer; color:${nameColor}; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="App.showRegisterModal(this.dataset.name)" data-name="${App.esc(r.name)}">${App.esc(r.name)}${badgeHtml}</span>` : `<span style="color:var(--text-dark); font-weight:600; display:inline-flex; align-items:center; gap:8px;">${App.esc(r.name)}</span>`;
+        html += `<tr><td>${App.esc(r.code)}</td><td>${nameHtml}</td><td>${bankInfo}</td><td class="num">${App.fmt(r.opening)}</td><td class="num pos">${App.fmt(r.balance)}</td></tr>`;
       });
-      html += `</tbody></table>`;
-      html += '</div>';
+      html += `</tbody></table></div>`;
     }
     html += '</div></div>';
-
-    el.innerHTML = html;
-    App.updateBellBadge();
+    el.innerHTML = html; App.updateBellBadge();
   },
 
   showBankModal(bankName) {
-    const dash = App.tabData['dashboard'];
-    const summaryRows = (dash && dash.data && dash.data.summaryRows) || null;
-    const entries = App.tabData['entries'] || [];
-    const banks = App.entryOptions?.banks || [];
-    const settings = App.tabData['settings'];
-    if (!settings || !settings.registers) return;
-    const bInfo = banks.find(b => b.name === bankName);
-    if (!bInfo) return;
-    const linkedRegs = settings.registers.filter(r => r.book == bInfo.num);
-    let interestIn = 0;
-    let interestOut = 0;
-    entries.forEach(e => {
-      if (App.regKey(e.reg) === App.regKey(bankName) && e.kind && e.kind.includes('ดอกเบี้ย')) {
-        interestIn += e.inAmt;
-        interestOut += e.outAmt;
-      }
-    });
+    const dash = App.tabData['dashboard']; const summaryRows = (dash && dash.data && dash.data.summaryRows) || null; const entries = App.tabData['entries'] || []; const banks = App.entryOptions?.banks || []; const settings = App.tabData['settings'];
+    if (!settings || !settings.registers) return; const bInfo = banks.find(b => b.name === bankName); if (!bInfo) return;
+    const linkedRegs = settings.registers.filter(r => r.book == bInfo.num); let interestIn = 0; let interestOut = 0;
+    entries.forEach(e => { if (App.regKey(e.reg) === App.regKey(bankName) && e.kind && e.kind.includes('ดอกเบี้ย')) { interestIn += e.inAmt; interestOut += e.outAmt; } });
     const netInterest = interestIn - interestOut;
-    let html = `
-      <div style="text-align:center; margin-bottom:16px;">
-        ${App.getBankLogo(bankName) ? `<img src="${App.getBankLogo(bankName)}" onerror="this.style.display='none'" style="height:60px; border-radius:8px; background:#fff; padding:4px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">` : '<span style="font-size:40px">🏦</span>'}
-        <h3 style="margin-top:8px; color:var(--primary-light);">${App.esc(bankName)}</h3>
-      </div>
-      <div class="section-title">📚 ทะเบียนที่ผูกกับบัญชีนี้</div>
-    `;
-    if (linkedRegs.length === 0) {
-      html += '<div style="text-align:center; color:var(--text-muted); padding:10px;">ไม่มีทะเบียนผูกกับบัญชีนี้</div>';
-    } else {
+    let html = `<div style="text-align:center; margin-bottom:16px;">${App.getBankLogo(bankName) ? `<img src="${App.getBankLogo(bankName)}" onerror="this.style.display='none'" style="height:60px; border-radius:8px; background:#fff; padding:4px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">` : '<span style="font-size:40px">🏦</span>'}<h3 style="margin-top:8px; color:var(--primary-light);">${App.esc(bankName)}</h3></div><div class="section-title">📚 ทะเบียนที่ผูกกับบัญชีนี้</div>`;
+    if (linkedRegs.length === 0) html += '<div style="text-align:center; color:var(--text-muted); padding:10px;">ไม่มีทะเบียนผูกกับบัญชีนี้</div>';
+    else {
       html += '<table style="width:100%; margin-bottom:16px;"><thead><tr><th>รหัส</th><th>ชื่อทะเบียน</th><th class="num">ยอดคงเหลือ</th></tr></thead><tbody>';
-      linkedRegs.forEach(reg => {
-        const sRow = summaryRows ? summaryRows.find(x => App.regKey(x.name) === App.regKey(reg.name)) : null;
-        const balanceText = sRow ? App.fmt(sRow.balance) : '-';
-        html += `<tr><td>${reg.code}</td><td>${App.esc(reg.name)}</td><td class="num pos">${balanceText}</td></tr>`;
-      });
+      linkedRegs.forEach(reg => { const sRow = summaryRows ? summaryRows.find(x => App.regKey(x.name) === App.regKey(reg.name)) : null; const balanceText = sRow ? App.fmt(sRow.balance) : '-'; html += `<tr><td>${reg.code}</td><td>${App.esc(reg.name)}</td><td class="num pos">${balanceText}</td></tr>`; });
       html += '</tbody></table>';
     }
-    html += `
-      <div class="section-title" style="margin-top:16px;">💰 ข้อมูลดอกเบี้ย</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
-        <div style="background:rgba(52,211,153,0.1); padding:10px; border-radius:8px; text-align:center; border:1px solid rgba(52,211,153,0.3);">
-          <div style="font-size:11px; color:var(--text-light);">รับดอกเบี้ย</div>
-          <div style="font-size:16px; font-weight:bold; color:var(--pos);">฿${App.fmt(interestIn)}</div>
-        </div>
-        <div style="background:rgba(248,113,113,0.1); padding:10px; border-radius:8px; text-align:center; border:1px solid rgba(248,113,113,0.3);">
-          <div style="font-size:11px; color:var(--text-light);">นำส่งแผ่นดิน</div>
-          <div style="font-size:16px; font-weight:bold; color:var(--neg);">฿${App.fmt(interestOut)}</div>
-        </div>
-        <div style="background:rgba(96,165,250,0.1); padding:10px; border-radius:8px; text-align:center; border:1px solid rgba(96,165,250,0.3);">
-          <div style="font-size:11px; color:var(--text-light);">คงเหลือ</div>
-          <div style="font-size:16px; font-weight:bold; color:var(--primary-light);">฿${App.fmt(netInterest)}</div>
-        </div>
-      </div>
-    `;
+    html += `<div class="section-title" style="margin-top:16px;">💰 ข้อมูลดอกเบี้ย</div><div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;"><div style="background:rgba(52,211,153,0.1); padding:10px; border-radius:8px; text-align:center; border:1px solid rgba(52,211,153,0.3);"><div style="font-size:11px; color:var(--text-light);">รับดอกเบี้ย</div><div style="font-size:16px; font-weight:bold; color:var(--pos);">฿${App.fmt(interestIn)}</div></div><div style="background:rgba(248,113,113,0.1); padding:10px; border-radius:8px; text-align:center; border:1px solid rgba(248,113,113,0.3);"><div style="font-size:11px; color:var(--text-light);">นำส่งแผ่นดิน</div><div style="font-size:16px; font-weight:bold; color:var(--neg);">฿${App.fmt(interestOut)}</div></div><div style="background:rgba(96,165,250,0.1); padding:10px; border-radius:8px; text-align:center; border:1px solid rgba(96,165,250,0.3);"><div style="font-size:11px; color:var(--text-light);">คงเหลือ</div><div style="font-size:16px; font-weight:bold; color:var(--primary-light);">฿${App.fmt(netInterest)}</div></div></div>`;
     App.openModal('รายละเอียดบัญชีธนาคาร', html, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
   },
 
   showRegisterModal(regName) {
-    const entries = App.tabData['entries'] || [];
-    const settings = App.tabData['settings'];
-    if (!settings || !settings.registers) return;
-    const allRegKeys = settings.registers.map(r => App.regKey(r.name));
-    const cleanRegName = App.regKey(regName);
-    const regInfo = settings.registers.find(r => App.regKey(r.name) === cleanRegName);
-    if (!regInfo) return;
-    const related = App.regEntries(cleanRegName);
-    const seen = App._seenSet();
-    const unreadList = related.filter(e => !seen.has(App.entrySig(e)));
-    if (!unreadList.length) return;
-    let latestDate = '';
-    unreadList.forEach(e => { if (e.date > latestDate) latestDate = e.date; });
-    const latestList = unreadList.filter(e => e.date === latestDate);
-    const latestDateDisplay = latestDate ? latestDate.split('-').reverse().join('/') : '';
-    let latestMovementsHtml = '';
-    latestMovementsHtml += `<div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(244,114,182,0.3);">🔔 รายการใหม่ (${latestList.length}) วันที่ ${latestDateDisplay}</div>`;
-    latestMovementsHtml += '<table style="width:100%; margin-bottom:16px; font-size:13px;"><thead><tr><th>วันที่</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>';
-    latestMovementsHtml += App._movementRows(latestList, cleanRegName);
-    latestMovementsHtml += '</tbody></table>';
-    if (related.length) {
-      related.forEach(e => seen.add(App.entrySig(e)));
-      App._seenSave(seen);
-      setTimeout(() => {
-        const d = App.tabData['dashboard'];
-        if (d && App.current === 'dashboard') App.renderDashboard(d.data, d.cashbook);
-        App.updateBellBadge();
-      }, 100);
-    }
-    let borrowMap = {};
-    let returnBorrowMap = {};
-    let lendToPeopleMap = {};
-    let returnFromPeopleMap = {};
+    const entries = App.tabData['entries'] || []; const settings = App.tabData['settings']; if (!settings || !settings.registers) return;
+    const allRegKeys = settings.registers.map(r => App.regKey(r.name)); const cleanRegName = App.regKey(regName); const regInfo = settings.registers.find(r => App.regKey(r.name) === cleanRegName); if (!regInfo) return;
+    const related = App.regEntries(cleanRegName); const seen = App._seenSet(); const unreadList = related.filter(e => !seen.has(App.entrySig(e))); if (!unreadList.length) return;
+    let latestDate = ''; unreadList.forEach(e => { if (e.date > latestDate) latestDate = e.date; }); const latestList = unreadList.filter(e => e.date === latestDate); const latestDateDisplay = latestDate ? latestDate.split('-').reverse().join('/') : '';
+    let latestMovementsHtml = `<div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(244,114,182,0.3);">🔔 รายการใหม่ (${latestList.length}) วันที่ ${latestDateDisplay}</div><table style="width:100%; margin-bottom:16px; font-size:13px;"><thead><tr><th>วันที่</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>${App._movementRows(latestList, cleanRegName)}</tbody></table>`;
+    if (related.length) { related.forEach(e => seen.add(App.entrySig(e))); App._seenSave(seen); setTimeout(() => { const d = App.tabData['dashboard']; if (d && App.current === 'dashboard') App.renderDashboard(d.data, d.cashbook); App.updateBellBadge(); }, 100); }
+    let borrowMap = {}; let returnBorrowMap = {}; let lendToPeopleMap = {}; let returnFromPeopleMap = {};
     entries.forEach(e => {
-      const eReg = App.regKey(e.reg);
-      const eLendTo = App.regKey(e.lendTo);
-      const eRetTo = App.regKey(e.retTo);
-      const isLendToReg = allRegKeys.includes(eLendTo);
-      const isRetToReg = allRegKeys.includes(eRetTo);
+      const eReg = App.regKey(e.reg); const eLendTo = App.regKey(e.lendTo); const eRetTo = App.regKey(e.retTo); const isLendToReg = allRegKeys.includes(eLendTo); const isRetToReg = allRegKeys.includes(eRetTo);
       if (eLendTo === cleanRegName && e.lendAmt > 0 && isLendToReg) borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
       if (eReg === cleanRegName && eRetTo && e.retAmt > 0 && isRetToReg) returnBorrowMap[eRetTo] = (returnBorrowMap[eRetTo] || 0) + e.retAmt;
       if (eReg === cleanRegName && eLendTo && e.lendAmt > 0 && !isLendToReg) lendToPeopleMap[eLendTo] = (lendToPeopleMap[eLendTo] || 0) + e.lendAmt;
       if (eReg === cleanRegName && eRetTo && e.retAmt > 0 && !isRetToReg) returnFromPeopleMap[eRetTo] = (returnFromPeopleMap[eRetTo] || 0) + e.retAmt;
     });
-    let html = `<div style="text-align:center; margin-bottom:16px;"><h3 style="color:var(--primary-light);">ทะเบียน: ${App.esc(regName)}</h3></div>`;
-    html += latestMovementsHtml;
-    let hasBorrow = false;
-    let borrowHtml = '<ul style="list-style:none; padding:0; margin:0;">';
-    Object.keys(borrowMap).forEach(lender => {
-      const b = borrowMap[lender] || 0;
-      const r = returnBorrowMap[lender] || 0;
-      const pending = b - r;
-      if (pending > 0.01) {
-        hasBorrow = true;
-        borrowHtml += `<li style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.05);">
-          <span>ยืมจาก <b>${App.esc(lender)}</b></span>
-          <span class="neg">ค้างคืน ฿${App.fmt(pending)}</span>
-        </li>`;
-      }
-    });
-    borrowHtml += '</ul>';
-    if (hasBorrow) html += `<div class="section-title" style="margin-top:16px;">📥 ยืมเงินจากทะเบียนอื่น (ต้องคืน)</div>` + borrowHtml;
-    let hasLend = false;
-    let lendHtml = '<ul style="list-style:none; padding:0; margin:0;">';
-    Object.keys(lendToPeopleMap).forEach(person => {
-      const l = lendToPeopleMap[person] || 0;
-      const r = returnFromPeopleMap[person] || 0;
-      const pending = l - r;
-      if (pending > 0.01) {
-        hasLend = true;
-        lendHtml += `<li style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.05);">
-          <span>ให้ <b>${App.esc(person)}</b> ยืม</span>
-          <span class="pos">ค้างรับ ฿${App.fmt(pending)}</span>
-        </li>`;
-      }
-    });
-    lendHtml += '</ul>';
-    if (hasLend) html += `<div class="section-title" style="margin-top:16px;">📤 ให้บุคคล/ทะเบียนอื่นยืม (ต้องรับคืน)</div>` + lendHtml;
+    let html = `<div style="text-align:center; margin-bottom:16px;"><h3 style="color:var(--primary-light);">ทะเบียน: ${App.esc(regName)}</h3></div>` + latestMovementsHtml;
+    let hasBorrow = false; let borrowHtml = '<ul style="list-style:none; padding:0; margin:0;">';
+    Object.keys(borrowMap).forEach(lender => { const b = borrowMap[lender] || 0; const r = returnBorrowMap[lender] || 0; const pending = b - r; if (pending > 0.01) { hasBorrow = true; borrowHtml += `<li style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.05);"><span>ยืมจาก <b>${App.esc(lender)}</b></span><span class="neg">ค้างคืน ฿${App.fmt(pending)}</span></li>`; } });
+    borrowHtml += '</ul>'; if (hasBorrow) html += `<div class="section-title" style="margin-top:16px;">📥 ยืมเงินจากทะเบียนอื่น (ต้องคืน)</div>` + borrowHtml;
+    let hasLend = false; let lendHtml = '<ul style="list-style:none; padding:0; margin:0;">';
+    Object.keys(lendToPeopleMap).forEach(person => { const l = lendToPeopleMap[person] || 0; const r = returnFromPeopleMap[person] || 0; const pending = l - r; if (pending > 0.01) { hasLend = true; lendHtml += `<li style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.05);"><span>ให้ <b>${App.esc(person)}</b> ยืม</span><span class="pos">ค้างรับ ฿${App.fmt(pending)}</span></li>`; } });
+    lendHtml += '</ul>'; if (hasLend) html += `<div class="section-title" style="margin-top:16px;">📤 ให้บุคคล/ทะเบียนอื่นยืม (ต้องรับคืน)</div>` + lendHtml;
     App.openModal('รายละเอียดทะเบียน', html, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
   },
 
   async loadDaily() {
-    const el = document.getElementById('view-daily');
-    let overlay = null;
-    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) {
-      overlay = App.showOverlay(el);
-    } else {
-      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
-    }
+    const el = document.getElementById('view-daily'); let overlay = null;
+    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) overlay = App.showOverlay(el);
+    else el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
-      let dates = App.dailyDates;
-      if (!dates) { dates = await App.call('getDailyDates'); App.dailyDates = dates; }
-      if (dates.length === 0) {
-        el.innerHTML = '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูลการบันทึก</div>';
-        return;
-      }
+      let dates = App.dailyDates; if (!dates) { dates = await App.call('getDailyDates'); App.dailyDates = dates; }
+      if (dates.length === 0) { el.innerHTML = '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูลการบันทึก</div>'; return; }
       const latestDate = dates[0];
-      const [report, opts, settings, entries] = await Promise.all([
-        App.call('getDailyReport', { date: latestDate }),
-        App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions'),
-        App.call('getSettings'),
-        App.call('getEntries')
-      ]);
-      App.entryOptions = opts;
-      App.tabData['settings'] = settings;
-      App.tabData['entries'] = entries;
-      App.tabData['daily'] = { dates, currentReport: report, selectedDate: latestDate };
-      App.renderDaily(App.tabData['daily']);
-      App.updateBellBadge();
-    } catch (err) {
-      if (overlay) App.hideOverlay(overlay);
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
-      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
-    }
+      const [report, opts, settings, entries] = await Promise.all([ App.call('getDailyReport', { date: latestDate }), App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions'), App.call('getSettings'), App.call('getEntries') ]);
+      App.entryOptions = opts; App.tabData['settings'] = settings; App.tabData['entries'] = entries; App.tabData['daily'] = { dates, currentReport: report, selectedDate: latestDate }; App.renderDaily(App.tabData['daily']); App.updateBellBadge();
+    } catch (err) { if (overlay) App.hideOverlay(overlay); else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); }
   },
 
   renderDaily(state) {
@@ -1050,686 +655,366 @@ const App = {
     let html = '<div class="view-header" style="flex-shrink:0"><h1>รายงานเงินคงเหลือประจำวัน</h1><p class="view-desc">เลือกวันที่เพื่อดูยอดคงเหลือและดาวน์โหลด PDF</p></div>';
     if (state.currentReport && !state.currentReport.error) {
       const r = state.currentReport;
-      html += '<div class="top-control-bar">';
-      html += '<div class="top-control-left" style="flex: 1; max-width: 300px;">';
-      html += '<div class="form-group" style="margin-bottom:0; width:100%;">';
-      html += '<label style="margin-bottom:4px;">เลือกวันที่</label>';
-      html += '<select class="form-control" id="daily-date-picker" onchange="App.changeDailyDate(this.value)" style="padding: 8px 12px;">';
-      state.dates.forEach(d => {
-        const disp = d.split('-').reverse().join('/');
-        html += `<option value="${d}" ${state.selectedDate === d ? 'selected' : ''}>${disp}</option>`;
-      });
-      html += '</select></div></div>';
-      html += '<div class="top-control-right">';
-      html += `<div class="inline-kpi"><span class="inline-kpi-label">💰 ยอดเงินคงเหลือรวม</span><span class="inline-kpi-value" style="color:var(--primary-light)">฿${App.fmt(r.total)}</span></div>`;
-      html += `<div class="inline-kpi"><span class="inline-kpi-label">📁 จำนวนบัญชี</span><span class="inline-kpi-value" style="color:var(--secondary)">${r.lines.length}</span></div>`;
-      html += `<div style="flex:1; display:flex; align-items:center;"><button class="btn btn-success" onclick="App.downloadPdf('${r.date}')" id="btn-download-pdf" style="height:100%; padding: 10px 20px; width:100%; justify-content:center;">📄 ดาวน์โหลด PDF</button></div>`;
-      html += '</div></div>';
-      html += '<div class="card" style="padding:0; flex:1; min-height:0; display:flex; flex-direction:column; background:transparent; border:none; box-shadow:none;">';
-      html += '<div style="flex:1; min-height:0; overflow-y:auto; padding:4px;">';
-      if (r.lines.length === 0) {
-        html += '<div class="empty-state"><div class="icon">📭</div>ไม่มีข้อมูลบัญชี</div>';
-      } else {
+      html += '<div class="top-control-bar"><div class="top-control-left" style="flex: 1; max-width: 300px;"><div class="form-group" style="margin-bottom:0; width:100%;"><label style="margin-bottom:4px;">เลือกวันที่</label><select class="form-control" id="daily-date-picker" onchange="App.changeDailyDate(this.value)" style="padding: 8px 12px;">';
+      state.dates.forEach(d => { const disp = d.split('-').reverse().join('/'); html += `<option value="${d}" ${state.selectedDate === d ? 'selected' : ''}>${disp}</option>`; });
+      html += '</select></div></div><div class="top-control-right"><div class="inline-kpi"><span class="inline-kpi-label">💰 ยอดเงินคงเหลือรวม</span><span class="inline-kpi-value" style="color:var(--primary-light)">฿${App.fmt(r.total)}</span></div><div class="inline-kpi"><span class="inline-kpi-label">📁 จำนวนบัญชี</span><span class="inline-kpi-value" style="color:var(--secondary)">${r.lines.length}</span></div><div style="flex:1; display:flex; align-items:center;"><button class="btn btn-success" onclick="App.downloadPdf('${r.date}')" id="btn-download-pdf" style="height:100%; padding: 10px 20px; width:100%; justify-content:center;">📄 ดาวน์โหลด PDF</button></div></div></div>';
+      html += '<div class="card" style="padding:0; flex:1; min-height:0; display:flex; flex-direction:column; background:transparent; border:none; box-shadow:none;"><div style="flex:1; min-height:0; overflow-y:auto; padding:4px;">';
+      if (r.lines.length === 0) html += '<div class="empty-state"><div class="icon">📭</div>ไม่มีข้อมูลบัญชี</div>';
+      else {
         html += '<div class="bank-card-grid">';
         r.lines.forEach(l => {
-          const parts = l.name.split(' ');
-          let bankName = ''; let accNo = '';
-          if (parts.length > 1) { accNo = parts.pop(); bankName = parts.join(' '); } else { bankName = l.name; }
-          const logoPath = App.getBankLogo(l.name);
-          const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">` : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
-          html += `<div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}">
-            <div class="bank-logo-wrapper">${logoHtml}</div>
-            <div class="bank-card-acc">${App.esc(accNo || bankName)}</div>
-            <div class="bank-card-amount">${App.fmt(l.amount)}</div>
-          </div>`;
+          const parts = l.name.split(' '); let bankName = ''; let accNo = ''; if (parts.length > 1) { accNo = parts.pop(); bankName = parts.join(' '); } else { bankName = l.name; }
+          const logoPath = App.getBankLogo(l.name); const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">` : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
+          html += `<div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}"><div class="bank-logo-wrapper">${logoHtml}</div><div class="bank-card-acc">${App.esc(accNo || bankName)}</div><div class="bank-card-amount">${App.fmt(l.amount)}</div></div>`;
         });
-        html += `<div class="bank-card total"><div class="bank-card-acc">รวมทั้งสิ้น</div><div class="bank-card-amount">฿${App.fmt(r.total)}</div></div>`;
-        html += '</div>';
+        html += `<div class="bank-card total"><div class="bank-card-acc">รวมทั้งสิ้น</div><div class="bank-card-amount">฿${App.fmt(r.total)}</div></div></div>`;
       }
       html += '</div></div>';
-    } else {
-      html += `<div class="empty-state"><div class="icon">⚠️</div>ไม่สามารถดึงข้อมูลของวันนี้ได้</div>`;
-    }
+    } else html += `<div class="empty-state"><div class="icon">⚠️</div>ไม่สามารถดึงข้อมูลของวันนี้ได้</div>`;
     el.innerHTML = html;
   },
 
   async changeDailyDate(dateStr) {
-    if (!App.tabData['daily']) return;
-    const state = App.tabData['daily'];
-    const prevDate = state.selectedDate;
-    const token = (App._dailyToken = (App._dailyToken || 0) + 1);
-    state.selectedDate = dateStr;
-
-    const viewDaily = document.getElementById('view-daily');
-    let overlay = null;
-    if (viewDaily.innerHTML.trim() !== '') overlay = App.showOverlay(viewDaily);
-
+    if (!App.tabData['daily']) return; const state = App.tabData['daily']; const prevDate = state.selectedDate; const token = (App._dailyToken = (App._dailyToken || 0) + 1); state.selectedDate = dateStr;
+    const viewDaily = document.getElementById('view-daily'); let overlay = null; if (viewDaily.innerHTML.trim() !== '') overlay = App.showOverlay(viewDaily);
     try {
-      const report = await App.call('getDailyReport', { date: dateStr });
-      if (token !== App._dailyToken) return;
-      state.currentReport = report;
-      App.renderDaily(state); // This replaces innerHTML and removes overlay
-    } catch (err) {
-      if (token !== App._dailyToken) return;
-      state.selectedDate = prevDate;
-      App.renderDaily(state);
-      if (overlay) App.hideOverlay(overlay);
-      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
-    }
+      const report = await App.call('getDailyReport', { date: dateStr }); if (token !== App._dailyToken) return; state.currentReport = report; App.renderDaily(state);
+    } catch (err) { if (token !== App._dailyToken) return; state.selectedDate = prevDate; App.renderDaily(state); if (overlay) App.hideOverlay(overlay); App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); }
   },
 
   async downloadPdf(dateStr) {
-    const btn = document.getElementById('btn-download-pdf');
-    if (btn) { btn.innerHTML = '⏳ กำลังสร้าง PDF...'; btn.disabled = true; }
+    const btn = document.getElementById('btn-download-pdf'); if (btn) { btn.innerHTML = '⏳ กำลังสร้าง PDF...'; btn.disabled = true; }
     const win = window.open('', '_blank');
     try {
       const res = await App.call('getPdfUrl', { date: dateStr });
-      if (res.pdfUrl) {
-        if (win) win.location.href = res.pdfUrl;
-        else if (!window.open(res.pdfUrl, '_blank')) window.location.href = res.pdfUrl;
-      } else {
-        if (win) win.close();
-        App.toast('ไม่พบลิงก์ PDF', 'error');
-      }
-    } catch (err) {
-      if (win) win.close();
-      App.toast('ไม่สามารถสร้าง PDF ได้: ' + err.message, 'error');
-    } finally {
-      if (btn) { btn.innerHTML = '📄 ดาวน์โหลด PDF'; btn.disabled = false; }
-    }
+      if (res.pdfUrl) { if (win) win.location.href = res.pdfUrl; else if (!window.open(res.pdfUrl, '_blank')) window.location.href = res.pdfUrl; }
+      else { if (win) win.close(); App.toast('ไม่พบลิงก์ PDF', 'error'); }
+    } catch (err) { if (win) win.close(); App.toast('ไม่สามารถสร้าง PDF ได้: ' + err.message, 'error'); }
+    finally { if (btn) { btn.innerHTML = '📄 ดาวน์โหลด PDF'; btn.disabled = false; } }
   },
 
   async loadSettings() {
-    const el = document.getElementById('view-settings');
-    let overlay = null;
-    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) {
-      overlay = App.showOverlay(el);
-    } else {
-      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
-    }
+    const el = document.getElementById('view-settings'); let overlay = null;
+    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) overlay = App.showOverlay(el);
+    else el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
-      const data = await App.call('getSettings');
-      App.tabData['settings'] = data;
-      App.renderSettings(data);
-    } catch (err) {
-      if (overlay) App.hideOverlay(overlay);
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
-      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
-    }
+      const data = await App.call('getSettings'); App.tabData['settings'] = data; App.renderSettings(data);
+    } catch (err) { if (overlay) App.hideOverlay(overlay); else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); }
   },
 
   renderSettings(data) {
-    const el = document.getElementById('view-settings');
-    const b = data.basics;
+    const el = document.getElementById('view-settings'); const b = data.basics;
     let html = '<div class="view-header"><h1>ตั้งค่าระบบ</h1><p class="view-desc">แก้ไขข้อมูลพื้นฐาน ทะเบียน และสมุดบัญชีธนาคาร</p></div>';
     html += '<div class="card section"><div class="section-title">📋 ข้อมูลพื้นฐาน</div>';
-    html += '<div class="form-row">';
-    html += `<div class="form-group"><label class="form-label">ชื่อส่วนราชการ</label><input class="form-control" id="s-school" value="${App.esc(b.schoolName)}"></div>`;
-    html += `<div class="form-group"><label class="form-label">ปีงบประมาณ (พ.ศ.)</label><input type="number" class="form-control" id="s-year" value="${b.fiscalYear}"></div>`;
-    html += '</div>';
-    html += '<div class="form-row">';
-    html += `<div class="form-group"><label class="form-label">ผู้อำนวยการ</label><input class="form-control" id="s-director" value="${App.esc(b.director)}"></div>`;
-    html += `<div class="form-group"><label class="form-label">เจ้าหน้าที่การเงิน</label><input class="form-control" id="s-finance" value="${App.esc(b.financeOfficer)}"></div>`;
-    html += '</div>';
-    html += '<div class="form-row-3">';
-    html += `<div class="form-group"><label class="form-label">กรรมการคนที่ 1</label><input class="form-control" id="s-com1" value="${App.esc(b.committee1)}"></div>`;
-    html += `<div class="form-group"><label class="form-label">กรรมการคนที่ 2</label><input class="form-control" id="s-com2" value="${App.esc(b.committee2)}"></div>`;
-    html += `<div class="form-group"><label class="form-label">กรรมการคนที่ 3</label><input class="form-control" id="s-com3" value="${App.esc(b.committee3)}"></div>`;
-    html += '</div>';
-    html += `<div class="form-group"><label class="form-label">ยอดยกมาเงินรายได้แผ่นดิน</label><input type="number" step="0.01" class="form-control" id="s-strev" value="${b.stateRevOpening}"></div>`;
-    html += '</div>';
-    html += '<div class="card section"><div class="section-title">📚 ทะเบียนคุมเงิน</div>';
-    html += '<div class="table-wrap table-sticky"><table><thead><tr><th>#</th><th>ชื่อทะเบียน</th><th>สมุดเล่ม</th><th>ประเภทเงิน</th><th class="num">ยอดยกมา</th></tr></thead><tbody>';
-    data.registers.forEach(r => {
-      const inUse = r.book > 0;
-      const style = inUse ? '' : 'opacity:0.5';
-      html += `<tr style="${style}"><td>${r.code}</td>`;
-      html += `<td><input class="form-control" data-reg="name" data-row="${r.row}" value="${App.esc(r.name)}"></td>`;
-      html += `<td><select class="form-control" data-reg="book" data-row="${r.row}">`;
-      for (let i = 0; i <= 10; i++) html += `<option value="${i}" ${r.book===i?'selected':''}>${i||'-'}</option>`;
-      html += `</select></td>`;
-      html += `<td><select class="form-control" data-reg="fund" data-row="${r.row}">`;
-      const fundOpts = ['', 'งบประมาณ', 'นอกงบประมาณ'];
-      if (r.fund && !fundOpts.includes(r.fund)) fundOpts.push(r.fund);
-      fundOpts.forEach(f => html += `<option value="${App.esc(f)}" ${r.fund===f?'selected':''}>${App.esc(f) || '-'}</option>`);
-      html += `</select></td>`;
-      html += `<td><input type="number" step="0.01" class="form-control num" data-reg="opening" data-row="${r.row}" value="${r.opening}"></td></tr>`;
-    });
+    html += '<div class="form-row"><div class="form-group"><label class="form-label">ชื่อส่วนราชการ</label><input class="form-control" id="s-school" value="${App.esc(b.schoolName)}"></div><div class="form-group"><label class="form-label">ปีงบประมาณ (พ.ศ.)</label><input type="number" class="form-control" id="s-year" value="${b.fiscalYear}"></div></div>';
+    html += '<div class="form-row"><div class="form-group"><label class="form-label">ผู้อำนวยการ</label><input class="form-control" id="s-director" value="${App.esc(b.director)}"></div><div class="form-group"><label class="form-label">เจ้าหน้าที่การเงิน</label><input class="form-control" id="s-finance" value="${App.esc(b.financeOfficer)}"></div></div>';
+    html += '<div class="form-row-3"><div class="form-group"><label class="form-label">กรรมการคนที่ 1</label><input class="form-control" id="s-com1" value="${App.esc(b.committee1)}"></div><div class="form-group"><label class="form-label">กรรมการคนที่ 2</label><input class="form-control" id="s-com2" value="${App.esc(b.committee2)}"></div><div class="form-group"><label class="form-label">กรรมการคนที่ 3</label><input class="form-control" id="s-com3" value="${App.esc(b.committee3)}"></div></div>';
+    html += `<div class="form-group"><label class="form-label">ยอดยกมาเงินรายได้แผ่นดิน</label><input type="number" step="0.01" class="form-control" id="s-strev" value="${b.stateRevOpening}"></div></div>`;
+    html += '<div class="card section"><div class="section-title">📚 ทะเบียนคุมเงิน</div><div class="table-wrap table-sticky"><table><thead><tr><th>#</th><th>ชื่อทะเบียน</th><th>สมุดเล่ม</th><th>ประเภทเงิน</th><th class="num">ยอดยกมา</th></tr></thead><tbody>';
+    data.registers.forEach(r => { const inUse = r.book > 0; const style = inUse ? '' : 'opacity:0.5'; html += `<tr style="${style}"><td>${r.code}</td><td><input class="form-control" data-reg="name" data-row="${r.row}" value="${App.esc(r.name)}"></td><td><select class="form-control" data-reg="book" data-row="${r.row}">`; for (let i = 0; i <= 10; i++) html += `<option value="${i}" ${r.book===i?'selected':''}>${i||'-'}</option>`; html += `</select></td><td><select class="form-control" data-reg="fund" data-row="${r.row}">`; const fundOpts = ['', 'งบประมาณ', 'นอกงบประมาณ']; if (r.fund && !fundOpts.includes(r.fund)) fundOpts.push(r.fund); fundOpts.forEach(f => html += `<option value="${App.esc(f)}" ${r.fund===f?'selected':''}>${App.esc(f) || '-'}</option>`); html += `</select></td><td><input type="number" step="0.01" class="form-control num" data-reg="opening" data-row="${r.row}" value="${r.opening}"></td></tr>`; });
     html += '</tbody></table></div></div>';
-    html += '<div class="card section"><div class="section-title">🏦 สมุดบัญชีธนาคาร</div>';
-    html += '<div class="table-wrap table-sticky"><table><thead><tr><th>เล่มที่</th><th>ชื่อบัญชี</th><th>สถานะ</th></tr></thead><tbody>';
-    data.banks.forEach(bk => {
-      html += `<tr><td>${bk.num}</td>`;
-      html += `<td><input class="form-control" data-bank="name" data-row="${bk.row}" value="${App.esc(bk.name)}"></td>`;
-      html += `<td><select class="form-control" data-bank="status" data-row="${bk.row}">`;
-      ['ใช้งาน','ไม่ใช้งาน'].forEach(s => html += `<option ${bk.status===s?'selected':''}>${s}</option>`);
-      html += `</select></td></tr>`;
-    });
+    html += '<div class="card section"><div class="section-title">🏦 สมุดบัญชีธนาคาร</div><div class="table-wrap table-sticky"><table><thead><tr><th>เล่มที่</th><th>ชื่อบัญชี</th><th>สถานะ</th></tr></thead><tbody>';
+    data.banks.forEach(bk => { html += `<tr><td>${bk.num}</td><td><input class="form-control" data-bank="name" data-row="${bk.row}" value="${App.esc(bk.name)}"></td><td><select class="form-control" data-bank="status" data-row="${bk.row}">`; ['ใช้งาน','ไม่ใช้งาน'].forEach(s => html += `<option ${bk.status===s?'selected':''}>${s}</option>`); html += `</select></td></tr>`; });
     html += '</tbody></table></div></div>';
-    html += '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px; margin-bottom: 50px;"><button class="btn btn-primary" onclick="App.saveSettings()">💾 บันทึกทั้งหมด</button></div>';
+    html += '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px; margin-bottom: 50px; flex-wrap:wrap;"><button class="btn btn-secondary" onclick="App.backupData()">📥 สำรองข้อมูลลง Drive</button><button class="btn btn-primary" onclick="App.saveSettings()">💾 บันทึกทั้งหมด</button></div>';
     el.innerHTML = html;
+  },
+
+  async backupData() {
+    if (!confirm('ต้องการสำรองข้อมูลลง Google Drive ใช่หรือไม่? (ระบบจะใช้เวลาสักครู่)')) return;
+    App.toast('กำลังสำรองข้อมูล...', 'success');
+    try {
+      const res = await App.call('backupData');
+      if (res.url) { App.toast('สำรองข้อมูลสำเร็จ!', 'success'); window.open(res.url, '_blank'); }
+      else App.toast('สำรองข้อมูลสำเร็จ', 'success');
+    } catch (err) { App.toast('ไม่สามารถสำรองข้อมูลได้: ' + err.message, 'error'); }
   },
 
   async saveSettings() {
     if (App._savingSettings) return;
-    const basics = {
-      schoolName: document.getElementById('s-school').value,
-      fiscalYear: document.getElementById('s-year').value,
-      director: document.getElementById('s-director').value,
-      financeOfficer: document.getElementById('s-finance').value,
-      committee1: document.getElementById('s-com1').value,
-      committee2: document.getElementById('s-com2').value,
-      committee3: document.getElementById('s-com3').value,
-      stateRevOpening: document.getElementById('s-strev').value
-    };
-    const registers = {};
-    document.querySelectorAll('[data-reg]').forEach(el => {
-      const row = Number(el.dataset.row);
-      registers[row] = registers[row] || { row };
-      registers[row][el.dataset.reg] = el.value;
-    });
-    const banks = {};
-    document.querySelectorAll('[data-bank]').forEach(el => {
-      const row = Number(el.dataset.row);
-      banks[row] = banks[row] || { row };
-      banks[row][el.dataset.bank] = el.value;
-    });
+    const basics = { schoolName: document.getElementById('s-school').value, fiscalYear: document.getElementById('s-year').value, director: document.getElementById('s-director').value, financeOfficer: document.getElementById('s-finance').value, committee1: document.getElementById('s-com1').value, committee2: document.getElementById('s-com2').value, committee3: document.getElementById('s-com3').value, stateRevOpening: document.getElementById('s-strev').value };
+    const registers = {}; document.querySelectorAll('[data-reg]').forEach(el => { const row = Number(el.dataset.row); registers[row] = registers[row] || { row }; registers[row][el.dataset.reg] = el.value; });
+    const banks = {}; document.querySelectorAll('[data-bank]').forEach(el => { const row = Number(el.dataset.row); banks[row] = banks[row] || { row }; banks[row][el.dataset.bank] = el.value; });
     Object.values(registers).forEach(r => { r.book = Number(r.book) || 0; r.opening = Number(r.opening) || 0; });
     App._savingSettings = true;
-    try {
-      await App.call('saveSettings', { basics, registers: Object.values(registers), banks: Object.values(banks) });
-      App.toast('บันทึกการตั้งค่าสำเร็จ', 'success');
-      App.markDirty();
-    } catch (err) {
-      App.toast('ไม่สามารถบันทึก: ' + err.message, 'error');
-    } finally {
-      App._savingSettings = false;
-    }
+    try { await App.call('saveSettings', { basics, registers: Object.values(registers), banks: Object.values(banks) }); App.toast('บันทึกการตั้งค่าสำเร็จ', 'success'); App.markDirty(); }
+    catch (err) { App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); }
+    finally { App._savingSettings = false; }
   },
 
   async loadPayee() {
-    const el = document.getElementById('view-payee');
-    let overlay = null;
-    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) {
-      overlay = App.showOverlay(el);
-    } else {
-      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
-    }
-    try {
-      const list = await App.call('getPayees');
-      App.tabData['payee'] = list;
-      App.renderPayee(list);
-    } catch (err) {
-      if (overlay) App.hideOverlay(overlay);
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
-      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
-    }
+    const el = document.getElementById('view-payee'); let overlay = null;
+    if (el.innerHTML.trim() !== '' && el.innerHTML.indexOf('spinner') === -1) overlay = App.showOverlay(el);
+    else el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
+    try { const list = await App.call('getPayees'); App.tabData['payee'] = list; App.renderPayee(list); }
+    catch (err) { if (overlay) App.hideOverlay(overlay); else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); }
   },
 
   renderPayee(list) {
     const el = document.getElementById('view-payee');
     let html = '<div class="view-header"><h1>ข้อมูลคู่จ่าย</h1><p class="view-desc">บุคคล / ร้านค้าที่รับเงินจากโรงเรียน</p></div>';
-    html += '<div class="toolbar"><div class="search-box"><input id="payee-search" placeholder="ค้นหาชื่อ/ที่อยู่/เบอร์..." oninput="App.filterTable(\'payee-search\', \'view-payee\')"></div>';
-    html += '<button class="btn btn-success" onclick="App.editPayee(null)">➕ เพิ่มคู่จ่าย</button></div>';
-    if (!list.length) {
-      html += '<div class="card empty-state"><div class="icon">👥</div>ยังไม่มีข้อมูลคู่จ่าย</div>';
-    } else {
-      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>ชื่อ-นามสกุล</th><th>ชื่อร้าน</th><th>ที่อยู่</th><th>โทร</th><th></th></tr></thead><tbody>';
-      list.forEach(p => {
-        html += '<tr data-search="' + App.esc((p.name + ' ' + p.shop + ' ' + p.address + ' ' + p.phone).toLowerCase()) + '">';
-        html += `<td>${App.esc(p.name) || '—'}</td><td>${App.esc(p.shop) || '—'}</td><td>${App.esc(p.address) || '—'}</td><td>${App.esc(p.phone) || '—'}</td>`;
-        html += `<td class="actions-cell"><button class="btn btn-sm btn-secondary" onclick='App.editPayee(${JSON.stringify(p).replace(/'/g,"&#39;")})'>✏️</button><button class="btn btn-sm btn-danger" onclick="App.deletePayee(${p.row})">🗑</button></td></tr>`;
-      });
+    html += '<div class="toolbar"><div class="search-box"><input id="payee-search" placeholder="ค้นหาชื่อ/ที่อยู่/เบอร์..." oninput="App.filterTable(\'payee-search\', \'view-payee\')"></div><button class="btn btn-secondary" onclick="App.exportCSV(App.tabData[\'payee\'], [\'name\',\'shop\',\'address\',\'phone\'], \'payees\')">📥 ส่งออก CSV</button><button class="btn btn-success" onclick="App.editPayee(null)">➕ เพิ่มคู่จ่าย</button></div>';
+    
+    const pager = App.pager.payee; const start = (pager.page - 1) * pager.size; const end = start + pager.size;
+    const pageData = list.slice(start, end);
+
+    if (!list.length) html += '<div class="card empty-state"><div class="icon">👥</div>ยังไม่มีข้อมูลคู่จ่าย</div>';
+    else {
+      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>ชื่อ-นามสกุล</th><th>ชื่อร้าน</th><th>เลขผู้เสียภาษี</th><th>ที่อยู่</th><th>โทร</th><th></th></tr></thead><tbody>';
+      pageData.forEach(p => { html += '<tr data-search="' + App.esc((p.name + ' ' + p.shop + ' ' + p.address + ' ' + p.phone).toLowerCase()) + '">'; html += `<td>${App.esc(p.name) || '—'}</td><td>${App.esc(p.shop) || '—'}</td><td>${App.esc(p.taxId) || '—'}</td><td>${App.esc(p.address) || '—'}</td><td>${App.esc(p.phone) || '—'}</td>`; html += `<td class="actions-cell"><button class="btn btn-sm btn-secondary" onclick='App.editPayee(${JSON.stringify(p).replace(/'/g,"&#39;")})'>✏️</button><button class="btn btn-sm btn-danger" onclick="App.deletePayee(${p.row}, this)">🗑</button></td></tr>`; });
       html += '</tbody></table></div></div>';
+      html += '<div id="payee-pagination"></div>';
     }
     el.innerHTML = html;
+    if (list.length) App.renderPagination('payee-pagination', list.length, pager.page, pager.size, 'App.changePage.bind(null, \'payee\')');
   },
 
   editPayee(p) {
-    p = p || { name: '', shop: '', address: '', phone: '' };
-    let html = '<form id="payee-form">';
-    if (p.row) html += `<input type="hidden" name="row" value="${p.row}">`;
+    p = p || { name: '', shop: '', address: '', phone: '', taxId: '' };
+    let html = '<form id="payee-form">'; if (p.row) html += `<input type="hidden" name="row" value="${p.row}">`;
     html += `<div class="form-group"><label class="form-label">ชื่อ-นามสกุล</label><input class="form-control" name="name" value="${App.esc(p.name)}"></div>`;
     html += `<div class="form-group"><label class="form-label">ชื่อร้าน (ถ้าเป็นร้านค้า)</label><input class="form-control" name="shop" value="${App.esc(p.shop)}"></div>`;
+    html += `<div class="form-group"><label class="form-label">เลขประจำตัวผู้เสียภาษี (สำหรับหัก ณ ที่จ่าย)</label><input class="form-control" name="taxId" value="${App.esc(p.taxId || '')}"></div>`;
     html += `<div class="form-group"><label class="form-label">ที่อยู่</label><textarea class="form-control" name="address" rows="2">${App.esc(p.address)}</textarea></div>`;
-    html += `<div class="form-group"><label class="form-label">เบอร์โทรศัพท์</label><input class="form-control" name="phone" value="${App.esc(p.phone)}"></div>`;
-    html += '</form>';
+    html += `<div class="form-group"><label class="form-label">เบอร์โทรศัพท์</label><input class="form-control" name="phone" value="${App.esc(p.phone)}"></div></form>`;
     App.openModal(p.row ? 'แก้ไขคู่จ่าย' : 'เพิ่มคู่จ่ายใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ยกเลิก</button><button id="btn-save-payee" class="btn btn-primary" onclick="App.savePayee()">💾 บันทึก</button>`);
     App._payeeReqId = p.row ? null : App.newReqId();
   },
 
   async savePayee() {
-    if (App._savingPayee) return;
-    const fd = new FormData(document.getElementById('payee-form'));
-    const data = { row: fd.get('row') ? Number(fd.get('row')) : null, name: fd.get('name'), shop: fd.get('shop'), address: fd.get('address'), phone: fd.get('phone') };
+    if (App._savingPayee) return; const fd = new FormData(document.getElementById('payee-form'));
+    const data = { row: fd.get('row') ? Number(fd.get('row')) : null, name: fd.get('name'), shop: fd.get('shop'), address: fd.get('address'), phone: fd.get('phone'), taxId: fd.get('taxId') };
     if (!data.row) data.reqId = App._payeeReqId || (App._payeeReqId = App.newReqId());
-    const btn = document.getElementById('btn-save-payee');
-    App._savingPayee = true;
-    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก...'; }
-    try {
-      await App.call('savePayee', data);
-      App._payeeReqId = null;
-      App.closeModal(); App.toast('บันทึกคู่จ่ายสำเร็จ', 'success');
-      App.markDirty(); App.loadPayee();
-    } catch (err) {
-      App.toast('ไม่สามารถบันทึก: ' + err.message, 'error');
-    } finally {
-      App._savingPayee = false;
-      if (btn) { btn.disabled = false; btn.innerHTML = '💾 บันทึก'; }
-    }
+    const btn = document.getElementById('btn-save-payee'); App._savingPayee = true; if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก...'; }
+    try { await App.call('savePayee', data); App._payeeReqId = null; App.closeModal(); App.toast('บันทึกคู่จ่ายสำเร็จ', 'success'); App.markDirty(); App.loadPayee(); }
+    catch (err) { App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); }
+    finally { App._savingPayee = false; if (btn) { btn.disabled = false; btn.innerHTML = '💾 บันทึก'; } }
   },
 
-  async deletePayee(row) {
+  deletePayee(row, btnEl) {
     if (!confirm('ต้องการลบคู่จ่ายนี้หรือไม่?')) return;
-    try {
-      await App.call('deletePayee', { row });
-      App.toast('ลบคู่จ่ายแล้ว', 'success');
-      App.markDirty(); App.loadPayee();
-    } catch (err) { App.toast('ไม่สามารถลบ: ' + err.message, 'error'); }
+    const tr = btnEl.closest('tr'); tr.style.opacity = '0.3'; tr.style.pointerEvents = 'none';
+    App.toast('ลบคู่จ่ายแล้ว', 'success', `<button class="toast-btn" onclick="App.undoDeletePayee(${row}, this)">↩ เลิกทำ</button>`);
+    App._pendingDeletePayee = { row, timer: setTimeout(async () => {
+      try { await App.call('deletePayee', { row }); App.markDirty(); App.loadPayee(); } catch (err) { App.toast('ไม่สามารถลบ: ' + err.message, 'error'); }
+      App._pendingDeletePayee = null;
+    }, 5000) };
+  },
+
+  undoDeletePayee(row, btnEl) {
+    if (!App._pendingDeletePayee) return; clearTimeout(App._pendingDeletePayee.timer); App._pendingDeletePayee = null;
+    btnEl.closest('.toast').className = 'toast'; App.toast('ยกเลิกการลบแล้ว', 'success'); App.loadPayee();
   },
 
   async loadEntry() {
-    const el = document.getElementById('view-entry');
-    if (App.tabData['entry']) { App.renderEntry(App.tabData['entry']); return; }
-    let overlay = null;
-    if (el.querySelector('table')) {
-      overlay = App.showOverlay(el);
-    } else {
-      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
-    }
+    const el = document.getElementById('view-entry'); if (App.tabData['entry']) { App.renderEntry(App.tabData['entry']); return; }
+    let overlay = null; if (el.querySelector('table')) overlay = App.showOverlay(el); else el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
-      const [entries, opts] = await Promise.all([
-        App.call('getEntries'),
-        App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions')
-      ]);
-      App.entryOptions = opts;
-      App.tabData['entry'] = entries;
-      App.tabData['entries'] = entries;
-      App.updateBellBadge();
-      App.renderEntry(entries);
-    } catch (err) {
-      if (overlay) App.hideOverlay(overlay);
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
-      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
-    }
+      const [entries, opts] = await Promise.all([ App.call('getEntries'), App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions') ]);
+      App.entryOptions = opts; App.tabData['entry'] = entries; App.tabData['entries'] = entries; App.updateBellBadge(); App.renderEntry(entries);
+    } catch (err) { if (overlay) App.hideOverlay(overlay); else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); }
   },
 
   renderEntry(entries) {
     const el = document.getElementById('view-entry');
     let html = '<div class="view-header"><h1>บันทึกรายการรับ-จ่าย</h1><p class="view-desc">รายการเคลื่อนไหวทั้งหมดจากชีต "บันทึกรายการ"</p></div>';
-    html += '<div class="toolbar"><div class="search-box"><input id="entry-search" placeholder="ค้นหารายการ/ทะเบียน/คู่จ่าย..." oninput="App.filterTable(\'entry-search\', \'view-entry\')"></div>';
-    html += '<button class="btn btn-success" onclick="App.editEntry(null)">➕ เพิ่มรายการ</button></div>';
-    if (!entries.length) {
-      html += '<div class="card empty-state"><div class="icon">📒</div>ยังไม่มีรายการ</div>';
-    } else {
-      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr>';
-      html += '<th>วันที่</th><th>ทะเบียน / บัญชี</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th>';
-      html += '<th class="num">รับ</th><th class="num">จ่าย</th><th>ชนิดรายการ</th><th>คู่จ่าย</th>';
-      html += '<th>ให้...ยืม</th><th class="num">จำนวนที่ให้ยืม</th><th>คืนเงินให้...</th><th class="num">จำนวนที่คืน</th>';
-      html += '<th>หมายเหตุ</th><th></th></tr></thead><tbody>';
-      entries.forEach(e => {
+    html += '<div class="toolbar"><div class="search-box"><input id="entry-search" placeholder="ค้นหารายการ/ทะเบียน/คู่จ่าย..." oninput="App.filterTable(\'entry-search\', \'view-entry\')"></div><button class="btn btn-secondary" onclick="App.exportCSV(App.tabData[\'entry\'], [\'dateDisplay\',\'reg\',\'type\',\'no\',\'item\',\'inAmt\',\'outAmt\',\'payee\'], \'entries\')">📥 ส่งออก CSV</button><button class="btn btn-success" onclick="App.editEntry(null)">➕ เพิ่มรายการ</button></div>';
+    
+    const pager = App.pager.entry; const start = (pager.page - 1) * pager.size; const end = start + pager.size;
+    const pageData = entries.slice(start, end);
+
+    if (!entries.length) html += '<div class="card empty-state"><div class="icon">📒</div>ยังไม่มีรายการ</div>';
+    else {
+      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน / บัญชี</th><th>ประเภท</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th><th>คู่จ่าย</th><th></th></tr></thead><tbody>';
+      pageData.forEach(e => {
         const s = (e.reg + ' ' + e.item + ' ' + e.payee + ' ' + e.note + ' ' + e.lendTo + ' ' + e.retTo).toLowerCase();
-        html += `<tr data-search="${App.esc(s)}">`;
-        html += `<td style="white-space:nowrap">${App.esc(e.dateDisplay) || '—'}</td>`;
-        html += `<td>${App.esc(e.reg) || '—'}</td>`;
-        html += `<td>${App.esc(e.type) || '—'}</td>`;
-        html += `<td>${App.esc(e.no) || '—'}</td>`;
-        html += `<td>${App.esc(e.item) || '—'}</td>`;
-        html += `<td class="num pos">${e.inAmt ? App.fmt(e.inAmt) : ''}</td>`;
-        html += `<td class="num neg">${e.outAmt ? App.fmt(e.outAmt) : ''}</td>`;
-        html += `<td>${App.esc(e.kind) || '—'}</td>`;
-        html += `<td>${App.esc(e.payee) || '—'}</td>`;
-        html += `<td>${App.esc(e.lendTo) || '—'}</td>`;
-        html += `<td class="num">${e.lendAmt ? App.fmt(e.lendAmt) : ''}</td>`;
-        html += `<td>${App.esc(e.retTo) || '—'}</td>`;
-        html += `<td class="num">${e.retAmt ? App.fmt(e.retAmt) : ''}</td>`;
-        html += `<td>${App.esc(e.note) || ''}</td>`;
-        html += `<td class="actions-cell"><button class="btn btn-sm btn-secondary" onclick='App.editEntry(${JSON.stringify(e).replace(/'/g,"&#39;")})'>✏️</button><button class="btn btn-sm btn-danger" onclick="App.deleteEntry(${e.row})">🗑</button></td></tr>`;
+        html += `<tr data-search="${App.esc(s)}"><td style="white-space:nowrap">${App.esc(e.dateDisplay) || '—'}</td><td>${App.esc(e.reg) || '—'}</td><td>${App.esc(e.type) || '—'}</td><td>${App.esc(e.item) || '—'}</td><td class="num pos">${e.inAmt ? App.fmt(e.inAmt) : ''}</td><td class="num neg">${e.outAmt ? App.fmt(e.outAmt) : ''}</td><td>${App.esc(e.payee) || '—'}</td>`;
+        html += `<td class="actions-cell"><button class="btn btn-sm btn-primary" onclick='App.printVoucher(${JSON.stringify(e).replace(/'/g,"&#39;")})' title="พิมพ์ใบสำคัญ">🖨️</button><button class="btn btn-sm btn-secondary" onclick='App.editEntry(${JSON.stringify(e).replace(/'/g,"&#39;")})'>✏️</button><button class="btn btn-sm btn-danger" onclick="App.deleteEntry(${e.row}, this)">🗑</button></td></tr>`;
       });
       html += '</tbody></table></div></div>';
+      html += '<div id="entry-pagination"></div>';
     }
     el.innerHTML = html;
+    if (entries.length) App.renderPagination('entry-pagination', entries.length, pager.page, pager.size, 'App.changePage.bind(null, \'entry\')');
+  },
+
+  printVoucher(e) {
+    const school = App.tabData['settings']?.basics?.schoolName || 'โรงเรียน';
+    const isIn = e.inAmt > 0;
+    const amount = isIn ? e.inAmt : e.outAmt;
+    const typeStr = isIn ? 'ใบสำคัญรับเงิน' : 'ใบสำคัญจ่ายเงิน';
+    
+    let html = `
+      <div style="padding:20px; background:#fff; color:#000; font-family:'Sarabun'; font-size:16px;">
+        <div style="text-align:center; margin-bottom:20px;">
+          <h2 style="margin:0;">${typeStr}</h2>
+          <div>${school}</div>
+        </div>
+        <div style="text-align:right; margin-bottom:10px;">วันที่: ${e.dateDisplay}</div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+          <div>เลขที่เอกสาร: ${e.no || '-'}</div>
+          <div>ทะเบียน: ${e.reg}</div>
+        </div>
+        <div style="margin-bottom:20px;">
+          <div>ได้รับเงินจาก / จ่ายให้: <b>${e.payee || '-'}</b></div>
+          <div>รายการ: <b>${e.item || '-'}</b></div>
+        </div>
+        <div style="border:1px solid #000; padding:10px; margin-bottom:20px; display:flex; justify-content:space-between;">
+          <div>จำนวนเงิน (ตัวอักษร): <b>${amount.toLocaleString('th-TH', {minimumFractionDigits:2})} บาทถ้วน</b></div>
+          <div>จำนวนเงิน (ตัวเลข): <b>฿${App.fmt(amount)}</b></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:50px; text-align:center;">
+          <div>ลงชื่อ ....................................<br><br>(${e.payee || '......................................'})<br>ผู้รับเงิน</div>
+          <div>ลงชื่อ ....................................<br><br>(......................................)<br>ผู้จ่ายเงิน</div>
+        </div>
+      </div>
+    `;
+    const printWin = window.open('', '_blank');
+    printWin.document.write('<html><head><title>พิมพ์ใบสำคัญ</title><style>@media print { @page { margin: 0; } body { margin: 1cm; } }</style></head><body>' + html + '</body></html>');
+    printWin.document.close();
+    printWin.focus();
+    setTimeout(() => { printWin.print(); }, 500);
   },
 
   editEntry(e) {
-    const opts = App.entryOptions;
-    const isEdit = !!(e && e.row);
-    e = e || {};
-    App._savingEntry = false;
-    App._entrySaved = false;
-    App._entrySavedRow = isEdit ? Number(e.row) : null;
-    App._entryReqId = isEdit ? null : App.newReqId();
-    let html = '<form id="entry-form" onsubmit="return false">';
-    if (isEdit) html += `<input type="hidden" name="row" value="${e.row}">`;
-    html += '<div class="form-row">';
-    html += `<div class="form-group"><label class="form-label">วันที่ *</label><input type="date" name="date" class="form-control" required value="${e.date || App.todayIso()}"></div>`;
-    html += `<div class="form-group"><label class="form-label">ทะเบียน / บัญชี *</label><select name="reg" class="form-control" required><option value="">-- เลือก --</option>`;
-    const activeRegs = (opts.registers || []).filter(r => r.label && r.label.indexOf('(สำรอง)') === -1);
-    activeRegs.forEach(r => html += `<option value="${App.esc(r.label)}" ${e.reg===r.label?'selected':''}>${App.esc(r.label)}</option>`);
+    const opts = App.entryOptions; const isEdit = !!(e && e.row); e = e || {};
+    App._savingEntry = false; App._entrySaved = false; App._entrySavedRow = isEdit ? Number(e.row) : null; App._entryReqId = isEdit ? null : App.newReqId();
+    let html = '<form id="entry-form" onsubmit="return false">'; if (isEdit) html += `<input type="hidden" name="row" value="${e.row}">`;
+    html += '<div class="form-row"><div class="form-group"><label class="form-label">วันที่ *</label><input type="date" name="date" class="form-control" required value="${e.date || App.todayIso()}"></div><div class="form-group"><label class="form-label">ทะเบียน / บัญชี *</label><select name="reg" class="form-control" required><option value="">-- เลือก --</option>';
+    const activeRegs = (opts.registers || []).filter(r => r.label && r.label.indexOf('(สำรอง)') === -1); activeRegs.forEach(r => html += `<option value="${App.esc(r.label)}" ${e.reg===r.label?'selected':''}>${App.esc(r.label)}</option>`);
     opts.banks.forEach(b => html += `<option value="${App.esc(b.label)}" ${e.reg===b.label?'selected':''}>🏦 ${App.esc(b.label)}</option>`);
-    html += `</select></div></div>`;
-    html += '<div class="form-row-3">';
-    html += `<div class="form-group"><label class="form-label">ประเภท</label><select name="type" class="form-control"><option value="">-</option>`;
-    opts.types.forEach(t => html += `<option ${e.type===t?'selected':''}>${t}</option>`);
-    html += `</select></div>`;
-    html += `<div class="form-group"><label class="form-label">เลขที่เอกสาร</label><input class="form-control" name="no" value="${App.esc(e.no)}"></div>`;
-    html += `<div class="form-group"><label class="form-label">ชนิดรายการ</label><select name="kind" class="form-control"><option value="">-</option>`;
-    opts.kinds.forEach(k => html += `<option ${e.kind===k?'selected':''}>${k}</option>`);
-    html += `</select></div></div>`;
-    html += `<div class="form-group"><label class="form-label">รายการ</label><input class="form-control" name="item" list="item-list" value="${App.esc(e.item)}"><datalist id="item-list">`;
-    opts.commonItems.forEach(i => html += `<option value="${App.esc(i)}">`);
-    html += `</datalist></div>`;
-    html += '<div class="form-row">';
-    html += `<div class="form-group"><label class="form-label">รับ (บาท)</label><input type="number" step="0.01" min="0" name="inAmt" class="form-control" value="${e.inAmt||''}"></div>`;
-    html += `<div class="form-group"><label class="form-label">จ่าย (บาท)</label><input type="number" step="0.01" min="0" name="outAmt" class="form-control" value="${e.outAmt||''}"></div>`;
-    html += '</div>';
-    html += `<div class="form-group"><label class="form-label">คู่จ่าย</label><select name="payee" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
-    opts.payees.forEach(p => html += `<option ${e.payee===p?'selected':''}>${App.esc(p)}</option>`);
-    html += `</select></div>`;
-    html += '<div style="background:rgba(244,114,182,0.08);padding:14px;border-radius:12px;margin-bottom:14px;border:1px solid rgba(244,114,182,0.25)"><div style="font-size:12px;font-weight:700;color:#f9a8d4;margin-bottom:12px">💸 ให้ยืม / คืนเงิน <span style="font-weight:400;opacity:0.7">(ถ้าใช้ส่วนนี้ ไม่ต้องกรอก รับ-จ่าย ด้านบน)</span></div>';
-    html += '<div class="form-row">';
-    html += `<div class="form-group"><label class="form-label">ให้...ยืม</label><select name="lendTo" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
-    opts.loanOptions.forEach(o => html += `<option ${e.lendTo===o?'selected':''}>${App.esc(o)}</option>`);
-    html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่ให้ยืม</label><input type="number" step="0.01" min="0" name="lendAmt" class="form-control" value="${e.lendAmt||''}"></div></div>`;
-    html += '<div class="form-row">';
-    html += `<div class="form-group"><label class="form-label">คืนเงินให้...</label><select name="retTo" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
-    opts.loanOptions.forEach(o => html += `<option ${e.retTo===o?'selected':''}>${App.esc(o)}</option>`);
-    html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่คืน</label><input type="number" step="0.01" min="0" name="retAmt" class="form-control" value="${e.retAmt||''}"></div></div></div>`;
-    html += `<div class="form-group"><label class="form-label">หมายเหตุ</label><textarea name="note" class="form-control" rows="2">${App.esc(e.note)}</textarea></div></form>`;
-    App.openModal(
-      isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่',
-      html,
-      `<button class="btn btn-secondary" onclick="App.closeModal()">ปิด</button><button id="btn-save-entry" class="btn btn-primary" onclick="App.saveEntry()">💾 บันทึก</button>`
-    );
-    const form = document.getElementById('entry-form');
-    if (form) {
-      const unlock = () => {
-        if (App._entrySaved) {
-          App._entrySaved = false;
-          const btn = document.getElementById('btn-save-entry');
-          if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '💾 บันทึก'; }
-        }
-      };
-      form.addEventListener('input', unlock);
-      form.addEventListener('change', unlock);
-    }
+    html += `</select></div></div><div class="form-row-3"><div class="form-group"><label class="form-label">ประเภท</label><select name="type" class="form-control"><option value="">-</option>`; opts.types.forEach(t => html += `<option ${e.type===t?'selected':''}>${t}</option>`); html += `</select></div><div class="form-group"><label class="form-label">เลขที่เอกสาร</label><input class="form-control" name="no" value="${App.esc(e.no)}"></div><div class="form-group"><label class="form-label">ชนิดรายการ</label><select name="kind" class="form-control"><option value="">-</option>`; opts.kinds.forEach(k => html += `<option ${e.kind===k?'selected':''}>${k}</option>`); html += `</select></div></div><div class="form-group"><label class="form-label">รายการ</label><input class="form-control" name="item" list="item-list" value="${App.esc(e.item)}"><datalist id="item-list">`; opts.commonItems.forEach(i => html += `<option value="${App.esc(i)}">`); html += `</datalist></div><div class="form-row"><div class="form-group"><label class="form-label">รับ (บาท)</label><input type="number" step="0.01" min="0" name="inAmt" class="form-control" value="${e.inAmt||''}"></div><div class="form-group"><label class="form-label">จ่าย (บาท)</label><input type="number" step="0.01" min="0" name="outAmt" class="form-control" value="${e.outAmt||''}"></div></div><div class="form-group"><label class="form-label">คู่จ่าย</label><select name="payee" class="form-control"><option value="">-- ไม่ระบุ --</option>`; opts.payees.forEach(p => html += `<option ${e.payee===p?'selected':''}>${App.esc(p)}</option>`); html += `</select></div>`;
+    html += '<div style="background:rgba(244,114,182,0.08);padding:14px;border-radius:12px;margin-bottom:14px;border:1px solid rgba(244,114,182,0.25)"><div style="font-size:12px;font-weight:700;color:#f9a8d4;margin-bottom:12px">💸 ให้ยืม / คืนเงิน <span style="font-weight:400;opacity:0.7">(ถ้าใช้ส่วนนี้ ไม่ต้องกรอก รับ-จ่าย ด้านบน)</span></div><div class="form-row"><div class="form-group"><label class="form-label">ให้...ยืม</label><select name="lendTo" class="form-control"><option value="">-- ไม่ระบุ --</option>'; opts.loanOptions.forEach(o => html += `<option ${e.lendTo===o?'selected':''}>${App.esc(o)}</option>`); html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่ให้ยืม</label><input type="number" step="0.01" min="0" name="lendAmt" class="form-control" value="${e.lendAmt||''}"></div></div><div class="form-row"><div class="form-group"><label class="form-label">คืนเงินให้...</label><select name="retTo" class="form-control"><option value="">-- ไม่ระบุ --</option>'; opts.loanOptions.forEach(o => html += `<option ${e.retTo===o?'selected':''}>${App.esc(o)}</option>`); html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่คืน</label><input type="number" step="0.01" min="0" name="retAmt" class="form-control" value="${e.retAmt||''}"></div></div></div><div class="form-group"><label class="form-label">หมายเหตุ</label><textarea name="note" class="form-control" rows="2">${App.esc(e.note)}</textarea></div></form>`;
+    App.openModal(isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ปิด</button><button id="btn-save-entry" class="btn btn-primary" onclick="App.saveEntry()">💾 บันทึก</button>`);
+    const form = document.getElementById('entry-form'); if (form) { const unlock = () => { if (App._entrySaved) { App._entrySaved = false; const btn = document.getElementById('btn-save-entry'); if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '💾 บันทึก'; } } }; form.addEventListener('input', unlock); form.addEventListener('change', unlock); }
   },
 
   async saveEntry() {
-    if (App._savingEntry) return;
-    if (App._entrySaved) return;
-    const form = document.getElementById('entry-form');
-    if (!form || !form.reportValidity()) return;
-    const fd = new FormData(form);
-    const data = {};
-    ['row','date','reg','type','no','item','kind','payee',
-     'lendTo','lendAmt','retTo','retAmt','note','inAmt','outAmt']
-      .forEach(k => data[k] = fd.get(k));
+    if (App._savingEntry) return; if (App._entrySaved) return;
+    const form = document.getElementById('entry-form'); if (!form || !form.reportValidity()) return;
+    const fd = new FormData(form); const data = {}; ['row','date','reg','type','no','item','kind','payee','lendTo','lendAmt','retTo','retAmt','note','inAmt','outAmt'].forEach(k => data[k] = fd.get(k));
     if (App._entrySavedRow) data.row = App._entrySavedRow;
-    const isEdit = !!data.row && Number(data.row) > 0;
-    if (isEdit) data.row = Number(data.row);
-    if (data.lendAmt) data.lendAmt = Number(data.lendAmt);
-    if (data.retAmt)  data.retAmt  = Number(data.retAmt);
-    if (data.inAmt  !== '') data.inAmt  = Number(data.inAmt);
-    if (data.outAmt !== '') data.outAmt = Number(data.outAmt);
-    if (![data.inAmt, data.outAmt, data.lendAmt, data.retAmt].some(v => Number(v) > 0)) {
-      App.toast('กรุณากรอกจำนวนเงินอย่างน้อย 1 ช่อง (รับ / จ่าย / ให้ยืม / คืนเงิน)', 'error');
-      return;
-    }
-    if (!isEdit) {
-      data.reqId = App._entryReqId || (App._entryReqId = App.newReqId());
-      const dup = App.findDuplicateEntry(data);
-      if (dup && !confirm('มีรายการที่ข้อมูลเหมือนกันอยู่แล้ว (แถว ' + dup.row + ')\nต้องการบันทึกซ้ำจริงหรือไม่?')) return;
-    }
-    App._savingEntry = true;
-    const btn = document.getElementById('btn-save-entry');
-    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก'; }
+    const isEdit = !!data.row && Number(data.row) > 0; if (isEdit) data.row = Number(data.row);
+    if (data.lendAmt) data.lendAmt = Number(data.lendAmt); if (data.retAmt) data.retAmt = Number(data.retAmt); if (data.inAmt !== '') data.inAmt = Number(data.inAmt); if (data.outAmt !== '') data.outAmt = Number(data.outAmt);
+    if (![data.inAmt, data.outAmt, data.lendAmt, data.retAmt].some(v => Number(v) > 0)) { App.toast('กรุณากรอกจำนวนเงินอย่างน้อย 1 ช่อง', 'error'); return; }
+    if (!isEdit) { data.reqId = App._entryReqId || (App._entryReqId = App.newReqId()); const dup = App.findDuplicateEntry(data); if (dup && !confirm('มีรายการที่ข้อมูลเหมือนกันอยู่แล้ว (แถว ' + dup.row + ')\nต้องการบันทึกซ้ำจริงหรือไม่?')) return; }
+    App._savingEntry = true; const btn = document.getElementById('btn-save-entry'); if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก'; }
     try {
-      const res = await App.call('saveEntry', data);
-      App._entrySaved = true;
-      if (res && res.row) App._entrySavedRow = Number(res.row);
-      if (btn) { btn.innerHTML = '✅ บันทึกแล้ว'; btn.classList.add('btn-saved'); }
-      App.toast(
-        (res && res.mode === 'update') ? 'อัปเดตข้อมูลสำเร็จ' :
-        (res && res.mode === 'dedup-update') ? 'อัปเดตข้อมูลสำเร็จ (กันซ้ำ)' :
-        'บันทึกข้อมูลสำเร็จ',
-        'success'
-      );
-      App.markDirty();
-      try { await App.loadEntry(); } catch (e) { }
-    } catch (err) {
-      App._entrySaved = false;
-      if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '💾 บันทึก'; }
-      App.toast('ไม่สามารถบันทึก: ' + err.message, 'error');
-    } finally {
-      App._savingEntry = false;
-    }
+      const res = await App.call('saveEntry', data); App._entrySaved = true; if (res && res.row) App._entrySavedRow = Number(res.row); if (btn) { btn.innerHTML = '✅ บันทึกแล้ว'; btn.classList.add('btn-saved'); }
+      App.toast((res && res.mode === 'update') ? 'อัปเดตข้อมูลสำเร็จ' : (res && res.mode === 'dedup-update') ? 'อัปเดตข้อมูลสำเร็จ (กันซ้ำ)' : 'บันทึกข้อมูลสำเร็จ', 'success'); App.markDirty(); try { await App.loadEntry(); } catch (e) {}
+    } catch (err) { App._entrySaved = false; if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '💾 บันทึก'; } App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); }
+    finally { App._savingEntry = false; }
   },
 
-  async deleteEntry(row) {
-    if (App._deletingEntry) return;
+  deleteEntry(row, btnEl) {
     if (!confirm('ต้องการลบรายการนี้หรือไม่?')) return;
-    App._deletingEntry = true;
-    try {
-      await App.call('deleteEntry', { row });
-      App.toast('ลบรายการแล้ว', 'success');
-      App.markDirty(); App.loadEntry();
-    } catch (err) {
-      App.toast('ไม่สามารถลบ: ' + err.message, 'error');
-    } finally {
-      App._deletingEntry = false;
-    }
+    const tr = btnEl.closest('tr'); tr.style.opacity = '0.3'; tr.style.pointerEvents = 'none';
+    App.toast('ลบรายการแล้ว', 'success', `<button class="toast-btn" onclick="App.undoDeleteEntry(${row}, this)">↩ เลิกทำ</button>`);
+    App._pendingDeleteEntry = { row, timer: setTimeout(async () => {
+      try { await App.call('deleteEntry', { row }); App.markDirty(); App.loadEntry(); } catch (err) { App.toast('ไม่สามารถลบ: ' + err.message, 'error'); }
+      App._pendingDeleteEntry = null;
+    }, 5000) };
+  },
+
+  undoDeleteEntry(row, btnEl) {
+    if (!App._pendingDeleteEntry) return; clearTimeout(App._pendingDeleteEntry.timer); App._pendingDeleteEntry = null;
+    btnEl.closest('.toast').className = 'toast'; App.toast('ยกเลิกการลบแล้ว', 'success'); App.loadEntry();
   },
 
   async loadLedger() {
-    const el = document.getElementById('view-ledger');
-    if (App.tabData['ledger']) {
-      App.renderLedger(App.tabData['ledger'].opts, App.tabData['ledger'].data, App.tabData['ledger'].entries);
-      return;
-    }
-    let overlay = null;
-    if (el.querySelector('table')) {
-      overlay = App.showOverlay(el);
-    } else {
-      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
-    }
+    const el = document.getElementById('view-ledger'); if (App.tabData['ledger']) { App.renderLedger(App.tabData['ledger'].opts, App.tabData['ledger'].data, App.tabData['ledger'].entries); return; }
+    let overlay = null; if (el.querySelector('table')) overlay = App.showOverlay(el); else el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
     try {
-      const opts = App.filterOpts || (await App.call('getFilterOptions'));
-      App.filterOpts = opts;
-      const promises = [
-        App.call('getLedger', App.ledgerFilters || {}),
-        App.call('getEntries')
-      ];
+      const opts = App.filterOpts || (await App.call('getFilterOptions')); App.filterOpts = opts;
+      const promises = [ App.call('getLedger', App.ledgerFilters), App.call('getEntries') ];
       if (!App.tabData['settings']) promises.push(App.call('getSettings'));
       const [data, entries, settings] = await Promise.all(promises);
-      if (settings) App.tabData['settings'] = settings;
-      App.tabData['ledger'] = { opts, data, entries };
-      App.tabData['entries'] = entries;
-      App.updateBellBadge();
-      App.renderLedger(opts, data, entries);
-    } catch (err) {
-      if (overlay) App.hideOverlay(overlay);
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
-      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
-    }
+      if (settings) App.tabData['settings'] = settings; App.tabData['ledger'] = { opts, data, entries }; App.tabData['entries'] = entries; App.updateBellBadge(); App.renderLedger(opts, data, entries);
+    } catch (err) { if (overlay) App.hideOverlay(overlay); else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); }
   },
 
   renderLedger(opts, data, entries) {
-    const el = document.getElementById('view-ledger');
-    const f = App.ledgerFilters || {};
+    const el = document.getElementById('view-ledger'); const f = App.ledgerFilters || {};
     let html = '<div class="view-header"><h1>ทะเบียนคุมเงิน</h1><p class="view-desc">รายการเคลื่อนไหวแยกตามทะเบียน พร้อมยอดคงเหลือ</p></div>';
-    html += '<div class="filter-bar">';
-    html += `<div class="form-group"><label>ประเภทเงิน</label><select class="form-control" id="l-fund" onchange="App.applyLedgerFilter()">`;
-    opts.funds.forEach(fd => html += `<option ${f.fund===fd?'selected':''}>${fd}</option>`);
-    html += `</select></div>`;
-    
-    html += `<div class="form-group"><label>ทะเบียน</label><select class="form-control" id="l-reg" onchange="App.applyLedgerFilter()"><option value="ทั้งหมด">ทั้งหมด</option>`;
-    const settings = App.tabData['settings'];
-    let displayRegs = opts.registers;
-    if (settings && settings.registers) {
-        displayRegs = opts.registers.filter(regName => {
-            if (f.fund === 'ทั้งหมด' || f.fund === 'รายได้แผ่นดิน') return true;
-            const rObj = settings.registers.find(x => App.regKey(x.name) === App.regKey(regName));
-            return rObj && rObj.fund === f.fund;
-        });
-    }
-    displayRegs.forEach(r => html += `<option ${f.register===r?'selected':''}>${App.esc(r)}</option>`);
-    html += `</select></div>`;
-    
-    html += `<div class="form-group"><label>ประเภทเอกสาร</label><select class="form-control" id="l-doc" onchange="App.applyLedgerFilter()">`;
-    opts.docTypes.forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`);
-    html += `</select></div></div>`;
+    html += '<div class="filter-bar"><div class="form-group"><label>ประเภทเงิน</label><select class="form-control" id="l-fund" onchange="App.applyLedgerFilter()">'; opts.funds.forEach(fd => html += `<option ${f.fund===fd?'selected':''}>${fd}</option>`); html += `</select></div>`;
+    html += `<div class="form-group"><label>ทะเบียน</label><select class="form-control" id="l-reg" onchange="App.applyLedgerFilter()"><option value="ทั้งหมด">ทั้งหมด</option>`; const settings = App.tabData['settings']; let displayRegs = opts.registers; if (settings && settings.registers) { displayRegs = opts.registers.filter(regName => { if (f.fund === 'ทั้งหมด' || f.fund === 'รายได้แผ่นดิน') return true; const rObj = settings.registers.find(x => App.regKey(x.name) === App.regKey(regName)); return rObj && rObj.fund === f.fund; }); } displayRegs.forEach(r => html += `<option ${f.register===r?'selected':''}>${App.esc(r)}</option>`); html += `</select></div>`;
+    html += `<div class="form-group"><label>ประเภทเอกสาร</label><select class="form-control" id="l-doc" onchange="App.applyLedgerFilter()">`; opts.docTypes.forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`); html += `</select></div></div>`;
     let stickyNoteHtml = '';
     if (f.register && f.register !== 'ทั้งหมด' && entries) {
-      const targetReg = String(f.register).trim();
-      const allRegs = opts.registers || [];
-      let borrowMap = {};
-      let returnBorrowMap = {};
-      let lendToPeopleMap = {};
-      let returnFromPeopleMap = {};
+      const targetReg = String(f.register).trim(); const allRegs = opts.registers || []; let borrowMap = {}; let returnBorrowMap = {}; let lendToPeopleMap = {}; let returnFromPeopleMap = {};
       entries.forEach(e => {
-        const eReg = String(e.reg || '').trim();
-        const eLendTo = String(e.lendTo || '').trim();
-        const eRetTo = String(e.retTo || '').trim();
-        const isLendToReg = allRegs.includes(eLendTo);
-        const isRetToReg = allRegs.includes(eRetTo);
+        const eReg = String(e.reg || '').trim(); const eLendTo = String(e.lendTo || '').trim(); const eRetTo = String(e.retTo || '').trim(); const isLendToReg = allRegs.includes(eLendTo); const isRetToReg = allRegs.includes(eRetTo);
         if (eLendTo === targetReg && e.lendAmt > 0 && isLendToReg) borrowMap[eReg] = (borrowMap[eReg] || 0) + e.lendAmt;
         if (eReg === targetReg && eRetTo && e.retAmt > 0 && isRetToReg) returnBorrowMap[eRetTo] = (returnBorrowMap[eRetTo] || 0) + e.retAmt;
         if (eReg === targetReg && eLendTo && e.lendAmt > 0 && !isLendToReg) lendToPeopleMap[eLendTo] = (lendToPeopleMap[eLendTo] || 0) + e.lendAmt;
         if (eReg === targetReg && eRetTo && e.retAmt > 0 && !isRetToReg) returnFromPeopleMap[eRetTo] = (returnFromPeopleMap[eRetTo] || 0) + e.retAmt;
       });
       let noteItems = [];
-      Object.keys(borrowMap).forEach(lenderReg => {
-        const b = borrowMap[lenderReg] || 0;
-        const r = returnBorrowMap[lenderReg] || 0;
-        const pending = b - r;
-        if (pending > 0.01) noteItems.push(`<li><span>ค้างคืน <b>${App.esc(lenderReg)}</b></span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
-      });
-      Object.keys(lendToPeopleMap).forEach(person => {
-        const l = lendToPeopleMap[person] || 0;
-        const r = returnFromPeopleMap[person] || 0;
-        const pending = l - r;
-        if (pending > 0.01) noteItems.push(`<li><span>ให้ <b>${App.esc(person)}</b> ยืม</span> <span class="amount">฿${App.fmt(pending)}</span></li>`);
-      });
-      if (noteItems.length > 0) {
-        stickyNoteHtml = `
-          <div class="sticky-note-container">
-            <div class="sticky-note">
-              <h4>📌 โน้ตกันลืม: ยอดค้างชำระ</h4>
-              <ul>${noteItems.join('')}</ul>
-            </div>
-          </div>
-        `;
-      }
+      Object.keys(borrowMap).forEach(lenderReg => { const b = borrowMap[lenderReg] || 0; const r = returnBorrowMap[lenderReg] || 0; const pending = b - r; if (pending > 0.01) noteItems.push(`<li><span>ค้างคืน <b>${App.esc(lenderReg)}</b></span> <span class="amount">฿${App.fmt(pending)}</span></li>`); });
+      Object.keys(lendToPeopleMap).forEach(person => { const l = lendToPeopleMap[person] || 0; const r = returnFromPeopleMap[person] || 0; const pending = l - r; if (pending > 0.01) noteItems.push(`<li><span>ให้ <b>${App.esc(person)}</b> ยืม</span> <span class="amount">฿${App.fmt(pending)}</span></li>`); });
+      if (noteItems.length > 0) stickyNoteHtml = `<div class="sticky-note-container"><div class="sticky-note"><h4>📌 โน้ตกันลืม: ยอดค้างชำระ</h4><ul>${noteItems.join('')}</ul></div></div>`;
     }
     html += stickyNoteHtml;
-    html += '<div class="kpi-grid" style="margin-bottom:20px;">';
-    html += `<div class="kpi-card"><div class="kpi-label">ยอดยกมา</div><div class="kpi-value">฿${App.fmt(data.opening)}</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">รวมรับ</div><div class="kpi-value pos">+฿${App.fmt(data.totalIn)}</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">รวมจ่าย</div><div class="kpi-value neg">-฿${App.fmt(data.totalOut)}</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">คงเหลือ</div><div class="kpi-value">฿${App.fmt(data.closing)}</div></div></div>`;
-    if (!data.rows.length) {
-      html += '<div class="card empty-state"><div class="icon">📘</div>ไม่พบรายการตามเงื่อนไข</div>';
-    } else {
+    html += '<div class="kpi-grid" style="margin-bottom:20px;"><div class="kpi-card"><div class="kpi-label">ยอดยกมา</div><div class="kpi-value">฿${App.fmt(data.opening)}</div></div><div class="kpi-card"><div class="kpi-label">รวมรับ</div><div class="kpi-value pos">+฿${App.fmt(data.totalIn)}</div></div><div class="kpi-card"><div class="kpi-label">รวมจ่าย</div><div class="kpi-value neg">-฿${App.fmt(data.totalOut)}</div></div><div class="kpi-card"><div class="kpi-label">คงเหลือ</div><div class="kpi-value">฿${App.fmt(data.closing)}</div></div></div>';
+    
+    const pager = App.pager.ledger; const start = (pager.page - 1) * pager.size; const end = start + pager.size; const pageData = data.rows.slice(start, end);
+
+    if (!data.rows.length) html += '<div class="card empty-state"><div class="icon">📘</div>ไม่พบรายการตามเงื่อนไข</div>';
+    else {
+      html += '<div class="toolbar" style="justify-content:flex-end; margin-bottom:10px;"><button class="btn btn-secondary" onclick="App.exportCSV(App.tabData[\'ledger\'].data.rows, [\'dateDisplay\',\'register\',\'type\',\'docNo\',\'item\',\'inAmt\',\'outAmt\',\'balance\'], \'ledger\')">📥 ส่งออก CSV</button></div>';
       html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">คงเหลือ</th></tr></thead><tbody>';
-      data.rows.forEach(r => {
-        html += `<tr><td>${App.esc(r.dateDisplay)}</td><td>${App.esc(r.register)}</td><td>${App.esc(r.type)}</td><td>${App.esc(r.docNo)}</td><td>${App.esc(r.item)}</td><td>${App.esc(r.payee)}</td>`;
-        html += `<td class="num pos">${r.inAmt ? App.fmt(r.inAmt) : ''}</td><td class="num neg">${r.outAmt ? App.fmt(r.outAmt) : ''}</td><td class="num"><b>${App.fmt(r.balance)}</b></td></tr>`;
-      });
+      pageData.forEach(r => { html += `<tr><td>${App.esc(r.dateDisplay)}</td><td>${App.esc(r.register)}</td><td>${App.esc(r.type)}</td><td>${App.esc(r.docNo)}</td><td>${App.esc(r.item)}</td><td>${App.esc(r.payee)}</td><td class="num pos">${r.inAmt ? App.fmt(r.inAmt) : ''}</td><td class="num neg">${r.outAmt ? App.fmt(r.outAmt) : ''}</td><td class="num"><b>${App.fmt(r.balance)}</b></td></tr>`; });
       html += '</tbody></table></div></div>';
+      html += '<div id="ledger-pagination"></div>';
     }
     el.innerHTML = html;
+    if (data.rows.length) App.renderPagination('ledger-pagination', data.rows.length, pager.page, pager.size, 'App.changePage.bind(null, \'ledger\')');
   },
 
   applyLedgerFilter() {
-    const fund = document.getElementById('l-fund').value;
-    let register = document.getElementById('l-reg').value;
-    const docType = document.getElementById('l-doc').value;
-
-    const settings = App.tabData['settings'];
-    if (settings && settings.registers && register !== 'ทั้งหมด') {
-        const rObj = settings.registers.find(x => App.regKey(x.name) === App.regKey(register));
-        if (fund !== 'ทั้งหมด' && fund !== 'รายได้แผ่นดิน' && (!rObj || rObj.fund !== fund)) {
-            register = 'ทั้งหมด';
-        }
-    }
-
-    App.ledgerFilters = { fund: fund, register: register, docType: docType };
-    delete App.tabData['ledger'];
-    App.loadLedger();
+    const fund = document.getElementById('l-fund').value; let register = document.getElementById('l-reg').value; const docType = document.getElementById('l-doc').value;
+    const settings = App.tabData['settings']; if (settings && settings.registers && register !== 'ทั้งหมด') { const rObj = settings.registers.find(x => App.regKey(x.name) === App.regKey(register)); if (fund !== 'ทั้งหมด' && fund !== 'รายได้แผ่นดิน' && (!rObj || rObj.fund !== fund)) register = 'ทั้งหมด'; }
+    App.ledgerFilters = { fund: fund, register: register, docType: docType }; App.pager.ledger.page = 1; delete App.tabData['ledger']; App.loadLedger();
   },
 
   async loadCashbook() {
-    const el = document.getElementById('view-cashbook');
-    if (App.tabData['cashbook']) { App.renderCashbook(App.tabData['cashbook']); return; }
-    let overlay = null;
-    if (el.querySelector('table')) {
-      overlay = App.showOverlay(el);
-    } else {
-      el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
-    }
-    try {
-      const data = await App.call('getCashbook');
-      App.tabData['cashbook'] = data;
-      App.renderCashbook(data);
-    } catch (err) {
-      if (overlay) App.hideOverlay(overlay);
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>';
-      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
-    }
+    const el = document.getElementById('view-cashbook'); if (App.tabData['cashbook']) { App.renderCashbook(App.tabData['cashbook']); return; }
+    let overlay = null; if (el.querySelector('table')) overlay = App.showOverlay(el); else el.innerHTML = '<div class="loading"><div class="spinner"></div><br>กำลังโหลด...</div>';
+    try { const data = await App.call('getCashbook'); App.tabData['cashbook'] = data; App.renderCashbook(data); }
+    catch (err) { if (overlay) App.hideOverlay(overlay); else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); }
   },
 
   renderCashbook(data) {
     const el = document.getElementById('view-cashbook');
     let html = '<div class="view-header"><h1>สมุดเงินสด</h1><p class="view-desc">รายการรับ-จ่ายเงินสดทั้งหมด (ไม่รวมโอน/ยืมระหว่างทะเบียน)</p></div>';
+    html += '<div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">เงินงบประมาณ</div><div class="kpi-value">฿${App.fmt(data.budget)}</div></div><div class="kpi-card"><div class="kpi-label">เงินนอกงบประมาณ</div><div class="kpi-value">฿${App.fmt(data.nonBudget)}</div></div><div class="kpi-card"><div class="kpi-label">รายได้แผ่นดิน</div><div class="kpi-value">฿${App.fmt(data.stateRev)}</div></div><div class="kpi-card"><div class="kpi-label">รวมทั้งสิ้น</div><div class="kpi-value">฿${App.fmt(data.budget + data.nonBudget + data.stateRev)}</div></div></div>';
+    html += '<div class="filter-bar" style="margin-bottom:12px; margin-top:16px;"><div class="form-group" style="margin-bottom:0; min-width:200px;"><label>กรองประเภทเงิน</label><select class="form-control" id="cb-filter-fund" onchange="App.applyCashbookFilter(this.value)">'; ['ทั้งหมด', 'งบประมาณ', 'นอกงบประมาณ', 'รายได้แผ่นดิน'].forEach(f => html += `<option ${App.cashbookFilter === f ? 'selected' : ''}>${f}</option>`); html += `</select></div><div class="search-box" style="max-width:none; flex:1; margin-bottom:0;"><input id="cb-search" placeholder="ค้นหารายการ/ทะเบียน/คู่จ่าย..." oninput="App.filterTable(\'cb-search\', \'view-cashbook\')"></div></div>`;
     
-    html += '<div class="kpi-grid">';
-    html += `<div class="kpi-card"><div class="kpi-label">เงินงบประมาณ</div><div class="kpi-value">฿${App.fmt(data.budget)}</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">เงินนอกงบประมาณ</div><div class="kpi-value">฿${App.fmt(data.nonBudget)}</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">รายได้แผ่นดิน (รวมทุกเล่ม)</div><div class="kpi-value">฿${App.fmt(data.stateRev)}</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">รวมทั้งสิ้น</div><div class="kpi-value">฿${App.fmt(data.budget + data.nonBudget + data.stateRev)}</div></div></div>`;
-    
-    html += '<div class="filter-bar" style="margin-bottom:12px; margin-top:16px;">';
-    html += `<div class="form-group" style="margin-bottom:0; min-width:200px;"><label>กรองประเภทเงิน</label><select class="form-control" id="cb-filter-fund" onchange="App.applyCashbookFilter(this.value)">`;
-    ['ทั้งหมด', 'งบประมาณ', 'นอกงบประมาณ', 'รายได้แผ่นดิน'].forEach(f => {
-        html += `<option ${App.cashbookFilter === f ? 'selected' : ''}>${f}</option>`;
-    });
-    html += `</select></div>`;
-    html += '<div class="search-box" style="max-width:none; flex:1; margin-bottom:0;"><input id="cb-search" placeholder="ค้นหารายการ/ทะเบียน/คู่จ่าย..." oninput="App.filterTable(\'cb-search\', \'view-cashbook\')"></div>';
-    html += '</div>';
-    
-    const filteredRows = data.rows.filter(r => {
-        if (App.cashbookFilter === 'ทั้งหมด') return true;
-        const fundLabel = r.isInterest === 1 ? 'รายได้แผ่นดิน' : r.fundType;
-        return fundLabel === App.cashbookFilter;
-    });
+    const filteredRows = data.rows.filter(r => { if (App.cashbookFilter === 'ทั้งหมด') return true; const fundLabel = r.isInterest === 1 ? 'รายได้แผ่นดิน' : r.fundType; return fundLabel === App.cashbookFilter; });
+    const pager = App.pager.cashbook; const start = (pager.page - 1) * pager.size; const end = start + pager.size; const pageData = filteredRows.slice(start, end);
 
-    if (!filteredRows.length) {
-      html += '<div class="card empty-state"><div class="icon">📗</div>ไม่พบรายการตามเงื่อนไข</div>';
-    } else {
+    if (!filteredRows.length) html += '<div class="card empty-state"><div class="icon">📗</div>ไม่พบรายการตามเงื่อนไข</div>';
+    else {
+      html += '<div class="toolbar" style="justify-content:flex-end; margin-bottom:10px;"><button class="btn btn-secondary" onclick="App.exportCSV(App.tabData[\'cashbook\'].rows, [\'dateDisplay\',\'register\',\'type\',\'docNo\',\'item\',\'inAmt\',\'outAmt\',\'fundType\'], \'cashbook\')">📥 ส่งออก CSV</button></div>';
       html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th>ประเภทเงิน</th></tr></thead><tbody>';
-      filteredRows.forEach(r => {
-        const s = (r.register + ' ' + r.item + ' ' + r.payee + ' ' + r.docNo).toLowerCase();
-        const fundLabel = r.isInterest === 1 ? 'รายได้แผ่นดิน' : r.fundType;
-        const fundCls = fundLabel === 'งบประมาณ' ? 'badge-info' : fundLabel === 'นอกงบประมาณ' ? 'badge-warning' : 'badge-success';
-        html += `<tr data-search="${App.esc(s)}"><td>${App.esc(r.dateDisplay)}</td><td>${App.esc(r.register)}</td><td>${App.esc(r.type)}</td><td>${App.esc(r.docNo)}</td><td>${App.esc(r.item)}</td><td>${App.esc(r.payee)}</td>`;
-        html += `<td class="num pos">${r.inAmt ? App.fmt(r.inAmt) : ''}</td><td class="num neg">${r.outAmt ? App.fmt(r.outAmt) : ''}</td><td><span class="badge ${fundCls}">${App.esc(fundLabel)}</span></td></tr>`;
+      pageData.forEach(r => {
+        const s = (r.register + ' ' + r.item + ' ' + r.payee + ' ' + r.docNo).toLowerCase(); const fundLabel = r.isInterest === 1 ? 'รายได้แผ่นดิน' : r.fundType; const fundCls = fundLabel === 'งบประมาณ' ? 'badge-info' : fundLabel === 'นอกงบประมาณ' ? 'badge-warning' : 'badge-success';
+        html += `<tr data-search="${App.esc(s)}"><td>${App.esc(r.dateDisplay)}</td><td>${App.esc(r.register)}</td><td>${App.esc(r.type)}</td><td>${App.esc(r.docNo)}</td><td>${App.esc(r.item)}</td><td>${App.esc(r.payee)}</td><td class="num pos">${r.inAmt ? App.fmt(r.inAmt) : ''}</td><td class="num neg">${r.outAmt ? App.fmt(r.outAmt) : ''}</td><td><span class="badge ${fundCls}">${App.esc(fundLabel)}</span></td></tr>`;
       });
       html += '</tbody></table></div></div>';
+      html += '<div id="cashbook-pagination"></div>';
     }
     el.innerHTML = html;
+    if (filteredRows.length) App.renderPagination('cashbook-pagination', filteredRows.length, pager.page, pager.size, 'App.changePage.bind(null, \'cashbook\')');
   },
 
   applyCashbookFilter(val) {
-    App.cashbookFilter = val;
-    App.renderCashbook(App.tabData['cashbook']);
+    App.cashbookFilter = val; App.pager.cashbook.page = 1; App.renderCashbook(App.tabData['cashbook']);
   },
 
   filterTable(inputId, viewId) {
     const q = (document.getElementById(inputId).value || '').toLowerCase().trim();
-    document.querySelectorAll(`#${viewId} tbody tr`).forEach(tr => {
-      tr.style.display = !q || tr.dataset.search.includes(q) ? '' : 'none';
-    });
+    document.querySelectorAll(`#${viewId} tbody tr`).forEach(tr => { tr.style.display = !q || tr.dataset.search.includes(q) ? '' : 'none'; });
   }
 };
 
