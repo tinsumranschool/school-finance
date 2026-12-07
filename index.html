@@ -8,97 +8,237 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --primary: #4a7ab5;
+      --primary-light: #7ca6d9;
+      --secondary: #e98aa8;
+      --secondary-light: #f5b8cb;
+      --text-dark: #2c3e50;
+      --text-light: #6b7280;
+      --bg-card: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.5);
+      --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Sarabun', -apple-system, sans-serif; background: #f5f7fa; color: #1f2937; font-size: 14px; line-height: 1.5; }
-    .topbar { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 10px 16px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: #1a5276; white-space: nowrap; }
-    .brand-icon { font-size: 20px; }
-    .nav-tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+
+    body {
+      font-family: 'Sarabun', -apple-system, sans-serif;
+      color: var(--text-dark);
+      font-size: 14px;
+      line-height: 1.5;
+      background: linear-gradient(-45deg, #e0eafc, #cfdef3, #fce4ec, #f8bbd0);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      min-height: 100vh;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ----- Topbar ----- */
+    .topbar {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--primary); white-space: nowrap; }
+    .brand-icon { font-size: 22px; }
+    .nav-tabs { display: flex; gap: 6px; flex: 1; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
     .nav-tabs::-webkit-scrollbar { height: 0; }
-    .nav-tabs button { border: none; background: transparent; padding: 7px 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 500; color: #6b7280; cursor: pointer; white-space: nowrap; transition: all 0.15s ease; }
-    .nav-tabs button:hover { background: #f3f4f6; color: #1f2937; }
-    .nav-tabs button.active { background: #1a5276; color: #fff; }
-    .btn-icon { border: 1px solid #e5e7eb; background: #fff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-    .btn-icon:hover { background: #f9fafb; }
-    .container { max-width: 1400px; margin: 0 auto; padding: 24px 20px 60px; }
-    .view-header { margin-bottom: 20px; }
-    .view-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
-    .view-desc { color: #6b7280; font-size: 13px; }
-    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
-    .card-title { font-size: 15px; font-weight: 700; }
-    .card-subtitle { font-size: 12px; color: #6b7280; margin-top: 2px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .kpi-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; position: relative; overflow: hidden; }
-    .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #1a5276, #16a085); }
-    .kpi-label { font-size: 12px; color: #6b7280; margin-bottom: 6px; font-weight: 500; }
-    .kpi-value { font-size: 22px; font-weight: 700; color: #1a5276; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11px; color: #9ca3af; margin-top: 4px; }
-    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .nav-tabs button {
+      border: none; background: transparent; padding: 8px 16px; border-radius: 999px;
+      font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-light);
+      cursor: pointer; white-space: nowrap; transition: all 0.2s ease;
+    }
+    .nav-tabs button:hover { background: rgba(0,0,0,0.04); color: var(--primary); }
+    .nav-tabs button.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(74, 122, 181, 0.3); }
+    .btn-icon {
+      border: 1px solid var(--glass-border); background: #fff; width: 36px; height: 36px;
+      border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .btn-icon:hover { background: var(--primary-light); color: #fff; transform: rotate(180deg); }
+
+    /* ----- Layout ----- */
+    .container { max-width: 98%; width: 100%; margin: 0 auto; padding: 24px 20px 60px; }
+    .view-header { margin-bottom: 24px; }
+    .view-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; color: var(--primary); }
+    .view-desc { color: var(--text-light); font-size: 14px; }
+
+    /* ----- Cards & Glassmorphism ----- */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .card-subtitle { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+
+    /* ----- KPI ----- */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.6) 100%);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+    .kpi-label { font-size: 13px; color: var(--text-light); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: #9ca3af; margin-top: 6px; }
+
+    /* ----- Dashboard Grid ----- */
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     @media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
-    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid #e5e7eb; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    thead { background: #f9fafb; }
-    th { text-align: left; padding: 10px 12px; font-weight: 600; font-size: 11px; color: #374151; text-transform: uppercase; letter-spacing: 0.03em; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
-    td { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
-    tbody tr:hover { background: #fafbfc; }
+
+    /* ----- Tables ----- */
+    .table-wrap {
+      overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.5); width: 100%;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    thead { background: rgba(255,255,255,0.7); }
+    th {
+      text-align: left; padding: 12px 16px; font-weight: 700; font-size: 12px;
+      color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;
+      border-bottom: 2px solid rgba(74, 122, 181, 0.2); white-space: nowrap;
+    }
+    td { padding: 12px 16px; border-bottom: 1px solid rgba(0,0,0,0.04); vertical-align: middle; }
+    tbody tr { transition: background 0.2s; }
+    tbody tr:hover { background: rgba(255,255,255,0.8); }
     tbody tr:last-child td { border-bottom: none; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
     .pos { color: #059669; }
     .neg { color: #dc2626; }
-    .btn { border: none; padding: 8px 14px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-primary { background: #1a5276; color: #fff; }
-    .btn-primary:hover { background: #154360; }
-    .btn-success { background: #16a085; color: #fff; }
-    .btn-success:hover { background: #138d75; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
-    .btn-secondary:hover { background: #e5e7eb; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-danger:hover { background: #b91c1c; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
-    .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
-    .search-box { flex: 1; min-width: 180px; max-width: 380px; position: relative; }
-    .search-box input { width: 100%; padding: 8px 12px 8px 36px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 13px; background: #fff; }
-    .search-box input:focus { outline: none; border-color: #1a5276; box-shadow: 0 0 0 3px rgba(26,82,118,0.08); }
-    .search-box::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: 0.5; }
+
+    /* ----- Bank Logos ----- */
+    .bank-cell { display: flex; align-items: center; gap: 12px; }
+    .bank-logo { height: 28px; max-width: 60px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .bank-acc { font-family: monospace; font-size: 14px; font-weight: 600; color: var(--text-dark); }
+
+    /* ----- Badges (Funds) ----- */
+    .fund-badges { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+    .fund-badge {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 13px;
+      border: 1px solid transparent;
+    }
+    .fund-badge.blue { background: #e3f2fd; color: #1565c0; border-color: #bbdefb; }
+    .fund-badge.pink { background: #fce4ec; color: #c2185b; border-color: #f8bbd0; }
+    .fund-badge.purple { background: #f3e5f5; color: #7b1fa2; border-color: #e1bee7; }
+    .fund-badge span { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+    /* ----- Buttons ----- */
+    .btn {
+      border: none; padding: 10px 20px; border-radius: 10px; font-family: inherit;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(74, 122, 181, 0.3); }
+    .btn-primary:hover { background: #3a628f; transform: translateY(-1px); }
+    .btn-success { background: #10b981; color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+    .btn-success:hover { background: #059669; transform: translateY(-1px); }
+    .btn-secondary { background: rgba(0,0,0,0.05); color: var(--text-dark); }
+    .btn-secondary:hover { background: rgba(0,0,0,0.1); }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+    /* ----- Toolbar & Inputs ----- */
+    .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+    .search-box { flex: 1; min-width: 200px; max-width: 400px; position: relative; }
+    .search-box input {
+      width: 100%; padding: 10px 16px 10px 40px; border: 1px solid var(--glass-border);
+      border-radius: 10px; font-family: inherit; font-size: 14px; background: rgba(255,255,255,0.9);
+      transition: all 0.2s;
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74,122,181,0.15); }
+    .search-box::before { content: '🔍'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: 0.5; }
+
     .form-group { margin-bottom: 16px; }
-    .form-label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 6px; }
-    .form-control { width: 100%; padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 8px; font-family: inherit; font-size: 13px; background: #fff; transition: all 0.15s ease; }
-    .form-control:focus { outline: none; border-color: #1a5276; box-shadow: 0 0 0 3px rgba(26,82,118,0.08); }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
+    .form-control {
+      width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 10px;
+      font-family: inherit; font-size: 14px; background: #fff; transition: all 0.2s;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74,122,181,0.15); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
     @media (max-width: 640px) { .form-row, .form-row-3 { grid-template-columns: 1fr; } }
+
+    /* ----- Modal ----- */
     .modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); }
-    .modal-box { position: relative; background: #fff; border-radius: 14px; max-width: 820px; width: 100%; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
-    .modal-header { padding: 18px 22px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; }
-    .modal-header h2 { font-size: 17px; font-weight: 700; }
-    .btn-close { border: none; background: #f3f4f6; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 14px; color: #6b7280; }
-    .btn-close:hover { background: #e5e7eb; }
-    .modal-body { padding: 22px; overflow-y: auto; flex: 1; }
-    .modal-footer { padding: 16px 22px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 8px; }
-    .toast { position: fixed; bottom: 24px; right: 24px; background: #1f2937; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.2); opacity: 0; transform: translateY(20px); transition: all 0.25s ease; z-index: 2000; pointer-events: none; max-width: 380px; }
+    .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); }
+    .modal-box {
+      position: relative; background: #fff; border-radius: 20px; max-width: 850px;
+      width: 100%; max-height: 90vh; display: flex; flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: modalIn 0.3s ease;
+    }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h2 { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .btn-close { border: none; background: #f3f4f6; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 16px; color: var(--text-light); display: flex; align-items: center; justify-content: center; }
+    .btn-close:hover { background: #e5e7eb; color: var(--text-dark); }
+    .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 12px; background: #fafafa; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+
+    /* ----- Toast ----- */
+    .toast {
+      position: fixed; bottom: 30px; right: 30px; background: var(--text-dark); color: #fff;
+      padding: 14px 24px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); opacity: 0; transform: translateY(20px);
+      transition: all 0.3s ease; z-index: 2000; pointer-events: none; max-width: 400px;
+    }
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.success { background: #059669; }
     .toast.error { background: #dc2626; }
-    .loading { text-align: center; padding: 60px 20px; color: #6b7280; font-size: 14px; }
-    .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #e5e7eb; border-top-color: #1a5276; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px; }
+
+    /* ----- Misc ----- */
+    .loading { text-align: center; padding: 80px 20px; color: var(--text-light); font-size: 15px; }
+    .spinner { display: inline-block; width: 30px; height: 30px; border: 3px solid rgba(74, 122, 181, 0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .empty-state { text-align: center; padding: 40px 20px; color: #9ca3af; font-size: 13px; }
-    .empty-state .icon { font-size: 36px; margin-bottom: 8px; opacity: 0.5; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .empty-state { text-align: center; padding: 60px 20px; color: #9ca3af; font-size: 14px; }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+    
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
     .badge-success { background: #d1fae5; color: #065f46; }
     .badge-warning { background: #fef3c7; color: #92400e; }
     .badge-danger { background: #fee2e2; color: #991b1b; }
     .badge-info { background: #dbeafe; color: #1e40af; }
     .badge-secondary { background: #f3f4f6; color: #4b5563; }
-    .section { margin-bottom: 20px; }
-    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; }
-    .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end; }
-    .filter-bar .form-group { margin-bottom: 0; min-width: 140px; }
-    .filter-bar label { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em; display: block; margin-bottom: 4px; }
+
+    .section { margin-bottom: 24px; }
+    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid rgba(74, 122, 181, 0.1); color: var(--primary); }
+    .filter-bar { display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; align-items: flex-end; background: rgba(255,255,255,0.6); padding: 16px; border-radius: 12px; border: 1px solid var(--glass-border); }
+    .filter-bar .form-group { margin-bottom: 0; min-width: 160px; }
+    .filter-bar label { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
     .actions-cell { white-space: nowrap; text-align: right; }
-    .actions-cell .btn { margin-left: 4px; }
+    .actions-cell .btn { margin-left: 6px; }
   </style>
 </head>
 <body>
@@ -113,7 +253,7 @@
     <button data-tab="ledger">📘 ทะเบียนคุม</button>
     <button data-tab="cashbook">📗 สมุดเงินสด</button>
   </div>
-  <button class="btn-icon" onclick="App.refresh()" title="รีเฟรช">🔄</button>
+  <button class="btn-icon" onclick="App.refresh()" title="รีเฟรชข้อมูล">🔄</button>
 </nav>
 
 <main class="container">
@@ -149,12 +289,15 @@
 <div id="toast" class="toast"></div>
 
 <script>
+// URL ที่ได้จากการ Deploy ของคุณ
 const API_URL = 'https://script.google.com/macros/s/AKfycbwC1e5VuS55QJNlPyDcpGkPPom-y7VAOZhszKsk_2CvqfB63SykDf-BZIzcpMnWTtO5nA/exec';
 
 const App = {
   current: 'dashboard',
   cache: {},
   entryOptions: null,
+  loadedTabs: {},       // เก็บสถานะว่าโหลดแท็บไหนไปแล้วบ้าง
+  needsRefresh: true,   // ตัวบอกว่าต้องโหลดข้อมูลใหม่หรือไม่
 
   init() {
     document.querySelectorAll('.nav-tabs button').forEach(btn => {
@@ -172,20 +315,35 @@ const App = {
       b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
     document.getElementById('view-' + tab).style.display = 'block';
+
+    // ถ้าโหลดแท็บนี้แล้ว และไม่มีการอัปเดตข้อมูล ให้ข้ามการโหลด
+    if (App.loadedTabs[tab] && !App.needsRefresh) return;
+
     const loaders = {
       dashboard: App.loadDashboard, settings: App.loadSettings,
       payee: App.loadPayee, entry: App.loadEntry,
       ledger: App.loadLedger, cashbook: App.loadCashbook
     };
-    try { loaders[tab] && loaders[tab](); }
+    try {
+      if (loaders[tab]) loaders[tab]();
+      App.loadedTabs[tab] = true;
+    }
     catch (err) { App.toast('เกิดข้อผิดพลาด: ' + err.message, 'error'); }
   },
 
   refresh() {
     App.cache = {};
     App.entryOptions = null;
+    App.loadedTabs = {};       // ล้างประวัติการโหลด
+    App.needsRefresh = true;   // บังคับให้โหลดใหม่
     App.go(App.current);
-    App.toast('รีเฟรชข้อมูลแล้ว', 'success');
+    App.toast('รีเฟรชข้อมูลล่าสุดแล้ว', 'success');
+  },
+
+  markDirty() {
+    // เรียกใช้ฟังก์ชันนี้เมื่อมีการแก้ไข/ลบ/เพิ่มข้อมูล
+    App.needsRefresh = true;
+    App.loadedTabs = {};
   },
 
   toast(msg, type) {
@@ -249,6 +407,21 @@ const App = {
     });
   },
 
+  // ---- ฟังก์ชันช่วยดึงโลโก้ธนาคาร ----
+  getBankLogo(name) {
+    if (!name) return '';
+    if (name.includes('กรุงไทย')) return 'รูปธนาคาร/ธนาคารกรุงไทย.png';
+    if (name.includes('กรุงเทพ')) return 'รูปธนาคาร/ธนาคารกรุงเทพ.png';
+    if (name.includes('กสิกร')) return 'รูปธนาคาร/ธนาคารกสิกรไทย.png';
+    if (name.includes('กรุงศรี')) return 'รูปธนาคาร/ธนาคารกรุงศรี.png';
+    if (name.includes('ทหารไทย')) return 'รูปธนาคาร/ธนาคารทหารไทย.png';
+    if (name.includes('ออมสิน')) return 'รูปธนาคาร/ธนาคารออมสิน.png';
+    if (name.includes('เกียรตินาคิน')) return 'รูปธนาคาร/ธนาคารเกียรตินาคินภัทร.png';
+    if (name.includes('ไทยพาณิชย์')) return 'รูปธนาคาร/ธนาคารไทยพาณิชย์.png';
+    if (name.includes('ธกส') || name.includes('ธ.ก.ส.')) return 'รูปธนาคาร/ธนาคารธกส.png';
+    return ''; 
+  },
+
   openModal(title, bodyHtml, footerHtml) {
     document.getElementById('modal-title').textContent = title;
     document.getElementById('modal-body').innerHTML = bodyHtml;
@@ -263,17 +436,21 @@ const App = {
     el.className = 'loading';
     el.innerHTML = '<div class="spinner"></div><br>กำลังโหลดข้อมูล...';
     try {
-      const data = await App.call('getDashboard');
-      App.renderDashboard(data);
+      // ดึงข้อมูลทั้ง Dashboard และ Cashbook พร้อมกัน
+      const [data, cashbook] = await Promise.all([
+        App.call('getDashboard'),
+        App.call('getCashbook')
+      ]);
+      App.renderDashboard(data, cashbook);
     } catch (err) {
       el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div>
         <b>ไม่สามารถโหลดได้:</b> ${App.esc(err.message)}<br><br>
-        <span style="font-size:12px;color:#dc2626">*หากขึ้นแบบนี้ กรุณาตรวจสอบว่าได้ Deploy เวอร์ชันล่าสุดแล้วหรือยังครับ</span>
+        <span style="font-size:12px;color:#dc2626">*หากขึ้นแบบนี้ กรุณาตรวจสอบการ Deploy ครับ</span>
       </div>`;
     }
   },
 
-  renderDashboard(data) {
+  renderDashboard(data, cashbook) {
     const el = document.getElementById('dashboard-content');
     el.className = '';
 
@@ -281,22 +458,55 @@ const App = {
     html += `<div class="kpi-card"><div class="kpi-label">เงินคงเหลือรวม (รายงานประจำวัน)</div><div class="kpi-value">฿${App.fmt(data.dailyTotal)}</div><div class="kpi-sub">ณ วันที่ ${App.esc(data.dateThai)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">ยอดรวมทุกทะเบียน</div><div class="kpi-value">฿${App.fmt(data.summaryTotal)}</div><div class="kpi-sub">${(data.summaryRows || []).length} ทะเบียนที่ใช้งาน</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">จำนวนบัญชีที่ใช้งาน</div><div class="kpi-value">${(data.dailyLines || []).length}</div><div class="kpi-sub">บัญชีในรายงานประจำวัน</div></div>`;
-    html += `<div class="kpi-card"><div class="kpi-label">วันที่บันทึกล่าสุด</div><div class="kpi-value" style="font-size:18px">${App.esc(data.date)}</div><div class="kpi-sub">วันที่เคลื่อนไหวล่าสุด</div></div>`;
+    html += `<div class="kpi-card"><div class="kpi-label">วันที่บันทึกล่าสุด</div><div class="kpi-value" style="font-size:20px">${App.esc(data.date)}</div><div class="kpi-sub">วันที่เคลื่อนไหวล่าสุด</div></div>`;
     html += '</div>';
 
     html += '<div class="dashboard-grid">';
+    
     // Daily report
     html += '<div class="card">';
     html += `<div class="card-header"><div><div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div><div class="card-subtitle">${App.esc(data.dateThai)}</div></div></div>`;
     if (!(data.dailyLines || []).length) {
       html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูล</div>';
     } else {
-      html += '<div class="table-wrap"><table><thead><tr><th>บัญชี</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>';
+      html += '<div class="table-wrap"><table><thead><tr><th>บัญชีธนาคาร</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>';
       data.dailyLines.forEach(l => {
-        html += `<tr><td>${App.esc(l.name)}</td><td class="num">${App.fmt(l.amount)}</td></tr>`;
+        // แยกชื่อธนาคารและเลขบัญชี
+        const parts = l.name.split(' ');
+        let bankName = '';
+        let accNo = '';
+        if (parts.length > 1) {
+          accNo = parts.pop(); // ตัวสุดท้ายคือเลขบัญชี
+          bankName = parts.join(' '); // ที่เหลือคือชื่อธนาคาร
+        } else {
+          bankName = l.name;
+        }
+        
+        const logoPath = App.getBankLogo(bankName);
+        const logoHtml = logoPath 
+          ? `<img src="${logoPath}" class="bank-logo" alt="${App.esc(bankName)}" onerror="this.style.display='none'">`
+          : `<span style="font-size:20px">🏦</span>`;
+
+        html += `<tr>
+          <td>
+            <div class="bank-cell">
+              ${logoHtml}
+              <span class="bank-acc">${App.esc(accNo || bankName)}</span>
+            </div>
+          </td>
+          <td class="num">${App.fmt(l.amount)}</td>
+        </tr>`;
       });
-      // ใช้ Backtick (`) ตรงบรรทัดนี้เพื่อให้ประมวลผลยอดรวม
-      html += `</tbody><tfoot><tr style="background:#f0fdf4;font-weight:700"><td>รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.dailyTotal)}</td></tr></tfoot></table></div>`;
+      html += `</tbody><tfoot><tr style="background:rgba(255,255,255,0.9); font-weight:700;"><td>รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.dailyTotal)}</td></tr></tfoot></table></div>`;
+      
+      // --- Badges ยอดคงเหลือ 3 กองทุน ---
+      if (cashbook) {
+        html += `<div class="fund-badges">
+          <div class="fund-badge blue">🏦 เงินงบประมาณ: <span>฿${App.fmt(cashbook.budget)}</span></div>
+          <div class="fund-badge pink">💼 เงินนอกงบ: <span>฿${App.fmt(cashbook.nonBudget)}</span></div>
+          <div class="fund-badge purple">🏛️ เงินแผ่นดิน: <span>฿${App.fmt(cashbook.stateRev)}</span></div>
+        </div>`;
+      }
     }
     html += '</div>';
 
@@ -310,8 +520,7 @@ const App = {
       data.summaryRows.forEach(r => {
         html += `<tr><td>${App.esc(r.code)}</td><td>${App.esc(r.name)}</td><td class="num">${App.fmt(r.opening)}</td><td class="num pos">${App.fmt(r.balance)}</td></tr>`;
       });
-      // ใช้ Backtick (`) ตรงบรรทัดนี้เพื่อให้ประมวลผลยอดรวม
-      html += `</tbody><tfoot><tr style="background:#f0fdf4;font-weight:700"><td colspan="3">รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.summaryTotal)}</td></tr></tfoot></table></div>`;
+      html += `</tbody><tfoot><tr style="background:rgba(255,255,255,0.9); font-weight:700;"><td colspan="3">รวมทั้งสิ้น</td><td class="num pos">฿${App.fmt(data.summaryTotal)}</td></tr></tfoot></table></div>`;
     }
     html += '</div></div>';
 
@@ -380,7 +589,7 @@ const App = {
     });
     html += '</tbody></table></div></div>';
 
-    html += '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn btn-primary" onclick="App.saveSettings()">💾 บันทึกทั้งหมด</button></div>';
+    html += '<div style="display:flex;gap:12px;justify-content:flex-end;margin-top:24px"><button class="btn btn-primary" onclick="App.saveSettings()">💾 บันทึกทั้งหมด</button></div>';
     el.innerHTML = html;
   },
 
@@ -411,7 +620,7 @@ const App = {
     try {
       await App.call('saveSettings', { basics, registers: Object.values(registers), banks: Object.values(banks) });
       App.toast('บันทึกการตั้งค่าสำเร็จ', 'success');
-      App.cache = {};
+      App.markDirty();
     } catch (err) {
       App.toast('ไม่สามารถบันทึก: ' + err.message, 'error');
     }
@@ -466,7 +675,8 @@ const App = {
     const data = { row: fd.get('row') ? Number(fd.get('row')) : null, name: fd.get('name'), shop: fd.get('shop'), address: fd.get('address'), phone: fd.get('phone') };
     try {
       await App.call('savePayee', data);
-      App.closeModal(); App.toast('บันทึกคู่จ่ายสำเร็จ', 'success'); App.loadPayee();
+      App.closeModal(); App.toast('บันทึกคู่จ่ายสำเร็จ', 'success'); 
+      App.markDirty(); App.loadPayee();
     } catch (err) { App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); }
   },
 
@@ -474,7 +684,8 @@ const App = {
     if (!confirm('ต้องการลบคู่จ่ายนี้หรือไม่?')) return;
     try {
       await App.call('deletePayee', { row });
-      App.toast('ลบคู่จ่ายแล้ว', 'success'); App.loadPayee();
+      App.toast('ลบคู่จ่ายแล้ว', 'success'); 
+      App.markDirty(); App.loadPayee();
     } catch (err) { App.toast('ไม่สามารถลบ: ' + err.message, 'error'); }
   },
 
@@ -503,7 +714,7 @@ const App = {
     if (!entries.length) {
       html += '<div class="card empty-state"><div class="icon">📒</div>ยังไม่มีรายการ</div>';
     } else {
-      // เพิ่มคอลัมน์ให้ครบตาม Google Sheet
+      // ขยายตารางให้เต็มจอ
       html += '<div class="card" style="padding:0"><div class="table-wrap"><table><thead><tr>';
       html += '<th>วันที่</th><th>ทะเบียน / บัญชี</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th>';
       html += '<th class="num">รับ</th><th class="num">จ่าย</th><th>ชนิดรายการ</th><th>คู่จ่าย</th>';
@@ -571,7 +782,7 @@ const App = {
     opts.payees.forEach(p => html += `<option ${e.payee===p?'selected':''}>${App.esc(p)}</option>`);
     html += `</select></div>`;
 
-    html += '<div style="background:#fff7ed;padding:14px;border-radius:8px;margin-bottom:16px;border:1px solid #fed7aa"><div style="font-size:12px;font-weight:600;color:#c2410c;margin-bottom:10px">💸 ให้ยืม / คืนเงิน <span style="font-weight:400;opacity:0.7">(ถ้าใช้ส่วนนี้ ไม่ต้องกรอก รับ-จ่าย ด้านบน)</span></div>';
+    html += '<div style="background:#fce4ec;padding:16px;border-radius:12px;margin-bottom:16px;border:1px solid #f8bbd0"><div style="font-size:13px;font-weight:700;color:#c2185b;margin-bottom:12px">💸 ให้ยืม / คืนเงิน <span style="font-weight:400;opacity:0.7">(ถ้าใช้ส่วนนี้ ไม่ต้องกรอก รับ-จ่าย ด้านบน)</span></div>';
     html += '<div class="form-row">';
     html += `<div class="form-group"><label class="form-label">ให้...ยืม</label><select name="lendTo" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
     opts.loanOptions.forEach(o => html += `<option ${e.lendTo===o?'selected':''}>${App.esc(o)}</option>`);
@@ -600,7 +811,7 @@ const App = {
     try {
       await App.call('saveEntry', data);
       App.closeModal(); App.toast('บันทึกรายการสำเร็จ', 'success');
-      App.cache = {}; App.loadEntry();
+      App.markDirty(); App.loadEntry();
     } catch (err) { App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); }
   },
 
@@ -609,7 +820,7 @@ const App = {
     try {
       await App.call('deleteEntry', { row });
       App.toast('ลบรายการแล้ว', 'success');
-      App.cache = {}; App.loadEntry();
+      App.markDirty(); App.loadEntry();
     } catch (err) { App.toast('ไม่สามารถลบ: ' + err.message, 'error'); }
   },
 
@@ -643,7 +854,7 @@ const App = {
     opts.docTypes.forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`);
     html += `</select></div></div>`;
 
-    html += '<div class="kpi-grid" style="margin-bottom:20px">';
+    html += '<div class="kpi-grid" style="margin-bottom:24px">';
     html += `<div class="kpi-card"><div class="kpi-label">ยอดยกมา</div><div class="kpi-value">฿${App.fmt(data.opening)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมรับ</div><div class="kpi-value pos">+฿${App.fmt(data.totalIn)}</div></div>`;
     html += `<div class="kpi-card"><div class="kpi-label">รวมจ่าย</div><div class="kpi-value neg">-฿${App.fmt(data.totalOut)}</div></div>`;
