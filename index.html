@@ -37,15 +37,17 @@
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
       background: 
-        radial-gradient(circle at 10% 20%, rgba(74, 122, 181, 0.12) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(233, 138, 168, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 10% 20%, rgba(74, 122, 181, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(233, 138, 168, 0.15) 0%, transparent 40%),
         linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+      background-size: 200% 200%;
       z-index: -1;
-      animation: bgPulse 15s infinite alternate;
+      animation: bgShift 20s ease infinite;
     }
-    @keyframes bgPulse {
-      0% { transform: scale(1); opacity: 0.8; }
-      100% { transform: scale(1.05); opacity: 1; }
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     /* ----- Topbar (Glassmorphism) ----- */
@@ -142,9 +144,9 @@
     }
 
     /* ----- Layout ----- */
-    .container { max-width: 98%; width: 100%; margin: 0 auto; padding: 24px 20px 60px; }
-    .view-header { margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; }
-    .view-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; color: var(--primary); }
+    .container { max-width: 98%; width: 100%; margin: 0 auto; padding: 20px 20px 40px; }
+    .view-header { margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+    .view-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; color: var(--primary); }
     .view-desc { color: var(--text-light); font-size: 14px; }
 
     /* ----- Cards & Glassmorphism ----- */
@@ -154,39 +156,39 @@
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 16px 20px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
     }
-    .card-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-    .card-title { font-size: 16px; font-weight: 700; color: var(--primary); }
-    .card-subtitle { font-size: 14px; color: var(--text-light); font-weight: 500; }
+    .card-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--primary); }
+    .card-subtitle { font-size: 13px; color: var(--text-light); font-weight: 500; }
 
     /* ----- KPI & Badges ----- */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi-card {
       background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.6) 100%);
       border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 12px;
+      padding: 12px 16px;
       position: relative;
       overflow: hidden;
       box-shadow: var(--shadow);
     }
     .kpi-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--primary), var(--secondary));
     }
-    .kpi-label { font-size: 13px; color: var(--text-light); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+    .kpi-label { font-size: 12px; color: var(--text-light); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 22px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
 
-    /* ----- Fund Badges ----- */
+    /* ----- Fund Badges (กระชับขึ้น) ----- */
     .fund-badges {
       display: flex;
-      gap: 16px;
-      margin-bottom: 24px;
+      gap: 12px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
     .fund-badge {
@@ -195,33 +197,33 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 20px;
-      border-radius: 16px;
+      padding: 8px 16px;
+      border-radius: 12px;
       font-weight: 600;
       border: 1px solid rgba(255, 255, 255, 0.6);
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(10px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
       transition: transform 0.2s;
       flex: 1;
-      min-width: 240px;
+      min-width: 200px;
     }
     .fund-badge:hover { transform: translateY(-2px); }
     .fund-badge.blue { border-left: 4px solid #3b82f6; }
     .fund-badge.pink { border-left: 4px solid #ec4899; }
     .fund-badge.purple { border-left: 4px solid #8b5cf6; }
     
-    .fund-badge .label-text { font-size: 13px; color: var(--text-light); white-space: nowrap; }
-    .fund-badge .value-text { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .fund-badge .label-text { font-size: 12px; color: var(--text-light); white-space: nowrap; }
+    .fund-badge .value-text { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     /* ----- Dashboard Grid ----- */
-    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
 
     /* ----- Tables ----- */
     .table-wrap {
       overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border);
       background: rgba(255,255,255,0.6); width: 100%;
-      flex: 1; /* ให้ตารางขยายเต็มพื้นที่การ์ด */
+      flex: 1;
     }
     .table-sticky {
       max-height: 70vh;
@@ -235,14 +237,14 @@
       box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1);
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
     thead { background: rgba(255,255,255,0.8); }
     th {
-      text-align: left; padding: 12px 16px; font-weight: 700; font-size: 12px;
+      text-align: left; padding: 8px 12px; font-weight: 700; font-size: 12px;
       color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;
       border-bottom: 2px solid rgba(74, 122, 181, 0.15); white-space: nowrap;
     }
-    td { padding: 12px 16px; border-bottom: 1px solid rgba(0,0,0,0.04); vertical-align: middle; }
+    td { padding: 8px 12px; border-bottom: 1px solid rgba(0,0,0,0.04); vertical-align: middle; }
     tbody tr { transition: background 0.2s; }
     tbody tr:hover { background: rgba(255,255,255,0.9); }
     tbody tr:last-child td { border-bottom: none; }
@@ -258,7 +260,7 @@
     }
     .daily-table-wrap table {
       table-layout: fixed;
-      height: 100%; /* ทำให้ตารางยืดเต็มพื้นที่ */
+      height: 100%;
       width: 100%;
     }
     .daily-table-wrap th:first-child, 
@@ -270,20 +272,18 @@
       width: 35%;
       text-align: right;
     }
-    /* ขยายขนาดรูปและตัวเลข */
     .daily-table-wrap .bank-logo {
-      height: 36px;
-      max-width: 80px;
+      height: 28px;
+      max-width: 60px;
     }
     .daily-table-wrap .bank-acc {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
     }
     .daily-table-wrap .num {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
     }
-    /* ดัน Total ลงล่างสุด */
     .daily-table-wrap tbody {
       height: 100%;
     }
@@ -293,16 +293,16 @@
 
     /* ตารางสรุปยอดคงเหลือทุกทะเบียน (ขวา) */
     .summary-table td, .summary-table th {
-      padding: 9px 16px;
-      font-size: 13.5px;
+      padding: 6px 12px;
+      font-size: 13px;
     }
     .summary-table .num {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
     }
 
     /* ----- Bank Logos ----- */
-    .bank-cell { display: flex; align-items: center; gap: 12px; }
+    .bank-cell { display: flex; align-items: center; gap: 10px; }
     .bank-logo { height: 28px; max-width: 60px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .bank-acc { font-family: monospace; font-size: 14px; font-weight: 600; color: var(--text-dark); }
 
@@ -440,11 +440,11 @@
       .nav-tabs button { padding: 6px 12px; font-size: 13px; }
       .container { padding: 12px; }
       .dashboard-grid { grid-template-columns: 1fr; }
-      .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
+      .kpi-grid { grid-template-columns: 1fr; gap: 8px; }
       .fund-badges { flex-direction: column; gap: 8px; }
-      .fund-badge { min-width: 100%; padding: 12px; }
+      .fund-badge { min-width: 100%; padding: 8px 12px; }
       .card { padding: 16px; }
-      .kpi-value { font-size: 22px; }
+      .kpi-value { font-size: 20px; }
       .table-wrap { max-height: 65vh; overflow-y: auto; }
       .form-row, .form-row-3 { grid-template-columns: 1fr; gap: 12px; }
       .filter-bar { flex-direction: column; align-items: stretch; }
