@@ -31,7 +31,7 @@
       box-sizing: border-box; 
       margin: 0; 
       padding: 0; 
-      -webkit-tap-highlight-color: transparent; /* ลบไฮไลท์สีฟ้าเวลาแตะบนมือถือ */
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -47,12 +47,10 @@
       background: #0f172a;
       display: flex;
       flex-direction: column;
-      /* ใช้ 100dvh สำหรับ iOS/Android และ fallback เป็น 100vh */
       height: 100vh;
       height: 100dvh; 
     }
 
-    /* ===== Animated Dark Background ===== */
     body::before {
       content: '';
       position: fixed;
@@ -80,7 +78,6 @@
       100% { transform: scale(1); opacity: 1; box-shadow: 0 0 6px #ef4444; }
     }
 
-    /* ===== Topbar ===== */
     .topbar {
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(20px);
@@ -174,7 +171,6 @@
       background: rgba(96, 165, 250, 0.2);
     }
 
-    /* ===== Layout ===== */
     .container {
       max-width: 1400px; 
       margin: 0 auto;
@@ -194,7 +190,6 @@
     .view-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; color: var(--primary-light); }
     .view-desc { color: var(--text-light); font-size: 13px; }
 
-    /* ===== Cards ===== */
     .card {
       background: var(--bg-card);
       backdrop-filter: blur(16px);
@@ -211,7 +206,6 @@
     .card-title { font-size: 15px; font-weight: 700; color: var(--primary-light); }
     .card-subtitle { font-size: 12px; color: var(--text-light); font-weight: 500; }
 
-    /* ===== Dashboard content ===== */
     #dashboard-content {
       flex: 1;
       min-height: 0;
@@ -221,7 +215,6 @@
       overflow: hidden;
     }
 
-    /* ===== Dashboard Timeline ===== */
     .dashboard-timeline {
       display: flex;
       justify-content: space-between;
@@ -280,7 +273,6 @@
     .timeline-value { font-size: 20px; font-weight: 800; color: var(--text-dark); font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(226, 232, 240, 0.3); line-height: 1.2; }
     .timeline-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    /* ===== Fund Badges (Top) ===== */
     .fund-badges { display: flex; gap: 12px; flex-shrink: 0; width: 100%; flex-wrap: wrap; }
     .fund-badge {
       flex: 1 1 0; 
@@ -323,11 +315,9 @@
     .badge-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font-size: 18px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.05); }
     .badge-value { font-size: 20px; font-weight: 800; color: var(--badge-color); text-shadow: 0 0 16px var(--badge-color); position: relative; z-index: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
 
-    /* ===== Dashboard Grid ===== */
     .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
     .dashboard-grid > .card { min-height: 0; overflow: hidden; }
     
-    /* Table Container */
     .dash-table-wrap { 
       flex: 1; 
       min-height: 0; 
@@ -335,11 +325,10 @@
       border: 1px solid var(--glass-border); 
       background: transparent; 
       width: 100%;
-      overflow-y: auto; /* ให้เลื่อนได้ถ้าข้อมูลเกิน */
-      -webkit-overflow-scrolling: touch; /* เลื่อนลื่นๆ บน iOS */
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     
-    /* Sticky Header */
     .dash-table-wrap table thead th {
       position: sticky;
       top: 0;
@@ -349,15 +338,12 @@
       box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4);
     }
 
-    /* ปรับตารางหน้า Dashboard */
     .dash-table-wrap table { width: 100%; border-collapse: collapse; }
     .dash-table-wrap table th { padding: 8px 10px; font-size: 11px; white-space: nowrap; }
     .dash-table-wrap table td { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
 
-    /* ===== Global Bank Logo ===== */
     .bank-logo { height: 20px; max-width: 40px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-shrink: 0; }
 
-    /* ===== Tables (Used in other views) ===== */
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border); background: transparent; width: 100%; flex: 1; min-height: 0; }
     .table-sticky { max-height: 70vh; overflow-y: auto; }
     .table-sticky thead th { position: sticky; top: 0; z-index: 10; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.4); }
@@ -372,7 +358,6 @@
     .pos { color: var(--pos); }
     .neg { color: var(--neg); }
 
-    /* ===== Bank Cards ===== */
     .bank-card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -458,7 +443,6 @@
       margin: 0;
     }
 
-    /* ===== Top Control Bar ===== */
     .top-control-bar {
       display: flex;
       align-items: center;
@@ -488,7 +472,6 @@
     .inline-kpi-label { font-size: 11px; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
     .inline-kpi-value { font-size: 18px; font-weight: 800; color: var(--primary-light); font-variant-numeric: tabular-nums; }
 
-    /* ===== Buttons ===== */
     .btn { border: none; padding: 9px 18px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; touch-action: manipulation; }
     .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); }
     .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
@@ -499,8 +482,9 @@
     .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
     .btn-danger:hover { filter: brightness(1.1); }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.35); transform: none !important; box-shadow: none; }
+    .btn-saved { background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; }
 
-    /* ===== Inputs ===== */
     .form-group { margin-bottom: 14px; }
     .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
     .form-control { width: 100%; padding: 9px 13px; border: 1px solid var(--glass-border-light); border-radius: 10px; font-family: inherit; font-size: 13px; background: rgba(15, 23, 42, 0.6); color: var(--text-dark); transition: all 0.2s; }
@@ -509,7 +493,6 @@
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
 
-    /* Toolbar & Filter bar */
     .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; flex-shrink: 0; }
     .search-box { flex: 1; min-width: 200px; max-width: 400px; position: relative; }
     .search-box input { width: 100%; padding: 9px 14px 9px 38px; border: 1px solid var(--glass-border); border-radius: 10px; font-family: inherit; font-size: 13px; background: rgba(15, 23, 42, 0.6); color: var(--text-dark); transition: all 0.2s; }
@@ -520,7 +503,6 @@
     .filter-bar .form-group { margin-bottom: 0; min-width: 160px; }
     .filter-bar label { font-size: 11px; font-weight: 700; color: var(--primary-light); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
 
-    /* ===== Modal ===== */
     .modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); }
     .modal-box { position: relative; background: linear-gradient(135deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98)); border: 1px solid var(--glass-border-light); border-radius: 20px; max-width: 850px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); animation: modalIn 0.3s ease; color: var(--text-dark); }
@@ -532,13 +514,11 @@
     .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
     .modal-footer { padding: 14px 22px; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 10px; background: rgba(15, 23, 42, 0.5); border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
 
-    /* ===== Toast ===== */
     .toast { position: fixed; bottom: 24px; right: 24px; background: rgba(30, 41, 59, 0.97); color: var(--text-dark); border: 1px solid var(--glass-border-light); padding: 12px 22px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.5); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; z-index: 2000; pointer-events: none; max-width: 400px; }
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.success { background: rgba(5, 150, 105, 0.97); border-color: rgba(52, 211, 153, 0.4); }
     .toast.error { background: rgba(220, 38, 38, 0.97); border-color: rgba(248, 113, 113, 0.4); }
 
-    /* ===== Misc ===== */
     .loading { text-align: center; padding: 60px 20px; color: var(--text-light); font-size: 14px; }
     .spinner { display: inline-block; width: 30px; height: 30px; border: 3px solid rgba(96, 165, 250, 0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -566,7 +546,6 @@
     .actions-cell { white-space: nowrap; text-align: right; }
     .actions-cell .btn { margin-left: 6px; }
 
-    /* ===== Sticky Note ===== */
     .sticky-note-container { display: flex; justify-content: flex-end; margin-bottom: 16px; }
     .sticky-note { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #451a03; padding: 14px 18px; border-radius: 2px 2px 20px 2px; box-shadow: 2px 4px 12px rgba(0,0,0,0.35), inset 0 0 40px rgba(255,255,255,0.3); max-width: 400px; font-family: 'Sarabun', sans-serif; transform: rotate(-1.5deg); position: relative; border: 1px solid #d97706; animation: popIn 0.3s ease-out; }
     @keyframes popIn { 0% { transform: scale(0.9) rotate(0deg); opacity: 0; } 100% { transform: scale(1) rotate(-1.5deg); opacity: 1; } }
@@ -576,7 +555,6 @@
     .sticky-note li { margin-bottom: 5px; display: flex; justify-content: space-between; gap: 10px; }
     .sticky-note .amount { font-weight: 700; color: #7c2d12; }
 
-    /* KPI Grid for other views */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex-shrink: 0; }
     .kpi-card { background: linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(30, 41, 59, 0.4) 100%); border: 1px solid var(--glass-border); border-radius: 12px; padding: 10px 14px; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
     .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent-purple), var(--secondary)); }
@@ -584,45 +562,28 @@
     .kpi-value { font-size: 20px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    /* =========================================================================
-       iPad & Tablet Specific Fixes (Landscape and Portrait)
-       ========================================================================= */
     @media (max-width: 1180px) { 
-      /* iPad Pro / iPad Landscape */
       .bank-card-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
     }
     
     @media (max-width: 1024px) {
-      /* iPad / Tablet Portrait & Landscape */
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      
-      /* ปลดล็อคการ Scroll ให้เป็นธรรมชาติแบบหน้าจอใหญ่ */
       html, body { height: auto !important; overflow-y: auto !important; overflow-x: hidden !important; }
       body { display: block; min-height: 100vh; min-height: 100dvh; }
-      .container { height: auto !important; overflow: visible !important; padding: 12px; display: block; padding-bottom: 120px; /* เผื่อที่ให้ปุ่มบันทึก */ }
-      
+      .container { height: auto !important; overflow: visible !important; padding: 12px; display: block; padding-bottom: 120px; }
       .view, #view-dashboard, #dashboard-content { height: auto !important; overflow: visible !important; display: block !important; }
-      
-      /* จัดเรียง Dashboard ใหม่ให้เป็นแนวตั้ง */
       .dashboard-grid { display: flex; flex-direction: column; gap: 16px; height: auto; overflow: visible; }
       .dashboard-grid > .card { height: auto; min-height: 300px; overflow: visible; }
-      
-      /* ตารางสรุปยอดฝั่งขวา ไม่ต้องมี scrollbar ซ้อน */
       .dash-table-wrap { max-height: none !important; overflow-y: visible !important; overflow-x: auto !important; }
-      
-      /* ตารางเลื่อนแนวนอนได้ถ้าจอแคบ */
       .table-wrap:not(.dash-table-wrap) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-
-      /* Settings View Padding */
       .view#view-daily, .view#view-ledger, .view#view-cashbook, .view#view-settings, .view#view-payee, .view#view-entry {
         height: auto !important;
         display: block;
-        padding-bottom: 120px !important; /* ป้องกันปุ่ม Save จมขอบล่าง iPad */
+        padding-bottom: 120px !important;
       }
     }
 
     @media (max-width: 900px) {
-      /* Mobile: iOS, Android */
       .fund-badges { flex-direction: column; gap: 10px; margin-bottom: 16px; }
       .fund-badge { flex: none; width: 100%; height: 75px; min-height: 75px; padding: 10px 18px; }
       .badge-icon { width: 34px; height: 34px; font-size: 18px; }
@@ -716,6 +677,8 @@ const App = {
   filterOpts: null,
   ledgerFilters: null,
   dailyDates: null,
+  _entrySaved: false,
+  _entrySavedRow: null,
 
   init() {
     document.querySelectorAll('.nav-tabs button').forEach(btn => {
@@ -752,7 +715,6 @@ const App = {
     
     const viewEl = document.getElementById('view-' + tab);
     
-    // หน้าจอคอมพิวเตอร์ (กว้างกว่า 1024px) ให้ล็อคไม่ให้ Scroll หน้าเว็บ
     if (window.innerWidth > 1024) {
       if (['dashboard', 'daily'].includes(tab)) {
         viewEl.style.display = 'flex';
@@ -765,7 +727,6 @@ const App = {
         viewEl.style.overflow = 'auto';
       }
     } else {
-      // สำหรับ iPad, Tablet, มือถือ ให้ปล่อยให้หน้าเว็บ Scroll ปกติ
       viewEl.style.display = 'block';
     }
 
@@ -816,8 +777,6 @@ const App = {
     })[c]);
   },
 
-  // ตัดเลขลำดับหน้าชื่อทะเบียนออก เพื่อให้เทียบกันได้
-  // เช่น "1 อาหารกลางวัน (อุดหนุน)" (ชีตบันทึกรายการ) กับ "อาหารกลางวัน (อุดหนุน)" (ตารางสรุป) -> ตรงกัน
   regKey(s) {
     return String(s == null ? '' : s).trim().replace(/^\d+\s+/, '').replace(/\s+/g, ' ');
   },
@@ -826,12 +785,6 @@ const App = {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   },
 
-  /* ===== แจ้งเตือนรายการเคลื่อนไหวใหม่ (เก็บสถานะ "เห็นแล้ว" ไว้ในเบราว์เซอร์) =====
-     - ทุกรายการมี "ลายเซ็น" จากข้อมูลในแถว (เลขแถว วันที่ ทะเบียน จำนวนเงิน ฯลฯ)
-     - รายการที่ลายเซ็นยังไม่อยู่ในกลุ่ม "เห็นแล้ว" = รายการใหม่ -> แสดงเลขแจ้งเตือน
-     - นับจากรายการที่ "ยังมีอยู่จริงในชีต" เท่านั้น: ถ้ารายการถูกลบ เลขแจ้งเตือนของรายการนั้นหายไปเอง
-     - กดเปิดดูทะเบียนแล้ว ทุกรายการของทะเบียนนั้นกลายเป็น "เห็นแล้ว"
-     - ใช้งานครั้งแรกบนเครื่องนั้น: รายการที่มีอยู่แล้วถือว่า "เห็นแล้ว" (จะไม่ขึ้นเลขท่วมทุกทะเบียน) */
   entrySig(e) {
     const str = [e.row, e.date, e.reg, e.type, e.no, e.item, e.inAmt, e.outAmt, e.kind, e.payee,
                  e.lendTo, e.lendAmt, e.retTo, e.retAmt, e.note].join('|');
@@ -850,13 +803,13 @@ const App = {
     try {
       const o = JSON.parse(localStorage.getItem('regSeenV2') || 'null');
       if (o && o.v === 2 && Array.isArray(o.seen)) return new Set(o.seen);
-    } catch (err) { /* ignore */ }
+    } catch (err) { }
     return null;
   },
 
   _seenSave(set) {
     App._seen = set;
-    try { localStorage.setItem('regSeenV2', JSON.stringify({ v: 2, seen: Array.from(set) })); } catch (err) { /* ignore */ }
+    try { localStorage.setItem('regSeenV2', JSON.stringify({ v: 2, seen: Array.from(set) })); } catch (err) { }
   },
 
   _seenSet() {
@@ -864,24 +817,22 @@ const App = {
     return App._seen;
   },
 
-  // เรียกทุกครั้งที่โหลดรายการล่าสุดสำเร็จ (หน้าแดชบอร์ด)
   syncSeen(entries) {
     if (!Array.isArray(entries)) return;
     const sigs = entries.map(e => App.entrySig(e));
     const stored = App._seenStore() || App._seen || null;
     let seen;
     if (!stored) {
-      seen = new Set(sigs);                       // ครั้งแรกบนเครื่องนี้
+      seen = new Set(sigs);
     } else if (!sigs.length) {
-      seen = stored;                              // ไม่มีรายการเลย: ไม่แตะสถานะเดิม
+      seen = stored;
     } else {
       const present = new Set(sigs);
-      seen = new Set(Array.from(stored).filter(x => present.has(x)));  // ตัดรายการที่ถูกลบไปแล้วออก
+      seen = new Set(Array.from(stored).filter(x => present.has(x)));
     }
     App._seenSave(seen);
   },
 
-  // รายการที่เกี่ยวกับทะเบียนนี้: ลงที่ทะเบียนนี้เอง หรือมีการให้ยืม/คืนเงินเข้ามาที่ทะเบียนนี้
   regEntries(regName) {
     const key = App.regKey(regName);
     return (App.tabData['entries'] || []).filter(e => {
@@ -991,11 +942,9 @@ const App = {
   },
   closeModal() { document.getElementById('modal').style.display = 'none'; },
 
-  /* ---------- DASHBOARD ---------- */
   async loadDashboard() {
     const el = document.getElementById('dashboard-content');
 
-    // บังคับโหลดใหม่เสมอ เพื่ออัปเดตข้อมูล Entries และแจ้งเตือน
     el.className = 'loading';
     el.innerHTML = '<div class="spinner"></div><br>กำลังโหลดข้อมูล...';
     try {
@@ -1004,12 +953,12 @@ const App = {
         App.call('getCashbook'),
         App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions'),
         App.call('getSettings'),
-        App.call('getEntries') // ดึงข้อมูล entries ใหม่ทุกครั้ง
+        App.call('getEntries')
       ]);
       App.entryOptions = opts;
       App.tabData['settings'] = settings;
       App.tabData['entries'] = entries;
-      App.syncSeen(entries);   // ตัดรายการที่ถูกลบออกจากสถานะ "เห็นแล้ว" + ตั้งต้นครั้งแรก
+      App.syncSeen(entries);
       App.tabData['dashboard'] = { data, cashbook };
       App.renderDashboard(data, cashbook);
     } catch (err) {
@@ -1027,11 +976,10 @@ const App = {
     const dailyLines  = data.dailyLines  || [];
     const summaryRows = data.summaryRows || [];
     const banks = App.entryOptions?.banks || [];
-    const entries = App.tabData['entries'] || []; // ใช้ข้อมูลที่โหลดล่าสุด
+    const entries = App.tabData['entries'] || [];
 
     let html = '';
 
-    /* ---- Fund badges ---- */
     if (cashbook) {
       html += `<div class="fund-badges">
         <div class="fund-badge blue">
@@ -1049,7 +997,6 @@ const App = {
       </div>`;
     }
 
-    /* ---- Timeline KPIs ---- */
     html += `<div class="dashboard-timeline">
       <div class="timeline-item">
         <div class="timeline-dot"></div>
@@ -1085,10 +1032,8 @@ const App = {
       </div>
     </div>`;
 
-    /* ---- Dashboard grid ---- */
     html += '<div class="dashboard-grid">';
 
-    /* Daily report (left) - Bank Cards */
     html += '<div class="card">';
     html += `<div class="card-header">
       <div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div>
@@ -1117,7 +1062,6 @@ const App = {
           <div class="bank-card-amount">${App.fmt(l.amount)}</div>
         </div>`;
       });
-      // Total Card
       html += `<div class="bank-card total">
         <div class="bank-card-acc">รวมทั้งสิ้น</div>
         <div class="bank-card-amount">฿${App.fmt(data.dailyTotal)}</div>
@@ -1126,7 +1070,6 @@ const App = {
     }
     html += '</div>';
 
-    /* Summary (right) */
     html += '<div class="card">';
     html += `<div class="card-header" style="justify-content: space-between; align-items: center; width: 100%;">
       <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
@@ -1158,7 +1101,6 @@ const App = {
           bankInfo = `<div style="display:flex; align-items:center;">${logoHtml}<span style="font-family:monospace; font-size:12px; color:var(--text-light); white-space:nowrap;">${App.esc(bInfo.name)}</span></div>`;
         }
 
-        // แจ้งเตือน: แสดงเลขจำนวนรายการเคลื่อนไหวใหม่ที่ยังไม่ได้เปิดดู
         const unreadCount = App.regUnread(r.name).length;
         const badgeHtml = unreadCount > 0
           ? `<span class="reg-badge" title="มีการเคลื่อนไหวใหม่ ${unreadCount} รายการ">${unreadCount}</span>`
@@ -1183,10 +1125,9 @@ const App = {
     el.innerHTML = html;
   },
 
-  /* ---------- MODALS ---------- */
   showBankModal(bankName) {
     const dash = App.tabData['dashboard'];
-    const summaryRows = (dash && dash.data && dash.data.summaryRows) || null;  // null = ยังไม่ได้โหลดหน้าแดชบอร์ด
+    const summaryRows = (dash && dash.data && dash.data.summaryRows) || null;
     const entries = App.tabData['entries'] || [];
     const banks = App.entryOptions?.banks || [];
     const settings = App.tabData['settings'];
@@ -1259,7 +1200,6 @@ const App = {
     const regInfo = settings.registers.find(r => App.regKey(r.name) === cleanRegName);
     if (!regInfo) return;
 
-    // รายการของทะเบียนนี้: ถ้ามีรายการใหม่ให้แสดงรายการใหม่ ถ้าไม่มีให้แสดงการเคลื่อนไหวล่าสุด
     const related = App.regEntries(cleanRegName);
     const seen = App._seenSet();
     const unreadList = related.filter(e => !seen.has(App.entrySig(e)));
@@ -1281,7 +1221,6 @@ const App = {
       latestMovementsHtml += '</tbody></table>';
     }
 
-    // ทำเครื่องหมาย "เห็นแล้ว" ให้ทุกรายการของทะเบียนนี้ แล้ววาดแดชบอร์ดใหม่เพื่อเอาเลขแจ้งเตือนออก
     if (related.length) {
       related.forEach(e => seen.add(App.entrySig(e)));
       App._seenSave(seen);
@@ -1372,7 +1311,6 @@ const App = {
     App.openModal('รายละเอียดทะเบียน', html, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
   },
 
-  /* ---------- DAILY REPORT ---------- */
   async loadDaily() {
     const el = document.getElementById('view-daily');
     if (App.tabData['daily']) {
@@ -1502,12 +1440,12 @@ const App = {
 
     try {
       const report = await App.call('getDailyReport', { date: dateStr });
-      if (token !== App._dailyToken) return;      // มีการเลือกวันใหม่ซ้อนอยู่ ใช้เฉพาะผลล่าสุด
+      if (token !== App._dailyToken) return;
       state.currentReport = report;
       App.renderDaily(state);
     } catch (err) {
       if (token !== App._dailyToken) return;
-      state.selectedDate = prevDate;              // โหลดไม่สำเร็จ: กลับไปแสดงวันที่เดิม ไม่ให้ค้างหน้า "กำลังโหลด"
+      state.selectedDate = prevDate;
       App.renderDaily(state);
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
@@ -1520,7 +1458,6 @@ const App = {
       btn.disabled = true;
     }
 
-    // เปิดแท็บเปล่าไว้ก่อน (ยังอยู่ในจังหวะที่ผู้ใช้กดปุ่ม) เพื่อไม่ให้เบราว์เซอร์บล็อก popup
     const win = window.open('', '_blank');
     try {
       const res = await App.call('getPdfUrl', { date: dateStr });
@@ -1542,7 +1479,6 @@ const App = {
     }
   },
 
-  /* ---------- SETTINGS ---------- */
   async loadSettings() {
     const el = document.getElementById('view-settings');
     if (App.tabData['settings']) {
@@ -1594,7 +1530,7 @@ const App = {
       html += `</select></td>`;
       html += `<td><select class="form-control" data-reg="fund" data-row="${r.row}">`;
       const fundOpts = ['', 'งบประมาณ', 'นอกงบประมาณ'];
-      if (r.fund && !fundOpts.includes(r.fund)) fundOpts.push(r.fund);   // ไม่ทับค่าเดิมที่ไม่อยู่ในรายการ
+      if (r.fund && !fundOpts.includes(r.fund)) fundOpts.push(r.fund);
       fundOpts.forEach(f => html += `<option value="${App.esc(f)}" ${r.fund===f?'selected':''}>${App.esc(f) || '-'}</option>`);
       html += `</select></td>`;
       html += `<td><input type="number" step="0.01" class="form-control num" data-reg="opening" data-row="${r.row}" value="${r.opening}"></td></tr>`;
@@ -1655,7 +1591,6 @@ const App = {
     }
   },
 
-  /* ---------- PAYEE ---------- */
   async loadPayee() {
     const el = document.getElementById('view-payee');
     if (App.tabData['payee']) {
@@ -1707,7 +1642,7 @@ const App = {
   },
 
   async savePayee() {
-    if (App._savingPayee) return;                 // กันกดซ้ำ
+    if (App._savingPayee) return;
     const fd = new FormData(document.getElementById('payee-form'));
     const data = { row: fd.get('row') ? Number(fd.get('row')) : null, name: fd.get('name'), shop: fd.get('shop'), address: fd.get('address'), phone: fd.get('phone') };
     if (!data.row) data.reqId = App._payeeReqId || (App._payeeReqId = App.newReqId());
@@ -1737,7 +1672,6 @@ const App = {
     } catch (err) { App.toast('ไม่สามารถลบ: ' + err.message, 'error'); }
   },
 
-  /* ---------- ENTRY ---------- */
   async loadEntry() {
     const el = document.getElementById('view-entry');
     if (App.tabData['entry']) {
@@ -1803,7 +1737,11 @@ const App = {
     const isEdit = !!(e && e.row);
     e = e || {};
 
-    App._entryReqId = isEdit ? null : App.newReqId();   // รหัสคำขอ: ส่งซ้ำด้วยรหัสเดิมจะไม่เพิ่มแถวใหม่
+    App._savingEntry = false;
+    App._entrySaved = false;
+    App._entrySavedRow = isEdit ? Number(e.row) : null;
+    App._entryReqId = isEdit ? null : App.newReqId();
+
     let html = '<form id="entry-form" onsubmit="return false">';
     if (isEdit) html += `<input type="hidden" name="row" value="${e.row}">`;
 
@@ -1850,20 +1788,47 @@ const App = {
     html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่คืน</label><input type="number" step="0.01" min="0" name="retAmt" class="form-control" value="${e.retAmt||''}"></div></div></div>`;
 
     html += `<div class="form-group"><label class="form-label">หมายเหตุ</label><textarea name="note" class="form-control" rows="2">${App.esc(e.note)}</textarea></div></form>`;
-    App.openModal(isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ยกเลิก</button><button id="btn-save-entry" class="btn btn-primary" onclick="App.saveEntry()">💾 บันทึก</button>`);
+
+    App.openModal(
+      isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่',
+      html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">ปิด</button><button id="btn-save-entry" class="btn btn-primary" onclick="App.saveEntry()">💾 บันทึก</button>`
+    );
+
+    const form = document.getElementById('entry-form');
+    if (form) {
+      const unlock = () => {
+        if (App._entrySaved) {
+          App._entrySaved = false;
+          const btn = document.getElementById('btn-save-entry');
+          if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '💾 บันทึก'; }
+        }
+      };
+      form.addEventListener('input', unlock);
+      form.addEventListener('change', unlock);
+    }
   },
 
   async saveEntry() {
-    if (App._savingEntry) return;                 // กันกดซ้ำ ระหว่างรอระบบตอบกลับ
+    if (App._savingEntry) return;
+    if (App._entrySaved) return;
+
     const form = document.getElementById('entry-form');
     if (!form || !form.reportValidity()) return;
+
     const fd = new FormData(form);
     const data = {};
-    ['row','date','reg','type','no','item','kind','payee','lendTo','lendAmt','retTo','retAmt','note','inAmt','outAmt'].forEach(k => data[k] = fd.get(k));
-    if (data.row) data.row = Number(data.row);
+    ['row','date','reg','type','no','item','kind','payee',
+     'lendTo','lendAmt','retTo','retAmt','note','inAmt','outAmt']
+      .forEach(k => data[k] = fd.get(k));
+
+    if (App._entrySavedRow) data.row = App._entrySavedRow;
+
+    const isEdit = !!data.row && Number(data.row) > 0;
+    if (isEdit) data.row = Number(data.row);
     if (data.lendAmt) data.lendAmt = Number(data.lendAmt);
-    if (data.retAmt) data.retAmt = Number(data.retAmt);
-    if (data.inAmt !== '') data.inAmt = Number(data.inAmt);
+    if (data.retAmt)  data.retAmt  = Number(data.retAmt);
+    if (data.inAmt  !== '') data.inAmt  = Number(data.inAmt);
     if (data.outAmt !== '') data.outAmt = Number(data.outAmt);
 
     if (![data.inAmt, data.outAmt, data.lendAmt, data.retAmt].some(v => Number(v) > 0)) {
@@ -1871,25 +1836,39 @@ const App = {
       return;
     }
 
-    if (!data.row) {
+    if (!isEdit) {
       data.reqId = App._entryReqId || (App._entryReqId = App.newReqId());
       const dup = App.findDuplicateEntry(data);
-      if (dup && !confirm('มีรายการที่ข้อมูลเหมือนกันทุกอย่างอยู่แล้ว (แถวที่ ' + dup.row + ' ในชีต)\nต้องการบันทึกซ้ำจริงหรือไม่?')) return;
+      if (dup && !confirm('มีรายการที่ข้อมูลเหมือนกันอยู่แล้ว (แถว ' + dup.row + ')\nต้องการบันทึกซ้ำจริงหรือไม่?')) return;
     }
 
-    const btn = document.getElementById('btn-save-entry');
     App._savingEntry = true;
-    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก...'; }
+    const btn = document.getElementById('btn-save-entry');
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก'; }
+
     try {
-      await App.call('saveEntry', data);
-      App._entryReqId = null;
-      App.closeModal(); App.toast('บันทึกข้อมูลสำเร็จ', 'success');
-      App.markDirty(); App.loadEntry();
+      const res = await App.call('saveEntry', data);
+
+      App._entrySaved = true;
+      if (res && res.row) App._entrySavedRow = Number(res.row);
+      if (btn) { btn.innerHTML = '✅ บันทึกแล้ว'; btn.classList.add('btn-saved'); }
+
+      App.toast(
+        (res && res.mode === 'update') ? 'อัปเดตข้อมูลสำเร็จ' :
+        (res && res.mode === 'dedup-update') ? 'อัปเดตข้อมูลสำเร็จ (กันซ้ำ)' :
+        'บันทึกข้อมูลสำเร็จ',
+        'success'
+      );
+
+      App.markDirty();
+      try { await App.loadEntry(); } catch (e) { }
+
     } catch (err) {
+      App._entrySaved = false;
+      if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '💾 บันทึก'; }
       App.toast('ไม่สามารถบันทึก: ' + err.message, 'error');
     } finally {
       App._savingEntry = false;
-      if (btn) { btn.disabled = false; btn.innerHTML = '💾 บันทึก'; }
     }
   },
 
@@ -1908,7 +1887,6 @@ const App = {
     }
   },
 
-  /* ---------- LEDGER ---------- */
   async loadLedger() {
     const el = document.getElementById('view-ledger');
     if (App.tabData['ledger']) {
@@ -2040,7 +2018,6 @@ const App = {
     App.loadLedger();
   },
 
-  /* ---------- CASHBOOK ---------- */
   async loadCashbook() {
     const el = document.getElementById('view-cashbook');
     if (App.tabData['cashbook']) {
