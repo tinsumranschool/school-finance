@@ -822,34 +822,108 @@ const App = {
     return String(s == null ? '' : s).trim().replace(/^\d+\s+/, '').replace(/\s+/g, ' ');
   },
 
-  // หาการเคลื่อนไหวล่าสุดของทะเบียน และจำนวนรายการที่ยังไม่ได้เปิดดู
-  regNotice(regName) {
-    const key = App.regKey(regName);
-    const entries = App.tabData['entries'] || [];
-    const mine = entries.filter(e => e.date && App.regKey(e.reg) === key);
-    if (!mine.length) return { latestDate: '', total: 0, unread: 0 };
+  newReqId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  },
 
-    let latestDate = '';
-    mine.forEach(e => { if (e.date > latestDate) latestDate = e.date; });
-    const total = mine.filter(e => e.date === latestDate).length;
+  /* ===== แจ้งเตือนรายการเคลื่อนไหวใหม่ (เก็บสถานะ "เห็นแล้ว" ไว้ในเบราว์เซอร์) =====
+     - ทุกรายการมี "ลายเซ็น" จากข้อมูลในแถว (เลขแถว วันที่ ทะเบียน จำนวนเงิน ฯลฯ)
+     - รายการที่ลายเซ็นยังไม่อยู่ในกลุ่ม "เห็นแล้ว" = รายการใหม่ -> แสดงเลขแจ้งเตือน
+     - นับจากรายการที่ "ยังมีอยู่จริงในชีต" เท่านั้น: ถ้ารายการถูกลบ เลขแจ้งเตือนของรายการนั้นหายไปเอง
+     - กดเปิดดูทะเบียนแล้ว ทุกรายการของทะเบียนนั้นกลายเป็น "เห็นแล้ว"
+     - ใช้งานครั้งแรกบนเครื่องนั้น: รายการที่มีอยู่แล้วถือว่า "เห็นแล้ว" (จะไม่ขึ้นเลขท่วมทุกทะเบียน) */
+  entrySig(e) {
+    const str = [e.row, e.date, e.reg, e.type, e.no, e.item, e.inAmt, e.outAmt, e.kind, e.payee,
+                 e.lendTo, e.lendAmt, e.retTo, e.retAmt, e.note].join('|');
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  },
 
-    let readDate = '', readCount = 0;
+  _seenStore() {
     try {
-      const raw = localStorage.getItem('readReg_' + key);
-      if (raw) {
-        if (raw.charAt(0) === '{') {
-          const o = JSON.parse(raw);
-          readDate = o.d || '';
-          readCount = Number(o.n) || 0;
-        } else { // รูปแบบเก่า (เก็บเฉพาะวันที่)
-          readDate = raw;
-          readCount = total;
-        }
-      }
-    } catch (err) { /* localStorage ใช้ไม่ได้ ให้ถือว่ายังไม่เคยอ่าน */ }
+      const o = JSON.parse(localStorage.getItem('regSeenV2') || 'null');
+      if (o && o.v === 2 && Array.isArray(o.seen)) return new Set(o.seen);
+    } catch (err) { /* ignore */ }
+    return null;
+  },
 
-    const unread = (readDate !== latestDate) ? total : Math.max(0, total - readCount);
-    return { latestDate, total, unread };
+  _seenSave(set) {
+    App._seen = set;
+    try { localStorage.setItem('regSeenV2', JSON.stringify({ v: 2, seen: Array.from(set) })); } catch (err) { /* ignore */ }
+  },
+
+  _seenSet() {
+    if (!App._seen) App._seen = App._seenStore() || new Set();
+    return App._seen;
+  },
+
+  // เรียกทุกครั้งที่โหลดรายการล่าสุดสำเร็จ (หน้าแดชบอร์ด)
+  syncSeen(entries) {
+    if (!Array.isArray(entries)) return;
+    const sigs = entries.map(e => App.entrySig(e));
+    const stored = App._seenStore() || App._seen || null;
+    let seen;
+    if (!stored) {
+      seen = new Set(sigs);                       // ครั้งแรกบนเครื่องนี้
+    } else if (!sigs.length) {
+      seen = stored;                              // ไม่มีรายการเลย: ไม่แตะสถานะเดิม
+    } else {
+      const present = new Set(sigs);
+      seen = new Set(Array.from(stored).filter(x => present.has(x)));  // ตัดรายการที่ถูกลบไปแล้วออก
+    }
+    App._seenSave(seen);
+  },
+
+  // รายการที่เกี่ยวกับทะเบียนนี้: ลงที่ทะเบียนนี้เอง หรือมีการให้ยืม/คืนเงินเข้ามาที่ทะเบียนนี้
+  regEntries(regName) {
+    const key = App.regKey(regName);
+    return (App.tabData['entries'] || []).filter(e => {
+      if (!e.date) return false;
+      return App.regKey(e.reg) === key
+        || (e.lendAmt > 0 && App.regKey(e.lendTo) === key)
+        || (e.retAmt > 0 && App.regKey(e.retTo) === key);
+    });
+  },
+
+  regUnread(regName) {
+    const seen = App._seenSet();
+    return App.regEntries(regName).filter(e => !seen.has(App.entrySig(e)));
+  },
+
+  _movementRows(list, key) {
+    const muted = 'font-size:11px; color:var(--text-muted);';
+    return list.slice()
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.row - a.row))
+      .map(m => {
+        const own = App.regKey(m.reg) === key;
+        let note = '';
+        if (own && m.lendAmt > 0) note += `<div style="${muted}">ให้ ${App.esc(App.regKey(m.lendTo))} ยืม ฿${App.fmt(m.lendAmt)}</div>`;
+        if (own && m.retAmt > 0)  note += `<div style="${muted}">คืนเงินให้ ${App.esc(App.regKey(m.retTo))} ฿${App.fmt(m.retAmt)}</div>`;
+        if (!own && m.lendAmt > 0 && App.regKey(m.lendTo) === key) note += `<div style="${muted}">ยืมจาก ${App.esc(App.regKey(m.reg))} ฿${App.fmt(m.lendAmt)}</div>`;
+        if (!own && m.retAmt > 0 && App.regKey(m.retTo) === key)  note += `<div style="${muted}">ได้รับเงินคืนจาก ${App.esc(App.regKey(m.reg))} ฿${App.fmt(m.retAmt)}</div>`;
+        return `<tr><td style="white-space:nowrap">${App.esc(m.dateDisplay)}</td><td>${App.esc(m.item)}${note}</td>`
+             + `<td class="num pos">${own && m.inAmt ? App.fmt(m.inAmt) : ''}</td>`
+             + `<td class="num neg">${own && m.outAmt ? App.fmt(m.outAmt) : ''}</td></tr>`;
+      }).join('');
+  },
+
+  findDuplicateEntry(d) {
+    const list = App.tabData['entry'] || [];
+    const n = v => Number(v) || 0;
+    const t = v => String(v == null ? '' : v);
+    return list.find(e =>
+      t(e.date) === t(d.date) && t(e.reg) === t(d.reg) && t(e.type) === t(d.type) &&
+      t(e.no) === t(d.no) && t(e.item) === t(d.item) &&
+      n(e.inAmt) === n(d.inAmt) && n(e.outAmt) === n(d.outAmt) &&
+      t(e.lendTo) === t(d.lendTo) && n(e.lendAmt) === n(d.lendAmt) &&
+      t(e.retTo) === t(d.retTo) && n(e.retAmt) === n(d.retAmt));
   },
 
   todayIso() {
@@ -935,6 +1009,7 @@ const App = {
       App.entryOptions = opts;
       App.tabData['settings'] = settings;
       App.tabData['entries'] = entries;
+      App.syncSeen(entries);   // ตัดรายการที่ถูกลบออกจากสถานะ "เห็นแล้ว" + ตั้งต้นครั้งแรก
       App.tabData['dashboard'] = { data, cashbook };
       App.renderDashboard(data, cashbook);
     } catch (err) {
@@ -1034,7 +1109,7 @@ const App = {
           ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">`
           : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
         
-        html += `<div class="bank-card" onclick="App.showBankModal('${l.name}')">
+        html += `<div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}">
           <div class="bank-logo-wrapper">
             ${logoHtml}
           </div>
@@ -1083,13 +1158,13 @@ const App = {
           bankInfo = `<div style="display:flex; align-items:center;">${logoHtml}<span style="font-family:monospace; font-size:12px; color:var(--text-light); white-space:nowrap;">${App.esc(bInfo.name)}</span></div>`;
         }
 
-        // แจ้งเตือนรายวัน: แสดงเลขจำนวนรายการเคลื่อนไหวใหม่ที่ยังไม่ได้เปิดดู
-        const notice = App.regNotice(r.name);
-        const badgeHtml = notice.unread > 0
-          ? `<span class="reg-badge" title="มีการเคลื่อนไหวใหม่ ${notice.unread} รายการ">${notice.unread}</span>`
+        // แจ้งเตือน: แสดงเลขจำนวนรายการเคลื่อนไหวใหม่ที่ยังไม่ได้เปิดดู
+        const unreadCount = App.regUnread(r.name).length;
+        const badgeHtml = unreadCount > 0
+          ? `<span class="reg-badge" title="มีการเคลื่อนไหวใหม่ ${unreadCount} รายการ">${unreadCount}</span>`
           : '';
-        const nameColor = notice.unread > 0 ? 'var(--primary-light)' : 'var(--text-dark)';
-        const nameHtml = `<span style="cursor:pointer; color:${nameColor}; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="App.showRegisterModal('${App.esc(r.name)}')">${App.esc(r.name)}${badgeHtml}</span>`;
+        const nameColor = unreadCount > 0 ? 'var(--primary-light)' : 'var(--text-dark)';
+        const nameHtml = `<span style="cursor:pointer; color:${nameColor}; font-weight:600; display:inline-flex; align-items:center; gap:8px;" onclick="App.showRegisterModal(this.dataset.name)" data-name="${App.esc(r.name)}">${App.esc(r.name)}${badgeHtml}</span>`;
 
         html += `<tr>
           <td>${App.esc(r.code)}</td>
@@ -1110,11 +1185,13 @@ const App = {
 
   /* ---------- MODALS ---------- */
   showBankModal(bankName) {
-    const summaryRows = App.tabData['dashboard'].data.summaryRows || [];
+    const dash = App.tabData['dashboard'];
+    const summaryRows = (dash && dash.data && dash.data.summaryRows) || null;  // null = ยังไม่ได้โหลดหน้าแดชบอร์ด
     const entries = App.tabData['entries'] || [];
     const banks = App.entryOptions?.banks || [];
     const settings = App.tabData['settings'];
-    
+    if (!settings || !settings.registers) return;
+
     const bInfo = banks.find(b => b.name === bankName);
     if (!bInfo) return;
 
@@ -1123,7 +1200,7 @@ const App = {
     let interestIn = 0;
     let interestOut = 0;
     entries.forEach(e => {
-      if (e.reg === bankName && e.kind && e.kind.includes('ดอกเบี้ย')) {
+      if (App.regKey(e.reg) === App.regKey(bankName) && e.kind && e.kind.includes('ดอกเบี้ย')) {
         interestIn += e.inAmt;
         interestOut += e.outAmt;
       }
@@ -1132,7 +1209,7 @@ const App = {
 
     let html = `
       <div style="text-align:center; margin-bottom:16px;">
-        <img src="${App.getBankLogo(bankName)}" style="height:60px; border-radius:8px; background:#fff; padding:4px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+        ${App.getBankLogo(bankName) ? `<img src="${App.getBankLogo(bankName)}" onerror="this.style.display='none'" style="height:60px; border-radius:8px; background:#fff; padding:4px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">` : '<span style="font-size:40px">🏦</span>'}
         <h3 style="margin-top:8px; color:var(--primary-light);">${App.esc(bankName)}</h3>
       </div>
       
@@ -1144,9 +1221,9 @@ const App = {
     } else {
       html += '<table style="width:100%; margin-bottom:16px;"><thead><tr><th>รหัส</th><th>ชื่อทะเบียน</th><th class="num">ยอดคงเหลือ</th></tr></thead><tbody>';
       linkedRegs.forEach(reg => {
-        const sRow = summaryRows.find(s => s.name === reg.name);
-        const balance = sRow ? sRow.balance : 0;
-        html += `<tr><td>${reg.code}</td><td>${App.esc(reg.name)}</td><td class="num pos">${App.fmt(balance)}</td></tr>`;
+        const sRow = summaryRows ? summaryRows.find(x => App.regKey(x.name) === App.regKey(reg.name)) : null;
+        const balanceText = sRow ? App.fmt(sRow.balance) : '-';
+        html += `<tr><td>${reg.code}</td><td>${App.esc(reg.name)}</td><td class="num pos">${balanceText}</td></tr>`;
       });
       html += '</tbody></table>';
     }
@@ -1174,38 +1251,44 @@ const App = {
 
   showRegisterModal(regName) {
     const entries = App.tabData['entries'] || [];
-    const banks = App.entryOptions?.banks || [];
     const settings = App.tabData['settings'];
+    if (!settings || !settings.registers) return;
     const allRegKeys = settings.registers.map(r => App.regKey(r.name));
 
     const cleanRegName = App.regKey(regName);
     const regInfo = settings.registers.find(r => App.regKey(r.name) === cleanRegName);
     if (!regInfo) return;
 
-    let latestDate = '';
-    entries.forEach(e => {
-        if (e.date && App.regKey(e.reg) === cleanRegName && e.date > latestDate) latestDate = e.date;
-    });
+    // รายการของทะเบียนนี้: ถ้ามีรายการใหม่ให้แสดงรายการใหม่ ถ้าไม่มีให้แสดงการเคลื่อนไหวล่าสุด
+    const related = App.regEntries(cleanRegName);
+    const seen = App._seenSet();
+    const unreadList = related.filter(e => !seen.has(App.entrySig(e)));
+
+    let movementList = unreadList;
+    let movementTitle = unreadList.length ? `🔔 รายการใหม่ (${unreadList.length})` : '';
+    if (!unreadList.length && related.length) {
+      let latestDate = '';
+      related.forEach(e => { if (e.date > latestDate) latestDate = e.date; });
+      movementList = related.filter(e => e.date === latestDate);
+      movementTitle = `🔔 การเคลื่อนไหวล่าสุด (${latestDate.split('-').reverse().join('/')})`;
+    }
 
     let latestMovementsHtml = '';
-    if (latestDate) {
-        const latestMovements = entries.filter(e => App.regKey(e.reg) === cleanRegName && e.date === latestDate);
-        if (latestMovements.length > 0) {
-            latestMovementsHtml += `<div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(244,114,182,0.3);">🔔 การเคลื่อนไหวล่าสุด (${latestDate.split('-').reverse().join('/')})</div>`;
-            latestMovementsHtml += '<table style="width:100%; margin-bottom:16px; font-size:13px;"><thead><tr><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>';
-            latestMovements.forEach(m => {
-                latestMovementsHtml += `<tr><td>${App.esc(m.item)}</td><td class="num pos">${m.inAmt ? App.fmt(m.inAmt) : ''}</td><td class="num neg">${m.outAmt ? App.fmt(m.outAmt) : ''}</td></tr>`;
-            });
-            latestMovementsHtml += '</tbody></table>';
-        }
-        
-        // Mark as read
-        const latestCount = entries.filter(e => App.regKey(e.reg) === cleanRegName && e.date === latestDate).length;
-        try {
-            localStorage.setItem('readReg_' + cleanRegName, JSON.stringify({ d: latestDate, n: latestCount }));
-        } catch (err) { /* ignore */ }
-        // Re-render to remove dot
-        setTimeout(() => App.renderDashboard(App.tabData['dashboard'].data, App.tabData['dashboard'].cashbook), 100);
+    if (movementList.length) {
+      latestMovementsHtml += `<div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(244,114,182,0.3);">${movementTitle}</div>`;
+      latestMovementsHtml += '<table style="width:100%; margin-bottom:16px; font-size:13px;"><thead><tr><th>วันที่</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>';
+      latestMovementsHtml += App._movementRows(movementList, cleanRegName);
+      latestMovementsHtml += '</tbody></table>';
+    }
+
+    // ทำเครื่องหมาย "เห็นแล้ว" ให้ทุกรายการของทะเบียนนี้ แล้ววาดแดชบอร์ดใหม่เพื่อเอาเลขแจ้งเตือนออก
+    if (related.length) {
+      related.forEach(e => seen.add(App.entrySig(e)));
+      App._seenSave(seen);
+      setTimeout(() => {
+        const d = App.tabData['dashboard'];
+        if (d && App.current === 'dashboard') App.renderDashboard(d.data, d.cashbook);
+      }, 100);
     }
 
     let borrowMap = {};
@@ -1381,7 +1464,7 @@ const App = {
           const logoPath = App.getBankLogo(l.name);
           const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">` : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
 
-          html += `<div class="bank-card" onclick="App.showBankModal('${l.name}')">
+          html += `<div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}">
             <div class="bank-logo-wrapper">
               ${logoHtml}
             </div>
@@ -1410,6 +1493,8 @@ const App = {
   async changeDailyDate(dateStr) {
     if (!App.tabData['daily']) return;
     const state = App.tabData['daily'];
+    const prevDate = state.selectedDate;
+    const token = (App._dailyToken = (App._dailyToken || 0) + 1);
     state.selectedDate = dateStr;
 
     const tableWrap = document.querySelector('#view-daily .card');
@@ -1417,9 +1502,13 @@ const App = {
 
     try {
       const report = await App.call('getDailyReport', { date: dateStr });
+      if (token !== App._dailyToken) return;      // มีการเลือกวันใหม่ซ้อนอยู่ ใช้เฉพาะผลล่าสุด
       state.currentReport = report;
       App.renderDaily(state);
     } catch (err) {
+      if (token !== App._dailyToken) return;
+      state.selectedDate = prevDate;              // โหลดไม่สำเร็จ: กลับไปแสดงวันที่เดิม ไม่ให้ค้างหน้า "กำลังโหลด"
+      App.renderDaily(state);
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
     }
   },
@@ -1431,14 +1520,19 @@ const App = {
       btn.disabled = true;
     }
 
+    // เปิดแท็บเปล่าไว้ก่อน (ยังอยู่ในจังหวะที่ผู้ใช้กดปุ่ม) เพื่อไม่ให้เบราว์เซอร์บล็อก popup
+    const win = window.open('', '_blank');
     try {
       const res = await App.call('getPdfUrl', { date: dateStr });
       if (res.pdfUrl) {
-        window.open(res.pdfUrl, '_blank');
+        if (win) win.location.href = res.pdfUrl;
+        else if (!window.open(res.pdfUrl, '_blank')) window.location.href = res.pdfUrl;
       } else {
+        if (win) win.close();
         App.toast('ไม่พบลิงก์ PDF', 'error');
       }
     } catch (err) {
+      if (win) win.close();
       App.toast('ไม่สามารถสร้าง PDF ได้: ' + err.message, 'error');
     } finally {
       if (btn) {
@@ -1499,7 +1593,9 @@ const App = {
       for (let i = 0; i <= 10; i++) html += `<option value="${i}" ${r.book===i?'selected':''}>${i||'-'}</option>`;
       html += `</select></td>`;
       html += `<td><select class="form-control" data-reg="fund" data-row="${r.row}">`;
-      ['งบประมาณ','นอกงบประมาณ'].forEach(f => html += `<option ${r.fund===f?'selected':''}>${f}</option>`);
+      const fundOpts = ['', 'งบประมาณ', 'นอกงบประมาณ'];
+      if (r.fund && !fundOpts.includes(r.fund)) fundOpts.push(r.fund);   // ไม่ทับค่าเดิมที่ไม่อยู่ในรายการ
+      fundOpts.forEach(f => html += `<option value="${App.esc(f)}" ${r.fund===f?'selected':''}>${App.esc(f) || '-'}</option>`);
       html += `</select></td>`;
       html += `<td><input type="number" step="0.01" class="form-control num" data-reg="opening" data-row="${r.row}" value="${r.opening}"></td></tr>`;
     });
@@ -1521,6 +1617,7 @@ const App = {
   },
 
   async saveSettings() {
+    if (App._savingSettings) return;
     const basics = {
       schoolName: document.getElementById('s-school').value,
       fiscalYear: document.getElementById('s-year').value,
@@ -1544,12 +1641,17 @@ const App = {
       banks[row][el.dataset.bank] = el.value;
     });
 
+    Object.values(registers).forEach(r => { r.book = Number(r.book) || 0; r.opening = Number(r.opening) || 0; });
+
+    App._savingSettings = true;
     try {
       await App.call('saveSettings', { basics, registers: Object.values(registers), banks: Object.values(banks) });
       App.toast('บันทึกการตั้งค่าสำเร็จ', 'success');
       App.markDirty();
     } catch (err) {
       App.toast('ไม่สามารถบันทึก: ' + err.message, 'error');
+    } finally {
+      App._savingSettings = false;
     }
   },
 
@@ -1600,17 +1702,30 @@ const App = {
     html += `<div class="form-group"><label class="form-label">ที่อยู่</label><textarea class="form-control" name="address" rows="2">${App.esc(p.address)}</textarea></div>`;
     html += `<div class="form-group"><label class="form-label">เบอร์โทรศัพท์</label><input class="form-control" name="phone" value="${App.esc(p.phone)}"></div>`;
     html += '</form>';
-    App.openModal(p.row ? 'แก้ไขคู่จ่าย' : 'เพิ่มคู่จ่ายใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ยกเลิก</button><button class="btn btn-primary" onclick="App.savePayee()">💾 บันทึก</button>`);
+    App.openModal(p.row ? 'แก้ไขคู่จ่าย' : 'เพิ่มคู่จ่ายใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ยกเลิก</button><button id="btn-save-payee" class="btn btn-primary" onclick="App.savePayee()">💾 บันทึก</button>`);
+    App._payeeReqId = p.row ? null : App.newReqId();
   },
 
   async savePayee() {
+    if (App._savingPayee) return;                 // กันกดซ้ำ
     const fd = new FormData(document.getElementById('payee-form'));
     const data = { row: fd.get('row') ? Number(fd.get('row')) : null, name: fd.get('name'), shop: fd.get('shop'), address: fd.get('address'), phone: fd.get('phone') };
+    if (!data.row) data.reqId = App._payeeReqId || (App._payeeReqId = App.newReqId());
+
+    const btn = document.getElementById('btn-save-payee');
+    App._savingPayee = true;
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก...'; }
     try {
       await App.call('savePayee', data);
+      App._payeeReqId = null;
       App.closeModal(); App.toast('บันทึกคู่จ่ายสำเร็จ', 'success');
       App.markDirty(); App.loadPayee();
-    } catch (err) { App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); }
+    } catch (err) {
+      App.toast('ไม่สามารถบันทึก: ' + err.message, 'error');
+    } finally {
+      App._savingPayee = false;
+      if (btn) { btn.disabled = false; btn.innerHTML = '💾 บันทึก'; }
+    }
   },
 
   async deletePayee(row) {
@@ -1688,7 +1803,8 @@ const App = {
     const isEdit = !!(e && e.row);
     e = e || {};
 
-    let html = '<form id="entry-form">';
+    App._entryReqId = isEdit ? null : App.newReqId();   // รหัสคำขอ: ส่งซ้ำด้วยรหัสเดิมจะไม่เพิ่มแถวใหม่
+    let html = '<form id="entry-form" onsubmit="return false">';
     if (isEdit) html += `<input type="hidden" name="row" value="${e.row}">`;
 
     html += '<div class="form-row">';
@@ -1715,8 +1831,8 @@ const App = {
     html += `</datalist></div>`;
 
     html += '<div class="form-row">';
-    html += `<div class="form-group"><label class="form-label">รับ (บาท)</label><input type="number" step="0.01" name="inAmt" class="form-control" value="${e.inAmt||''}"></div>`;
-    html += `<div class="form-group"><label class="form-label">จ่าย (บาท)</label><input type="number" step="0.01" name="outAmt" class="form-control" value="${e.outAmt||''}"></div>`;
+    html += `<div class="form-group"><label class="form-label">รับ (บาท)</label><input type="number" step="0.01" min="0" name="inAmt" class="form-control" value="${e.inAmt||''}"></div>`;
+    html += `<div class="form-group"><label class="form-label">จ่าย (บาท)</label><input type="number" step="0.01" min="0" name="outAmt" class="form-control" value="${e.outAmt||''}"></div>`;
     html += '</div>';
 
     html += `<div class="form-group"><label class="form-label">คู่จ่าย</label><select name="payee" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
@@ -1727,19 +1843,20 @@ const App = {
     html += '<div class="form-row">';
     html += `<div class="form-group"><label class="form-label">ให้...ยืม</label><select name="lendTo" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
     opts.loanOptions.forEach(o => html += `<option ${e.lendTo===o?'selected':''}>${App.esc(o)}</option>`);
-    html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่ให้ยืม</label><input type="number" step="0.01" name="lendAmt" class="form-control" value="${e.lendAmt||''}"></div></div>`;
+    html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่ให้ยืม</label><input type="number" step="0.01" min="0" name="lendAmt" class="form-control" value="${e.lendAmt||''}"></div></div>`;
     html += '<div class="form-row">';
     html += `<div class="form-group"><label class="form-label">คืนเงินให้...</label><select name="retTo" class="form-control"><option value="">-- ไม่ระบุ --</option>`;
     opts.loanOptions.forEach(o => html += `<option ${e.retTo===o?'selected':''}>${App.esc(o)}</option>`);
-    html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่คืน</label><input type="number" step="0.01" name="retAmt" class="form-control" value="${e.retAmt||''}"></div></div></div>`;
+    html += `</select></div><div class="form-group"><label class="form-label">จำนวนเงินที่คืน</label><input type="number" step="0.01" min="0" name="retAmt" class="form-control" value="${e.retAmt||''}"></div></div></div>`;
 
     html += `<div class="form-group"><label class="form-label">หมายเหตุ</label><textarea name="note" class="form-control" rows="2">${App.esc(e.note)}</textarea></div></form>`;
-    App.openModal(isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ยกเลิก</button><button class="btn btn-primary" onclick="App.saveEntry()">💾 บันทึก</button>`);
+    App.openModal(isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ยกเลิก</button><button id="btn-save-entry" class="btn btn-primary" onclick="App.saveEntry()">💾 บันทึก</button>`);
   },
 
   async saveEntry() {
+    if (App._savingEntry) return;                 // กันกดซ้ำ ระหว่างรอระบบตอบกลับ
     const form = document.getElementById('entry-form');
-    if (!form.reportValidity()) return;
+    if (!form || !form.reportValidity()) return;
     const fd = new FormData(form);
     const data = {};
     ['row','date','reg','type','no','item','kind','payee','lendTo','lendAmt','retTo','retAmt','note','inAmt','outAmt'].forEach(k => data[k] = fd.get(k));
@@ -1749,20 +1866,46 @@ const App = {
     if (data.inAmt !== '') data.inAmt = Number(data.inAmt);
     if (data.outAmt !== '') data.outAmt = Number(data.outAmt);
 
+    if (![data.inAmt, data.outAmt, data.lendAmt, data.retAmt].some(v => Number(v) > 0)) {
+      App.toast('กรุณากรอกจำนวนเงินอย่างน้อย 1 ช่อง (รับ / จ่าย / ให้ยืม / คืนเงิน)', 'error');
+      return;
+    }
+
+    if (!data.row) {
+      data.reqId = App._entryReqId || (App._entryReqId = App.newReqId());
+      const dup = App.findDuplicateEntry(data);
+      if (dup && !confirm('มีรายการที่ข้อมูลเหมือนกันทุกอย่างอยู่แล้ว (แถวที่ ' + dup.row + ' ในชีต)\nต้องการบันทึกซ้ำจริงหรือไม่?')) return;
+    }
+
+    const btn = document.getElementById('btn-save-entry');
+    App._savingEntry = true;
+    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก...'; }
     try {
       await App.call('saveEntry', data);
+      App._entryReqId = null;
       App.closeModal(); App.toast('บันทึกข้อมูลสำเร็จ', 'success');
       App.markDirty(); App.loadEntry();
-    } catch (err) { App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); }
+    } catch (err) {
+      App.toast('ไม่สามารถบันทึก: ' + err.message, 'error');
+    } finally {
+      App._savingEntry = false;
+      if (btn) { btn.disabled = false; btn.innerHTML = '💾 บันทึก'; }
+    }
   },
 
   async deleteEntry(row) {
+    if (App._deletingEntry) return;
     if (!confirm('ต้องการลบรายการนี้หรือไม่?')) return;
+    App._deletingEntry = true;
     try {
       await App.call('deleteEntry', { row });
       App.toast('ลบรายการแล้ว', 'success');
       App.markDirty(); App.loadEntry();
-    } catch (err) { App.toast('ไม่สามารถลบ: ' + err.message, 'error'); }
+    } catch (err) {
+      App.toast('ไม่สามารถลบ: ' + err.message, 'error');
+    } finally {
+      App._deletingEntry = false;
+    }
   },
 
   /* ---------- LEDGER ---------- */
