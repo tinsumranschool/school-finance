@@ -136,13 +136,14 @@
       display: grid; 
       grid-template-columns: 1fr 1fr; 
       gap: 16px; 
-      flex: 1; 
+      flex: 1 0 auto; 
       min-height: 500px; /* กำหนดความสูงขั้นต่ำ เพื่อไม่ให้หน้าจอบีบจนแบน */
       align-items: stretch; 
     }
     
     .dashboard-grid > .card { 
-      height: 100%; 
+      height: auto; 
+      min-height: 0;
       overflow: visible; /* ให้ Scrollbar อยู่ที่ TableWrap แทน */
     }
     
@@ -169,17 +170,19 @@
     .neg { color: var(--neg); }
 
     /* ปรับการ์ดธนาคารให้ใหญ่ขึ้น */
-    .bank-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; padding: 16px 8px; align-content: start; }
+    .bank-card-grid { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 16px; padding: 16px 8px; width: 100%; box-sizing: border-box; }
+    .bank-card-grid > .bank-card { flex: 0 1 220px; min-width: 160px; box-sizing: border-box; }
+    .bank-card-grid > .bank-card.total { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; gap: 8px 32px; justify-content: center; }
     .bank-card { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px 16px 20px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: all 0.3s; cursor: pointer; margin-top: 10px; }
     .bank-card:hover { transform: translateY(-5px) scale(1.02); border-color: var(--primary); box-shadow: 0 8px 25px rgba(96, 165, 250, 0.15); }
     .bank-logo-wrapper { margin-bottom: 12px; }
     .bank-card-logo { height: 56px; max-width: 90px; object-fit: contain; border-radius: 8px; background: #fff; padding: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
     .bank-card-acc { font-size: 15px; font-family: monospace; font-weight: 700; color: var(--primary-light); margin-bottom: 8px; }
     .bank-card-amount { font-size: 22px; font-weight: 800; color: var(--pos); font-variant-numeric: tabular-nums; }
-    .bank-card.total { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; padding: 20px 30px; background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, var(--bg-card) 100%); border-color: rgba(96, 165, 250, 0.3); cursor: default; }
+    .bank-card.total { flex-direction: row; justify-content: center; align-items: center; text-align: center; gap: 8px 32px; padding: 20px 30px; background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, var(--bg-card) 100%); border-color: rgba(96, 165, 250, 0.3); cursor: default; }
     .bank-card.total:hover { transform: none; }
     .bank-card.total .bank-card-acc { font-family: 'Sarabun', sans-serif; font-size: 18px; color: var(--text-dark); margin: 0; }
-    .bank-card.total .bank-card-amount { font-size: 30px; color: var(--primary-light); margin: 0; }
+    .bank-card.total .bank-card-amount { font-size: clamp(20px, 2.4vw, 30px); color: var(--primary-light); margin: 0; word-break: break-all; }
 
     .top-control-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 16px 24px; margin-bottom: 16px; flex-shrink: 0; }
     .top-control-left { display: flex; align-items: center; gap: 16px; }
@@ -334,6 +337,8 @@ const App = {
   ledgerFilters: { fund: 'ทั้งหมด', register: 'ทั้งหมด', docType: 'ทั้งหมด' },
   cashbookFilter: 'ทั้งหมด',
   dailyDates: null,
+  _loaded: {},
+  _ver: 0,
   pager: { 
     entry: { page: 1, size: 50 }, 
     ledger: { page: 1, size: 50 }, 
@@ -401,7 +406,7 @@ const App = {
         viewEl.style.display = 'flex'; 
         viewEl.style.flexDirection = 'column'; 
         viewEl.style.height = '100%'; 
-        viewEl.style.overflow = 'hidden';
+        viewEl.style.overflow = 'auto';
       } else {
         viewEl.style.display = 'block'; 
         viewEl.style.height = 'auto'; 
@@ -421,13 +426,23 @@ const App = {
       daily: App.loadDaily 
     };
     try { 
-      if (loaders[tab]) loaders[tab](); 
+      // ใช้แคช: ถ้าหน้านี้โหลดแล้วและข้อมูลไม่เปลี่ยน แสดงของเดิมทันที ไม่โหลดซ้ำ
+      if (App._loaded[tab]) return;
+      if (loaders[tab]) {
+        const ver = App._ver;
+        Promise.resolve(loaders[tab]()).then(() => {
+          const v = document.getElementById('view-' + tab);
+          const failed = !v || v.innerHTML.indexOf('⚠️') !== -1 || v.innerHTML.indexOf('spinner') !== -1;
+          if (!failed && ver === App._ver) App._loaded[tab] = true;
+        }).catch(() => {});
+      }
     } catch (err) { 
       App.toast('เกิดข้อผิดพลาด: ' + err.message, 'error'); 
     }
   },
 
   refresh() {
+    App._ver++; App._loaded = {};
     App.tabData = {}; 
     App.entryOptions = null; 
     App.filterOpts = null; 
@@ -444,6 +459,7 @@ const App = {
   },
 
   markDirty() {
+    App._ver++; App._loaded = {};
     App.tabData = {}; 
     App.entryOptions = null; 
     App.filterOpts = null; 
