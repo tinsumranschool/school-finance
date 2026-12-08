@@ -775,6 +775,51 @@
     @media (prefers-reduced-motion: reduce) { .bc-hud .live { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; } }
     @media (max-width: 768px) { .bc-hud .hud-l3 { display: none; } .bc-hud { padding: 5px 9px; font-size: 10px; max-width: calc(100% - 64px); } }
 
+
+    /* ===== แอนิเมชันโอนเงิน (หน้าตาเดียวกับหน้า Chain แสดงเฉพาะธุรกรรมนั้น ค้างจนกดปิด) ===== */
+    .txf { position: fixed; inset: 0; z-index: 100000; background: #000; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 12px 12px; color: #e6edf3; opacity: 0; transition: opacity .25s ease; font-family: inherit; }
+    .txf.on { opacity: 1; } .txf.off { opacity: 0; }
+    .txf-head { text-align: center; line-height: 1.45; flex-shrink: 0; }
+    .txf-tag { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .18em; color: #f7931a; }
+    .txf.ok .txf-tag { color: #3ddc97; } .txf.fail .txf-tag { color: #ff5d6c; }
+    .txf-title { font-size: 19px; font-weight: 700; }
+    .txf-st { font-size: 14px; color: #9aa7b4; min-height: 21px; }
+    .txf-st b { color: #e6edf3; }
+    .txf-bar { width: min(420px, 80vw); height: 4px; border-radius: 4px; background: #1a222c; overflow: hidden; flex-shrink: 0; }
+    .txf-bar i { display: block; height: 100%; width: 0; background: #f7931a; transition: width .3s ease; }
+    .txf.ok .txf-bar i { background: #3ddc97; } .txf.fail .txf-bar i { background: #ff5d6c; }
+    .txf-scroll { flex: 1; min-height: 0; width: 100%; overflow: auto; display: flex; }
+    .txf-scroll svg { margin: auto; display: block; flex-shrink: 0; }
+    .txf-x { position: absolute; top: 12px; right: 14px; width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(247,147,26,0.35); background: #10151c; color: #e6edf3; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .txf-close { flex-shrink: 0; padding: 9px 38px; border-radius: 10px; border: 0; background: #d9790a; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .txf svg text { font-family: inherit; pointer-events: none; }
+    .txf .tn { opacity: .2; transition: opacity .35s ease, filter .35s ease; }
+    .txf .tn.rch { opacity: 1; }
+    .txf .tn.gl { filter: drop-shadow(0 0 8px var(--c)); }
+    .txf .tn rect.bg { fill: #10151c; stroke: #2b3644; stroke-width: 1.2; }
+    .txf .tn.t-school rect.bg, .txf .tn.t-fund rect.bg, .txf .tn.t-bank rect.bg { stroke: rgba(247,147,26,0.75); stroke-width: 1.6; }
+    .txf .tn.t-reg rect.bg { stroke: #3a4a5e; }
+    .txf .tn.t-in rect.bg { stroke: rgba(61,220,151,0.6); } .txf .tn.t-out rect.bg { stroke: rgba(255,93,108,0.6); } .txf .tn.t-loan rect.bg { stroke: rgba(34,211,238,0.65); }
+    .txf .tn path.hd { fill: rgba(247,147,26,0.14); } .txf .tn.t-reg path.hd { fill: rgba(91,149,255,0.12); }
+    .txf .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .txf .tn .acc { fill: #f7931a; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; }
+    .txf .tn.t-reg .acc { fill: #8db4ff; }
+    .txf .tn .dim { fill: #6b7785; font-size: 10.5px; }
+    .txf .tn .t1 { fill: #e6edf3; font-weight: 600; font-size: 13px; }
+    .txf .tn .lbl { fill: #6b7785; } .txf .tn .ai { fill: #3ddc97; } .txf .tn .ao { fill: #ff5d6c; } .txf .tn .al { fill: #22d3ee; }
+    .txf .tn text.io { font-size: 10.5px; } .txf .tn text.bal { fill: #f7931a; font-size: 12px; font-weight: 700; }
+    .txf .tn text.amt { font-size: 12px; font-weight: 700; }
+    .txf .e { fill: none; transition: opacity .4s ease; }
+    .txf .e.base { stroke-opacity: .5; opacity: .18; } .txf .e.base.rch { opacity: 1; }
+    .txf .e.fl { stroke-linecap: butt; stroke-dasharray: 3 13; opacity: 0; }
+    .txf .e.fl.live { opacity: 1; animation: txfd 1.1s linear infinite; }
+    .txf .arc { stroke-dasharray: 7 5; }
+    .txf .arc.live { animation: txfd 1s linear infinite; }
+    @keyframes txfd { to { stroke-dashoffset: -16; } }
+    .txf.fail .e.fl, .txf.fail .arc { stroke: #ff5d6c !important; animation: none !important; }
+    .txf .arct { font-size: 11.5px; font-weight: 700; fill: #22d3ee; paint-order: stroke; stroke: #000; stroke-width: 3.5px; stroke-linejoin: round; }
+    @media (prefers-reduced-motion: reduce) { .txf .e.fl.live { animation-duration: 1.1s !important; animation-iteration-count: infinite !important; } .txf .arc.live { animation-duration: 1s !important; animation-iteration-count: infinite !important; } }
+
     /* ===== โหมดเต็มจอ: ดำสนิท ไม่มีกรอบ ตัวกรองซ่อนจนกว่าจะชี้เมาส์ ===== */
     body.bc-mode .topbar { background: #000; border-bottom: 1px solid rgba(255,255,255,0.10); }
     body.bc-mode .container { padding: 0 !important; background: #000; overflow: hidden; }
@@ -812,7 +857,7 @@
     <button data-tab="ledger" title="ทะเบียนคุม"><svg class=ic><use href=#i-book></use></svg><svg class="ic icf"><use href=#i-book-f></use></svg><span class="tl-full">ทะเบียนคุม</span><span class="tl-short">ทะเบียน</span></button>
     <button data-tab="cashbook" title="สมุดเงินสด"><svg class=ic><use href=#i-book-open></use></svg><svg class="ic icf"><use href=#i-book-open-f></use></svg><span class="tl-full">สมุดเงินสด</span><span class="tl-short">เงินสด</span></button>
     <button data-tab="daily" title="เงินคงเหลือประจำวัน"><svg class=ic><use href=#i-trend></use></svg><svg class="ic icf"><use href=#i-trend-f></use></svg><span class="tl-full">เงินคงเหลือประจำวัน</span><span class="tl-short">คงเหลือ</span></button>
-    <button data-tab="blockchain" title="Blockchain เส้นทางเงิน"><svg class=ic><use href=#i-blockchain></use></svg><svg class="ic icf"><use href=#i-blockchain-f></use></svg><span class="tl-full">Blockchain</span><span class="tl-short">Chain</span></button>
+    <button data-tab="blockchain" title="Chain เส้นทางเงิน"><svg class=ic><use href=#i-blockchain></use></svg><svg class="ic icf"><use href=#i-blockchain-f></use></svg><span class="tl-full">Chain</span><span class="tl-short">Chain</span></button>
   </div>
   <div class="top-actions">
     <button class="btn-icon btn-settings-top" data-tab="settings" onclick="App.go('settings')" title="ตั้งค่า" aria-label="ตั้งค่า"><svg class=ic><use href=#i-settings></use></svg></button>
@@ -2445,11 +2490,13 @@ const App = {
     }
     
     App._savingEntry = true; 
+    const fx = App.txStart(data, isEdit);
     const btn = document.getElementById('btn-save-entry'); 
     if (btn) { btn.disabled = true; btn.innerHTML = '<svg class=ic-spin><use href=#i-loader></use></svg> กำลังบันทึก'; }
     
     try {
       const res = await App.call('saveEntry', data); 
+      fx.finish(true);
       App._entrySaved = true; 
       if (res && res.row) App._entrySavedRow = Number(res.row); 
       if (btn) { btn.innerHTML = '<svg class=ic><use href=#i-check></use></svg> บันทึกแล้ว'; btn.classList.add('btn-saved'); }
@@ -2457,6 +2504,7 @@ const App = {
       App.markDirty(); 
       try { await App.loadEntry(); } catch (e) {}
     } catch (err) { 
+      fx.finish(false, err.message);
       App._entrySaved = false; 
       if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '<svg class=ic><use href=#i-save></use></svg> บันทึก'; } 
       App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); 
@@ -3343,6 +3391,284 @@ const App = {
     const ar = App.bc.graph && App.bc.graph.arcs[i];
     if (!ar) return;
     detailModal(ar.from.label + ' ➜ ' + ar.to.label, ar.entries, ar.from.key, [['ค้างคืน', '฿' + fmt(ar.amount)], ['จำนวนรายการ', String(ar.entries.length)]]);
+  };
+})();
+
+/* ===================================================================
+   แอนิเมชันโอนเงิน: หน้าตาเดียวกับหน้า Chain แสดงเฉพาะเส้นทางของธุรกรรมนั้น ค้างจนกดปิด
+   =================================================================== */
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = { in: '#3ddc97', out: '#ff5d6c', loan: '#22d3ee', acc: '#f7931a' };
+  const FUNDS = [
+    { key: 'งบประมาณ', label: 'เงินงบประมาณ', color: '#5b95ff' },
+    { key: 'นอกงบประมาณ', label: 'เงินนอกงบประมาณ', color: '#ff7ab6' },
+    { key: 'แผ่นดิน', label: 'เงินแผ่นดิน', color: '#c084fc' },
+    { key: 'อื่นๆ', label: 'ไม่ระบุประเภทเงิน', color: '#6b7785' }
+  ];
+  const fundKeyOf = r => (r.fund === 'งบประมาณ' || r.fund === 'นอกงบประมาณ') ? r.fund : 'อื่นๆ';
+  const num = v => Number(v) || 0;
+  const rk = v => App.regKey(v);
+  const fmt = n => App.fmt(n);
+  const pad3 = v => String(v == null ? '' : v).replace(/\D/g, '').padStart(3, '0').slice(-3);
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); Object.keys(a || {}).forEach(k => e.setAttribute(k, a[k])); if (p) p.appendChild(e); return e; };
+  const txt = (p, cls, x, y, t, extra) => { const e = el('text', Object.assign({ class: cls, x, y }, extra || {}), p); e.textContent = t; return e; };
+  let mc = null;
+  const measure = (t, f) => { if (!mc) mc = document.createElement('canvas').getContext('2d'); mc.font = f; return mc.measureText(String(t)).width * 1.05; };
+  const fit = (t, w, f) => { t = String(t == null ? '' : t); if (w < 14) return ''; if (measure(t, f) <= w) return t; let x = t; while (x.length > 1 && measure(x + '…', f) > w) x = x.slice(0, -1); return x + '…'; };
+  const FN1 = '600 13px Sarabun, "Noto Sans Thai", sans-serif', FNM = '700 12px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+  const SZ = { school: [252, 84], fund: [236, 84], bank: [292, 104], reg: [270, 84], leaf: [274, 36] };
+
+  /* ---------- สร้างโมเดลต้นไม้เฉพาะธุรกรรมนี้ ---------- */
+  function model(d, isEdit) {
+    const st = App.tabData['settings'] || {}, regs = st.registers || [], banks = (App.entryOptions && App.entryOptions.banks) || [];
+    let all = (App.tabData['entries'] || []).filter(e => !(isEdit && Number(e.row) === Number(d.row)));
+    all = all.concat([{ reg: d.reg, date: d.date, inAmt: num(d.inAmt), outAmt: num(d.outAmt), lendTo: d.lendTo, lendAmt: num(d.lendAmt), retTo: d.retTo, retAmt: num(d.retAmt) }]);
+    const regKeys = new Set(regs.map(r => rk(r.name)));
+    const S = {};
+    regs.forEach(r => { S[rk(r.name)] = { in: 0, out: 0, bal: num(r.opening) }; });
+    all.forEach(e => {
+      const s = S[rk(e.reg)], lt = rk(e.lendTo), rt = rk(e.retTo);
+      if (s) {
+        s.in += num(e.inAmt); s.out += num(e.outAmt); s.bal += num(e.inAmt) - num(e.outAmt);
+        if (num(e.lendAmt) > 0 && lt) s.bal -= num(e.lendAmt);
+        if (num(e.retAmt) > 0 && rt) s.bal -= num(e.retAmt);
+      }
+      if (num(e.lendAmt) > 0 && S[lt]) S[lt].bal += num(e.lendAmt);
+      if (num(e.retAmt) > 0 && S[rt]) S[rt].bal += num(e.retAmt);
+    });
+    const sumK = ks => ks.reduce((a, k) => { const s = S[k]; return s ? { in: a.in + s.in, out: a.out + s.out, bal: a.bal + s.bal } : a; }, { in: 0, out: 0, bal: 0 });
+    const keysF = f => regs.filter(r => fundKeyOf(r) === f).map(r => rk(r.name));
+    const ownOf = b => all.filter(e => { const k = rk(e.reg); return !regKeys.has(k) && (k === rk(b.name) || k === rk(b.label)); });
+    const sumOwn = list => ({ in: list.reduce((s, e) => s + num(e.inAmt), 0), out: list.reduce((s, e) => s + num(e.outAmt), 0), bal: null });
+    const stateAll = banks.reduce((a, b) => { const o = sumOwn(ownOf(b)); return { in: a.in + o.in, out: a.out + o.out, bal: null }; }, { in: 0, out: 0, bal: null });
+    const tot = sumK(Object.keys(S)), schoolIn = tot.in + stateAll.in, schoolOut = tot.out + stateAll.out;
+
+    const nodes = {}, order = [];
+    const mkn = (id, o) => { if (!nodes[id]) { nodes[id] = Object.assign({ id, children: [], parent: null, date: d.date || '' }, o); order.push(nodes[id]); } return nodes[id]; };
+    const link = (p, c) => { if (!c.parent) { c.parent = p; p.children.push(c); } };
+    const school = mkn('school', { type: 'school', label: (st.basics && st.basics.schoolName) || 'โรงเรียน', w: SZ.school[0], h: SZ.school[1], ord: 0, in: schoolIn, out: schoolOut, bal: tot.bal });
+    const splitBank = b => { const nm = String(b.name || b.label || ''), p = nm.split(' '); return p.length > 1 ? { n: p.slice(0, -1).join(' '), s: p[p.length - 1] } : { n: nm, s: '' }; };
+
+    function chain(name) {
+      const k = rk(name), r = regs.find(x => rk(x.name) === k), out = [];
+      if (r) {
+        const fk = fundKeyOf(r), F = FUNDS.find(f => f.key === fk), fkeys = keysF(fk), fs = sumK(fkeys);
+        const fn = mkn('f:' + fk, { type: 'fund', label: F.label, color: F.color, w: SZ.fund[0], h: SZ.fund[1], ord: FUNDS.indexOf(F), in: fs.in, out: fs.out, bal: fs.bal });
+        link(school, fn); out.push(fn);
+        const bi = banks.findIndex(x => num(x.num) === num(r.book)), b = banks[bi];
+        let parent = fn;
+        const bkeys = regs.filter(x => fundKeyOf(x) === fk && num(x.book) === num(r.book)).map(x => rk(x.name));
+        const bs = sumK(bkeys), sb = b ? splitBank(b) : { n: 'ไม่ผูกบัญชีธนาคาร', s: '' };
+        const bn = mkn('b:' + fk + ':' + (b ? b.num : 'none'), { type: 'bank', label: sb.n, sub: sb.s, bankName: b ? b.name : '', w: SZ.bank[0], h: SZ.bank[1], ord: bi < 0 ? 999 : bi, in: bs.in, out: bs.out, bal: bs.bal });
+        link(fn, bn); out.push(bn); parent = bn;
+        const ri = regs.findIndex(x => rk(x.name) === k), rs = S[k] || { in: 0, out: 0, bal: 0 };
+        const rn = mkn('r:' + k, { type: 'reg', label: String(r.name).trim(), code: r.code, fund: fk, w: SZ.reg[0], h: SZ.reg[1], ord: ri, in: rs.in, out: rs.out, bal: rs.bal });
+        link(parent, rn); out.push(rn);
+      } else {
+        const bi = banks.findIndex(x => rk(x.name) === k || rk(x.label) === k), b = banks[bi];
+        if (b) {
+          const F = FUNDS[2], own = sumOwn(ownOf(b)), sb = splitBank(b);
+          const fn = mkn('f:แผ่นดิน', { type: 'fund', label: F.label, color: F.color, w: SZ.fund[0], h: SZ.fund[1], ord: 2, in: stateAll.in, out: stateAll.out, bal: null });
+          link(school, fn); out.push(fn);
+          const bn = mkn('b:แผ่นดิน:' + b.num, { type: 'bank', label: sb.n, sub: sb.s, bankName: b.name, w: SZ.bank[0], h: SZ.bank[1], ord: bi, in: own.in, out: own.out, bal: null });
+          link(fn, bn); out.push(bn);
+        } else {
+          const rn = mkn('r:' + k, { type: 'reg', label: String(name || '-'), code: '', w: SZ.reg[0], h: SZ.reg[1], ord: 0, in: 0, out: 0, bal: null });
+          link(school, rn); out.push(rn);
+        }
+      }
+      return out;
+    }
+
+    const lanes = [], tail = chain(d.reg), last = tail[tail.length - 1];
+    const leafLbl = String(d.payee || d.item || 'ภายนอก');
+    const leaf = (id, type, label, amount, ord) => { const n = mkn(id, { type, label, amount, w: SZ.leaf[0], h: SZ.leaf[1], ord }); link(last, n); return n; };
+    if (num(d.inAmt) > 0) { const lf = leaf('l:in', 'in', leafLbl, num(d.inAmt), 10); lanes.push({ c: 'in', title: 'รับเงิน', seq: [lf, ...tail.slice().reverse(), school] }); }
+    if (num(d.outAmt) > 0) { const lf = leaf('l:out', 'out', leafLbl, num(d.outAmt), 30); lanes.push({ c: 'out', title: 'จ่ายเงิน', seq: [school, ...tail, lf] }); }
+    const loan = (to, amt, title, key) => {
+      const t = String(to || '').trim(); if (!t || num(amt) <= 0) return;
+      if (regs.some(x => rk(x.name) === rk(t))) {
+        const ch = chain(t), B = ch[ch.length - 1];
+        lanes.push({ c: 'loan', title, seq: [last, B], arc: { from: last, to: B, amount: num(amt) } });
+      } else {
+        const lf = leaf('l:' + key, 'loan', (key === 'lend' ? 'ให้ ' : 'คืนให้ ') + t, num(amt), 20);
+        lanes.push({ c: 'loan', title, seq: [last, lf] });
+      }
+    };
+    loan(d.lendTo, d.lendAmt, 'ให้ยืม', 'lend'); loan(d.retTo, d.retAmt, 'คืนเงินยืม', 'ret');
+    order.forEach(n => n.children.sort((a, b) => (a.ord || 0) - (b.ord || 0)));
+    return { school, lanes: lanes.slice(0, 4), order };
+  }
+
+  /* ---------- จัดวางแบบเดียวกับหน้า Chain ---------- */
+  function layout(root) {
+    const list = [];
+    const gapFor = c => c.type === 'fund' ? 40 : c.type === 'bank' ? 26 : c.type === 'reg' ? 14 : 6;
+    const place = (n, y, dep) => {
+      n.depth = dep; list.push(n);
+      const kids = n.children;
+      if (!kids.length) { n.y = y; n.cy = y + n.h / 2; return y + n.h; }
+      let cur = y;
+      kids.forEach((c, i) => { if (i) cur += gapFor(c); cur = place(c, cur, dep + 1); });
+      n.cy = (kids[0].cy + kids[kids.length - 1].cy) / 2; n.y = n.cy - n.h / 2;
+      let ds = 0;
+      if (n.y < y) { ds = y - n.y; const mv = m => { m.y += ds; m.cy += ds; m.children.forEach(mv); }; kids.forEach(mv); n.y += ds; n.cy += ds; }
+      return Math.max(cur + ds, n.y + n.h);
+    };
+    place(root, 0, 0);
+    const maxD = Math.max(...list.map(n => n.depth)), colW = [], colX = [28];
+    for (let d = 0; d <= maxD; d++) colW[d] = Math.max(...list.filter(n => n.depth === d).map(n => n.w));
+    for (let d = 1; d <= maxD; d++) { const t = list.find(n => n.depth === d).type; colX[d] = colX[d - 1] + colW[d - 1] + (t === 'fund' ? 84 : t === 'bank' ? 92 : 124); }
+    const minY = Math.min(...list.map(n => n.y)), maxY = Math.max(...list.map(n => n.y + n.h));
+    list.forEach(n => { n.x = colX[n.depth]; n.y = n.y - minY + 28; n.cy = n.y + n.h / 2; });
+    return { list, W: colX[maxD] + colW[maxD] + 28, H: maxY - minY + 56 };
+  }
+  const stepP = (xa, ya, xb, yb, xm) => {
+    const dy = yb - ya;
+    if (Math.abs(dy) < 1) return 'M' + xa + ',' + ya + ' H' + xb;
+    const sy = dy > 0 ? 1 : -1, sx = xb > xa ? 1 : -1, rr = Math.min(9, Math.abs(dy) / 2, Math.abs(xb - xa) / 4);
+    return 'M' + xa + ',' + ya + ' H' + (xm - sx * rr) + ' Q' + xm + ',' + ya + ' ' + xm + ',' + (ya + sy * rr) + ' V' + (yb - sy * rr) + ' Q' + xm + ',' + yb + ' ' + (xm + sx * rr) + ',' + yb + ' H' + xb;
+  };
+
+  /* ---------- วาดการ์ดแบบเดียวกับหน้า Chain ---------- */
+  function drawNode(g, n) {
+    const w = n.w, h = n.h;
+    el('rect', { class: 'bg', width: w, height: h, rx: 5 }, g);
+    const sgn = n.type === 'in' ? '+' : n.type === 'out' ? '−' : '', k = n.type === 'in' ? 'ai' : n.type === 'out' ? 'ao' : 'al';
+    if (n.type === 'in' || n.type === 'out' || n.type === 'loan') {
+      const col = n.type === 'in' ? C.in : n.type === 'out' ? C.out : C.loan, a = sgn + fmt(n.amount), aw = measure(a, FNM);
+      el('rect', { x: 0, y: 0, width: 3, height: h, fill: col }, g);
+      txt(g, 't1', 12, 23, fit(n.label, w - 24 - aw - 10, FN1));
+      txt(g, 'mono amt ' + k, w - 12, 23, a, { 'text-anchor': 'end' });
+      return;
+    }
+    const head = n.type === 'school' ? 'โรงเรียน' : n.type === 'fund' ? 'ประเภทเงิน' : n.type === 'bank' ? 'บัญชีธนาคาร' : 'ทะเบียน #' + pad3(n.code);
+    el('path', { class: 'hd', d: 'M0,5 Q0,0 5,0 H' + (w - 5) + ' Q' + w + ',0 ' + w + ',5 V22 H0 Z' }, g);
+    txt(g, 'mono acc', 12, 15, head); txt(g, 'mono dim', w - 12, 15, n.date || '—', { 'text-anchor': 'end' });
+    const io = (x, y) => { const t = el('text', { class: 'mono io', x, y }, g); [['lbl', 'รับ '], ['ai', '+' + fmt(n.in)], ['lbl', '  จ่าย '], ['ao', '−' + fmt(n.out)]].forEach(([c, v]) => { const sp = el('tspan', { class: c }, t); sp.textContent = v; }); };
+    const bal = (x, y) => { if (n.bal != null) txt(g, 'mono bal', x, y, 'คงเหลือ ฿' + fmt(n.bal)); };
+    if (n.type === 'bank') {
+      const logo = n.bankName ? App.getBankLogo(n.bankName) : '', tx = logo ? 52 : 12;
+      if (logo) { el('rect', { x: 11, y: 31, width: 32, height: 32, rx: 6, fill: '#fff' }, g); const im = el('image', { href: logo, x: 13, y: 33, width: 28, height: 28, preserveAspectRatio: 'xMidYMid meet' }, g); im.addEventListener('error', () => { im.style.display = 'none'; }); }
+      txt(g, 't1', tx, 46, fit(n.label, w - tx - 14, FN1)); txt(g, 'mono dim', tx, 61, n.sub || '');
+      io(12, 82); bal(12, 98);
+    } else {
+      if (n.type === 'fund') { el('rect', { x: 0, y: 22, width: 4, height: h - 24, fill: n.color }, g); txt(g, 't1', 14, 42, fit(n.label, w - 28, FN1), { style: 'font-size:15px' }); io(14, 62); bal(14, 78); }
+      else {
+        if (n.type === 'reg') el('rect', { x: 0, y: 22, width: 3, height: h - 24, fill: n.fund === 'งบประมาณ' ? '#5b95ff' : n.fund === 'นอกงบประมาณ' ? '#ff7ab6' : '#6b7785' }, g);
+        txt(g, 't1', 12, 42, fit(n.label, w - 24, FN1)); io(12, 62); bal(12, 78);
+      }
+    }
+  }
+
+  App.txStart = function (data, isEdit) {
+    const dummy = { finish() {} };
+    try {
+      const M = model(data, isEdit);
+      if (!M.lanes.length) return dummy;
+      const L = layout(M.school), vw = window.innerWidth, vh = window.innerHeight;
+      const ov = document.createElement('div');
+      ov.className = 'txf';
+      ov.innerHTML = '<button class="txf-x" aria-label="ปิด">✕</button><div class="txf-head"><div class="txf-tag">TRANSFER</div><div class="txf-title"></div><div class="txf-st"></div></div><div class="txf-bar"><i></i></div><div class="txf-scroll"></div><button class="txf-close">ปิด</button>';
+      document.body.appendChild(ov);
+      const q = s => ov.querySelector(s), st = q('.txf-st'), bar = q('.txf-bar i'), tag = q('.txf-tag');
+      q('.txf-title').textContent = (isEdit ? 'อัปเดตธุรกรรม' : 'ธุรกรรมใหม่') + ' · ' + M.lanes.map(l => l.title).join(' + ');
+
+      let k = Math.min((vw - 24) / L.W, (vh - 215) / L.H, 1.1);
+      if (vw < 700) k = Math.max(k, 0.6);
+      const svg = el('svg', { width: Math.round(L.W * k), height: Math.round(L.H * k), viewBox: '0 0 ' + L.W + ' ' + L.H }, q('.txf-scroll'));
+      const defs = el('defs', {}, svg);
+      ['in', 'out', 'loan'].forEach(c => el('path', { d: 'M0,0 L10,5 L0,10 z', fill: C[c] }, el('marker', { id: 'txm-' + c, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs)));
+      const eg = el('g', {}, svg), ag = el('g', {}, svg), ng = el('g', {}, svg);
+
+      // เวลาที่แต่ละโหนด "ถูกไหลมาถึง"
+      const BASE = 300, HOP = 520, maxSeq = Math.max(...M.lanes.map(l => l.seq.length));
+      const hopsEnd = BASE + (maxSeq - 1) * HOP + 250;
+      const at = {}, glow = {}, seqAt = {};
+      L.list.forEach(n => { at[n.id] = 150; });
+      M.lanes.forEach(ln => ln.seq.forEach((n, i) => { const t = BASE + i * HOP; seqAt[n.id] = Math.min(seqAt[n.id] == null ? 1e9 : seqAt[n.id], t); glow[n.id] = ln.c; }));
+      Object.keys(seqAt).forEach(id => { at[id] = seqAt[id]; });
+
+      // เส้นโครงสร้าง (parent → child) และเส้นไหลของแต่ละ lane
+      const maxLeaf = Math.max(1, ...L.list.filter(n => n.amount).map(n => n.amount));
+      const bySrc = {};
+      L.list.forEach(n => n.children.forEach(c => (bySrc[n.id] = bySrc[n.id] || []).push(c)));
+      const geo = {};
+      Object.keys(bySrc).forEach(pid => {
+        const kids = bySrc[pid], m = kids.length;
+        kids.forEach((c, i) => {
+          const p = c.parent, x1 = p.x + p.w, y1 = p.cy, x2 = c.x, y2 = c.cy, t = m > 1 ? 0.2 + 0.6 * (i / (m - 1)) : 0.5, xm = x1 + (x2 - x1) * t;
+          const leafK = c.amount ? (c.type === 'in' ? 'in' : c.type === 'out' ? 'out' : 'loan') : null;
+          const w = c.amount ? 2 + 4 * Math.sqrt(c.amount / maxLeaf) : 4.5;
+          const fwd = stepP(x1, y1, x2, y2, xm), rev = stepP(x2, y2, x1, y1, xm);
+          const base = el('path', { class: 'e base', d: fwd, stroke: leafK ? C[leafK] : C.acc, 'stroke-width': w }, eg);
+          geo[p.id + '>' + c.id] = { base, fwd, rev, w, c, p };
+        });
+      });
+      const flows = [];
+      M.lanes.forEach(ln => {
+        for (let i = 0; i < ln.seq.length - 1; i++) {
+          const x = ln.seq[i], y = ln.seq[i + 1], col = C[ln.c];
+          let path, w, mk = ' url(#txm-' + ln.c + ')';
+          if (x.parent === y && geo[y.id + '>' + x.id]) { const g = geo[y.id + '>' + x.id]; path = g.rev; w = g.w; }
+          else if (y.parent === x && geo[x.id + '>' + y.id]) { const g = geo[x.id + '>' + y.id]; path = g.fwd; w = g.w; }
+          else if (ln.arc) continue;
+          else continue;
+          const p = el('path', { class: 'e fl', d: path, stroke: col, 'stroke-width': Math.min(5, Math.max(2, w * 0.7)), 'marker-end': mk.trim() }, eg);
+          flows.push({ p, live: at[x.id] + 120 });
+        }
+        if (ln.arc) {
+          const a = ln.arc, xx = a.from.x, y1 = a.from.cy - 10, y2 = a.to.cy + 10, dd = Math.min(72, 28 + Math.abs(y2 - y1) * 0.05);
+          const pth = 'M' + xx + ',' + y1 + ' C' + (xx - dd) + ',' + y1 + ' ' + (xx - dd) + ',' + y2 + ' ' + xx + ',' + y2;
+          const p = el('path', { class: 'e fl arc', d: pth, stroke: C.loan, 'stroke-width': 3, 'marker-end': 'url(#txm-loan)' }, ag);
+          p.style.strokeDasharray = '7 5';
+          el('path', { class: 'e', d: pth, stroke: C.loan, 'stroke-opacity': 0.35, 'stroke-width': 3, 'stroke-dasharray': '2 6' }, ag);
+          const tt = txt(ag, 'mono arct', xx - dd * 0.75 - 8, (y1 + y2) / 2 + 4, fmt(a.amount), { 'text-anchor': 'end' });
+          flows.push({ p, live: at[a.from.id] + 120, arc: true, tt });
+        }
+      });
+      const nodeEls = L.list.map(n => {
+        const g = el('g', { class: 'tn t-' + n.type, transform: 'translate(' + n.x + ',' + n.y + ')', style: '--c:' + (C[glow[n.id]] || C.acc) }, ng);
+        drawNode(g, n); return { n, g };
+      });
+      // ทำให้เส้นอาร์กอยู่ใต้ node
+      const rch = {};
+
+      let t0 = performance.now(), result = null, errMsg = '', raf = 0, closed = false, confStart = 0, doneAt = 0, failed = false, lastTxt = '';
+      const setSt = h => { if (lastTxt !== h) { st.innerHTML = h; lastTxt = h; } };
+      const close = () => { if (closed) return; closed = true; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); ov.classList.remove('on'); ov.classList.add('off'); setTimeout(() => ov.remove(), 300); };
+      const onKey = e => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      q('.txf-x').onclick = close; q('.txf-close').onclick = close;
+      requestAnimationFrame(() => ov.classList.add('on'));
+
+      const frame = now => {
+        if (closed) return;
+        const t = now - t0;
+        nodeEls.forEach(({ n, g }) => {
+          const on = t >= at[n.id];
+          g.classList.toggle('rch', on);
+          g.classList.toggle('gl', on && !!glow[n.id]);
+        });
+        Object.values(geo).forEach(g => g.base.classList.toggle('rch', t >= Math.max(at[g.p.id], at[g.c.id]) - 60));
+        flows.forEach(f => { const on = t >= f.live; f.p.classList.toggle('live', on); if (f.tt) f.tt.style.opacity = on ? 1 : 0.15; });
+        if (result === false) {
+          if (!failed) { failed = true; ov.classList.add('fail'); tag.textContent = 'FAILED'; setSt('ธุรกรรมไม่สำเร็จ: <b>' + App.esc(errMsg) + '</b>'); bar.style.width = '100%'; }
+        } else if (t < BASE) { setSt('กำลังสร้างธุรกรรม…'); bar.style.width = '8%'; }
+        else if (t < hopsEnd) { setSt('กำลังส่งเข้าเครือข่าย…'); bar.style.width = (8 + 52 * (t - BASE) / (hopsEnd - BASE)) + '%'; }
+        else if (result === null) { setSt('รอการยืนยันจากเครือข่าย…'); bar.style.width = '62%'; }
+        else if (!doneAt) {
+          if (!confStart) confStart = now;
+          const kk = Math.min(3, Math.floor((now - confStart) / 380) + 1);
+          if (now - confStart < 1140) { setSt('ยืนยันบล็อก <b>' + kk + '/3</b>'); bar.style.width = (60 + kk * 13) + '%'; }
+          else { doneAt = now; ov.classList.add('ok'); tag.textContent = 'CONFIRMED'; setSt('<b>ธุรกรรมสำเร็จ · ยืนยันครบ 3/3 บล็อก</b> · กดปิดเมื่อดูเสร็จ'); bar.style.width = '100%'; }
+        }
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      return { finish(ok, msg) { if (closed) return; result = !!ok; errMsg = msg || ''; } };
+    } catch (e) { console.error(e); return dummy; }
   };
 })();
 
