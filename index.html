@@ -265,6 +265,14 @@
       #dashboard-content { overflow: visible; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .fund-badge { flex-direction: column; align-items: flex-start; gap: 12px; }
+      /* timeline: บังคับแถวเดียวบนทุกขนาดมือถือ/แท็บเล็ต */
+      .dashboard-timeline { display: flex !important; flex-wrap: nowrap !important; gap: 0; overflow: hidden; padding: 4px 0 8px; }
+      .dashboard-timeline::before { display: none !important; }
+      .timeline-item { flex: 1 1 0 !important; min-width: 0; padding: 0 2px; overflow: hidden; }
+      .timeline-content { overflow: hidden; }
+      .timeline-label { font-size: clamp(9px, 2.5vw, 13px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .timeline-value { font-size: clamp(11px, 3.5vw, 19px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .timeline-sub { display: none !important; }
       .dashboard-grid { display: flex; flex-direction: column; gap: 16px; height: auto; min-height: 0; }
       .dash-table-wrap { max-height: 70vh; max-height: 70dvh; }
       .table-wrap:not(.dash-table-wrap) { overflow-x: auto; }
@@ -286,10 +294,13 @@
       .view-header h1 { font-size: 20px; }
       .fund-badges { gap: 10px; }
       .fund-badge { flex: 1 1 100%; flex-direction: row; align-items: center; padding: 14px 16px; }
-      .dashboard-timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 8px; padding: 4px 0 8px; }
+      .dashboard-timeline { display: flex; flex-wrap: nowrap; gap: 0; padding: 4px 0 8px; overflow: hidden; }
       .dashboard-timeline::before { display: none; }
-      .timeline-item { padding: 0; }
-      .timeline-value { font-size: 19px; }
+      .timeline-item { flex: 1 1 0; min-width: 0; padding: 0 2px; overflow: hidden; }
+      .timeline-content { overflow: hidden; }
+      .timeline-label { font-size: clamp(9px, 2.4vw, 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .timeline-value { font-size: clamp(11px, 3.4vw, 17px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .timeline-sub { display: none; }
       .top-control-bar { padding: 12px 14px; gap: 12px; }
       .top-control-left, .top-control-right { width: 100%; }
       .top-control-right { flex-direction: column; align-items: stretch; gap: 10px; }
@@ -303,7 +314,10 @@
       .modal-body { padding: 16px; }
       .modal-footer { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
       .modal-footer .btn { flex: 1 1 auto; }
-      th, td { padding: 9px 10px; }
+      th, td { padding: 7px 8px; font-size: 13px; }
+      /* ป้องกันข้อความใน td ตัดบรรทัดแนวตั้ง */
+      td { white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+      th { white-space: nowrap; }
     }
     @media (max-width: 380px) {
       .brand span { display: none; }
@@ -462,6 +476,9 @@
     body.color-mode .smooth-loading-overlay { background: rgba(255, 255, 255, 0.6); }
     body.color-mode .spinner { border-color: rgba(109, 74, 255, 0.2); border-top-color: #6d4aff; }
 
+    /* ตั้งค่า ปุ่มบนบาร์ */
+    .btn-settings-top.active-settings { background: color-mix(in srgb, var(--primary) 18%, var(--bg-input)); color: var(--primary); }
+
     /* ===== แสดงเฉพาะเมนูที่เลือกเท่านั้น (บังคับ) ===== */
     .container > .view:not(.is-active) { display: none !important; }
 
@@ -489,10 +506,13 @@
       #view-dashboard .fund-badge { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: calc(14 * var(--u)); padding: calc(16 * var(--u)) calc(20 * var(--u)); }
       #view-dashboard .badge-icon { width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
       #view-dashboard .badge-value { font-size: calc(22 * var(--u)); }
-      #view-dashboard .dashboard-timeline { display: flex; padding: 0 calc(20 * var(--u)); }
+      #view-dashboard .dashboard-timeline { display: flex; flex-wrap: nowrap; overflow: hidden; padding: 4px calc(10 * var(--u)) 8px; }
       #view-dashboard .dashboard-timeline::before { display: block; }
-      #view-dashboard .timeline-item { padding: 0 calc(10 * var(--u)); min-width: 0; }
-      #view-dashboard .timeline-value { font-size: calc(22 * var(--u)) !important; }
+      #view-dashboard .timeline-item { flex: 1 1 0; min-width: 0; padding: 0 calc(6 * var(--u)); overflow: hidden; }
+      #view-dashboard .timeline-content { overflow: hidden; }
+      #view-dashboard .timeline-label { font-size: calc(12 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #view-dashboard .timeline-value { font-size: calc(20 * var(--u)) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #view-dashboard .timeline-sub { display: none; }
       #view-dashboard .dashboard-grid > .card:first-child { padding: calc(16 * var(--u)) calc(20 * var(--u)); }
       #view-dashboard .card-header { margin-bottom: 0; }
       #view-dashboard .bank-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(16 * var(--u)); padding: calc(18 * var(--u)) calc(44 * var(--u)) 0; }
@@ -514,13 +534,43 @@
       #view-dashboard .badge-label { font-size: clamp(10px, 2.8vw, 13px); gap: 5px; white-space: nowrap; }
       #view-dashboard .badge-icon { width: 22px; height: 22px; font-size: 13px; border-radius: 6px; }
       #view-dashboard .badge-value { font-size: clamp(12px, 3.8vw, 18px); }
-      #view-dashboard .dashboard-timeline { display: flex; gap: 0; padding: 0; }
+
+      /* timeline: บังคับให้อยู่แถวเดียว ไม่ตัดบรรทัด ปรับ font ตามจอ */
+      #view-dashboard .dashboard-timeline {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0;
+        padding: 0;
+        width: 100%;
+        overflow: hidden;
+      }
       #view-dashboard .dashboard-timeline::before { display: block; top: 9px; left: 12.5%; right: 12.5%; }
-      #view-dashboard .timeline-item { padding: 0 2px; min-width: 0; }
+      #view-dashboard .timeline-item {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0 1px;
+        overflow: hidden;
+      }
+      #view-dashboard .timeline-content {
+        overflow: hidden;
+      }
       #view-dashboard .timeline-dot { width: 10px; height: 10px; margin: 4px 0; }
-      #view-dashboard .timeline-label { font-size: clamp(9.5px, 2.6vw, 12px); line-height: 1.35; margin-bottom: 1px; }
-      #view-dashboard .timeline-value { font-size: clamp(11.5px, 3.5vw, 17px) !important; }
-      #view-dashboard .timeline-sub { font-size: clamp(9px, 2.4vw, 11px); line-height: 1.35; margin-top: 0; }
+      #view-dashboard .timeline-label {
+        font-size: clamp(8px, 2.3vw, 11.5px);
+        line-height: 1.3;
+        margin-bottom: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #view-dashboard .timeline-value {
+        font-size: clamp(10px, 3.2vw, 15px) !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #view-dashboard .timeline-sub { display: none; }
+
       #view-dashboard .dashboard-grid { gap: 10px; }
       #view-dashboard .dashboard-grid > .card:first-child { padding: 8px; }
       #view-dashboard .card-header { margin-bottom: 0; gap: 4px; }
@@ -544,7 +594,7 @@
       #view-dashboard .badge-icon { width: 18px; height: 18px; font-size: 11px; }
       #view-dashboard .timeline-dot { margin: 2px 0 1px; }
       #view-dashboard .dashboard-timeline::before { top: 7px; }
-      #view-dashboard .timeline-label, #view-dashboard .timeline-sub { line-height: 1.2; }
+      #view-dashboard .timeline-label { line-height: 1.2; }
       #view-dashboard .dashboard-grid > .card:first-child { padding: 5px 6px 6px; }
       #view-dashboard .bank-card-grid { gap: 4px; padding-top: 3px; }
       #view-dashboard .bank-card-grid > .bank-card { padding: 3px 2px; }
@@ -553,11 +603,104 @@
       #view-dashboard .bank-card-acc, #view-dashboard .bank-card-amount { line-height: 1.3; }
       #view-dashboard .bank-card-grid > .bank-card.total { padding: 5px 10px; }
     }
+  
+    /* ===================================================================
+       แท็บ Blockchain: แผนผังเส้นทางเงินแบบรากไม้
+       =================================================================== */
+    :root { --bc-loan: #f59e0b; }
+    body.light-mode { --bc-loan: #d97706; }
+    body.color-mode { --bc-loan: #f97316; }
+    .nav-tabs button[data-tab="blockchain"] { --tc: #14b8a6; }
+
+    .bc-filter { align-items: flex-end; }
+    .bc-filter .bc-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .bc-totals { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; font-weight: 700; }
+    .bc-chip { padding: 5px 12px; border-radius: 999px; background: var(--bg-input); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bc-chip.in { color: var(--pos); } .bc-chip.out { color: var(--neg); } .bc-chip.loan { color: var(--bc-loan); }
+
+    .bc-wrap { position: relative; flex: 1; min-height: 420px; border: 1px solid var(--glass-border); border-radius: 12px; background-color: var(--bg-card); background-image: radial-gradient(var(--glass-border-light) 1px, transparent 1px); background-size: 22px 22px; overflow: hidden; box-shadow: var(--shadow); }
+    body.color-mode .bc-wrap { border-color: transparent; box-shadow: 0 8px 24px rgba(109, 74, 255, 0.10); }
+    .bc-svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; display: block; }
+    .bc-svg:active { cursor: grabbing; }
+    .bc-svg text { font-family: inherit; pointer-events: none; }
+
+    .bc-e { fill: none; stroke-linecap: round; }
+    .bc-e.base { stroke-opacity: 0.4; }
+    .bc-e-struct { stroke: var(--primary); stroke-opacity: 0.3; }
+    .bc-e-in { stroke: var(--pos); } .bc-e-out { stroke: var(--neg); } .bc-e-loan { stroke: var(--bc-loan); }
+    .bc-flow { stroke-opacity: 0.95; stroke-dasharray: 4 18; animation: bcflow 1.7s linear infinite; }
+    @keyframes bcflow { to { stroke-dashoffset: -22; } }
+    .bc-dash { stroke-opacity: 0.85 !important; stroke-dasharray: 7 5; animation: bcdash 1s linear infinite; }
+    @keyframes bcdash { to { stroke-dashoffset: -12; } }
+    .bc-static .bc-flow, .bc-static .bc-dash { animation: none; }
+    .bc-eg, .bc-eg * { pointer-events: none; }
+    .bc-arc { cursor: pointer; }
+    .bc-arc-t { font-size: 11.5px; font-weight: 700; fill: var(--bc-loan); paint-order: stroke; stroke: var(--bg-card-solid); stroke-width: 3.5px; stroke-linejoin: round; }
+
+    .bc-n { cursor: pointer; transition: opacity 0.15s; }
+    .bc-n rect.bg { fill: var(--bg-card-solid); stroke-width: 1.5; }
+    .bc-n-school rect.bg { stroke: var(--primary); stroke-width: 2.4; }
+    .bc-n-bank rect.bg { stroke: var(--accent-purple); stroke-width: 2; }
+    .bc-n-reg rect.bg { stroke: var(--primary); }
+    .bc-n-in rect.bg { stroke: var(--pos); }
+    .bc-n-out rect.bg { stroke: var(--neg); }
+    .bc-n-loan rect.bg { stroke: var(--bc-loan); }
+    .bc-n-more rect.bg, .bc-n-less rect.bg { stroke: var(--text-muted); stroke-dasharray: 4 3; }
+    .bc-n .t1 { fill: var(--text-dark); font-weight: 600; font-size: 12.5px; }
+    .bc-n .t2 { fill: var(--text-light); font-size: 11px; }
+    .bc-n .amt-in { fill: var(--pos); } .bc-n .amt-out { fill: var(--neg); } .bc-n .amt-loan { fill: var(--bc-loan); }
+    .bc-n.sel rect.bg { stroke-width: 3.2; }
+    .bc-n.sel { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--primary) 70%, transparent)); }
+    .bc-dim { opacity: 0.12; }
+    .bc-tg circle { fill: var(--bg-card-solid); stroke: var(--text-light); stroke-width: 1.5; }
+    .bc-tg circle.hit { fill: transparent; stroke: none; }
+    .bc-tg text { font-size: 11px; font-weight: 700; fill: var(--text-dark); }
+    @media (hover: hover) { .bc-n:hover rect.bg { stroke-width: 2.6; } .bc-tg:hover circle:not(.hit) { stroke: var(--primary); } }
+
+    .bc-legend { position: absolute; left: 10px; top: 10px; z-index: 4; display: flex; gap: 6px 14px; flex-wrap: wrap; max-width: calc(100% - 70px); padding: 6px 12px; background: color-mix(in srgb, var(--bg-card-solid) 90%, transparent); border: 1px solid var(--glass-border); border-radius: 10px; font-size: 12px; color: var(--text-light); pointer-events: none; }
+    .bc-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 3px; vertical-align: middle; margin-inline-end: 6px; }
+    .bc-zoom { position: absolute; top: 10px; right: 10px; z-index: 4; display: flex; flex-direction: column; gap: 6px; }
+    .bc-zoom button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--glass-border-light); background: var(--bg-card-solid); color: var(--text-dark); font-size: 19px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+    .bc-zoom svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .bc-info { position: absolute; left: 10px; right: 10px; bottom: 10px; max-width: 520px; z-index: 5; background: var(--bg-card-solid); border: 1px solid var(--glass-border-light); border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3); }
+    .bc-info[hidden], .bc-empty[hidden] { display: none; }
+    .bc-info-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .bc-info-title { font-size: 15px; font-weight: 700; color: var(--text-dark); word-break: break-word; }
+    .bc-info-kind { font-size: 12px; color: var(--text-light); margin-bottom: 2px; }
+    .bc-info-nums { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0; font-size: 13px; color: var(--text-light); }
+    .bc-info-nums b { font-variant-numeric: tabular-nums; font-size: 14px; }
+    .bc-info-act { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bc-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 15px; pointer-events: none; }
+    .bc-hint { font-size: 12px; color: var(--text-muted); margin-top: 8px; flex-shrink: 0; }
+
+    @media (max-width: 1024px) {
+      .bc-wrap { flex: none; height: calc(100vh - 340px); height: calc(100dvh - 340px); min-height: 440px; }
+    }
+    @media (max-width: 768px) {
+      .bc-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+      .bc-filter .form-group { min-width: 0; }
+      .bc-filter .bc-wide { grid-column: 1 / -1; }
+      .bc-filter .bc-btns { grid-column: 1 / -1; margin-left: 0; }
+      .bc-filter .bc-btns .btn { flex: 1 1 auto; }
+      .bc-info { max-width: none; }
+    }
+
+    .bc-det { margin-bottom: 0; flex-shrink: 0; }
+    .bc-det > summary { display: none; list-style: none; cursor: pointer; padding: 11px 16px; margin-bottom: 10px; background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; font-weight: 600; font-size: 14px; color: var(--text-dark); }
+    .bc-det > summary::-webkit-details-marker { display: none; }
+    .bc-det > summary::after { content: '▾'; float: right; color: var(--text-light); }
+    .bc-det[open] > summary::after { content: '▴'; }
+    @media (max-width: 768px) {
+      .bc-det > summary { display: block; }
+      #view-blockchain .view-desc, #view-blockchain .bc-hint { display: none; }
+      #view-blockchain .view-header { margin-bottom: 8px; }
+      .bc-wrap { height: calc(100vh - 270px); height: calc(100dvh - 270px); min-height: 400px; }
+    }
   </style>
 </head>
 <body>
 <script>try{var t=localStorage.getItem('appTheme');if(t==='light')document.body.classList.add('light-mode');else if(t==='color')document.body.classList.add('color-mode');}catch(e){}</script>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-pdf" viewBox="0 0 24 24"><path d="M5 10V4a2 2 0 0 1 2-2h8l5 5v3M15 2v5h5M5 19v1a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1"/><text x="12" y="17.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.6" font-weight="700" fill="currentColor" stroke="none">PDF</text></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="9" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 5.5-5.5h2a5.5 5.5 0 0 1 5.5 5.5v1"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20v-1a5.5 5.5 0 0 0-3.5-5.1"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M9 2v20M13 8h4M13 12h4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 16v-5M13 16V7M18 16v-3"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol><symbol id="i-dashboard-f" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="9" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="5" rx="2" fill="currentColor"/><rect x="13" y="10" width="8" height="11" rx="2" fill="currentColor"/><rect x="3" y="14" width="8" height="7" rx="2" fill="currentColor"/></symbol><symbol id="i-settings-f" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" stroke-width="2.2"/><circle cx="15" cy="6" r="2.7" fill="currentColor"/><circle cx="9" cy="12" r="2.7" fill="currentColor"/><circle cx="17" cy="18" r="2.7" fill="currentColor"/></symbol><symbol id="i-users-f" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.8" fill="currentColor"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 5.5-5.5h2a5.5 5.5 0 0 1 5.5 5.5v1z" fill="currentColor"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20v-1a5.5 5.5 0 0 0-3.5-5.1"/></symbol><symbol id="i-edit-f" viewBox="0 0 24 24"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" fill="currentColor"/><path d="M12 20h9"/></symbol><symbol id="i-book-f" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" fill="currentColor"/><path d="M9 7h7M9 11h5" style="stroke:var(--ic-cut,#fff)"/></symbol><symbol id="i-book-open-f" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" fill="currentColor"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" fill="currentColor"/></symbol><symbol id="i-trend-f" viewBox="0 0 24 24"><path d="M2 20v-3l6.5-6.5 5 5L22 7v13z" fill="currentColor" stroke="none"/><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-bell-f" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" fill="currentColor"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1.1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1.1" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20 1.7 1.7 0 0 0 1.3-2.8 1.7 1.7 0 0 1 1.3-2.8H17a5 5 0 0 0 5-5C22 6 17.5 2 12 2z"/></symbol><symbol id="i-loader" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-pdf" viewBox="0 0 24 24"><path d="M5 10V4a2 2 0 0 1 2-2h8l5 5v3M15 2v5h5M5 19v1a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1"/><text x="12" y="17.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.6" font-weight="700" fill="currentColor" stroke="none">PDF</text></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="9" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 5.5-5.5h2a5.5 5.5 0 0 1 5.5 5.5v1"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20v-1a5.5 5.5 0 0 0-3.5-5.1"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M9 2v20M13 8h4M13 12h4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 16v-5M13 16V7M18 16v-3"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol><symbol id="i-dashboard-f" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="9" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="5" rx="2" fill="currentColor"/><rect x="13" y="10" width="8" height="11" rx="2" fill="currentColor"/><rect x="3" y="14" width="8" height="7" rx="2" fill="currentColor"/></symbol><symbol id="i-settings-f" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" stroke-width="2.2"/><circle cx="15" cy="6" r="2.7" fill="currentColor"/><circle cx="9" cy="12" r="2.7" fill="currentColor"/><circle cx="17" cy="18" r="2.7" fill="currentColor"/></symbol><symbol id="i-users-f" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.8" fill="currentColor"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 5.5-5.5h2a5.5 5.5 0 0 1 5.5 5.5v1z" fill="currentColor"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20v-1a5.5 5.5 0 0 0-3.5-5.1"/></symbol><symbol id="i-edit-f" viewBox="0 0 24 24"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" fill="currentColor"/><path d="M12 20h9"/></symbol><symbol id="i-book-f" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" fill="currentColor"/><path d="M9 7h7M9 11h5" style="stroke:var(--ic-cut,#fff)"/></symbol><symbol id="i-book-open-f" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" fill="currentColor"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" fill="currentColor"/></symbol><symbol id="i-trend-f" viewBox="0 0 24 24"><path d="M2 20v-3l6.5-6.5 5 5L22 7v13z" fill="currentColor" stroke="none"/><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-bell-f" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" fill="currentColor"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1.1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1.1" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20 1.7 1.7 0 0 0 1.3-2.8 1.7 1.7 0 0 1 1.3-2.8H17a5 5 0 0 0 5-5C22 6 17.5 2 12 2z"/></symbol><symbol id="i-loader" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></symbol><symbol id="i-blockchain" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.6"/><circle cx="19" cy="5" r="2.6"/><circle cx="19" cy="19" r="2.6"/><path d="M7.6 12c4.2 0 4.6-7 8.8-7M7.6 12c4.2 0 4.6 7 8.8 7"/></symbol><symbol id="i-blockchain-f" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3" fill="currentColor"/><circle cx="19" cy="5" r="3" fill="currentColor"/><circle cx="19" cy="19" r="3" fill="currentColor"/><path d="M7.6 12c4.2 0 4.6-7 8.8-7M7.6 12c4.2 0 4.6 7 8.8 7"/></symbol></defs></svg>
 
 <nav class="topbar" aria-label="เมนูหลัก">
   <div class="brand">
@@ -566,14 +709,15 @@
   </div>
   <div class="nav-tabs">
     <button data-tab="dashboard" class="active" title="แดชบอร์ด"><svg class=ic><use href=#i-dashboard></use></svg><svg class="ic icf"><use href=#i-dashboard-f></use></svg><span class="tl-full">แดชบอร์ด</span><span class="tl-short">ภาพรวม</span></button>
-    <button data-tab="settings" title="ตั้งค่า"><svg class=ic><use href=#i-settings></use></svg><svg class="ic icf"><use href=#i-settings-f></use></svg><span class="tl-full">ตั้งค่า</span><span class="tl-short">ตั้งค่า</span></button>
     <button data-tab="payee" title="ข้อมูลคู่จ่าย"><svg class=ic><use href=#i-users></use></svg><svg class="ic icf"><use href=#i-users-f></use></svg><span class="tl-full">ข้อมูลคู่จ่าย</span><span class="tl-short">คู่จ่าย</span></button>
     <button data-tab="entry" title="บันทึกรายการ"><svg class=ic><use href=#i-edit></use></svg><svg class="ic icf"><use href=#i-edit-f></use></svg><span class="tl-full">บันทึกรายการ</span><span class="tl-short">บันทึก</span></button>
     <button data-tab="ledger" title="ทะเบียนคุม"><svg class=ic><use href=#i-book></use></svg><svg class="ic icf"><use href=#i-book-f></use></svg><span class="tl-full">ทะเบียนคุม</span><span class="tl-short">ทะเบียน</span></button>
     <button data-tab="cashbook" title="สมุดเงินสด"><svg class=ic><use href=#i-book-open></use></svg><svg class="ic icf"><use href=#i-book-open-f></use></svg><span class="tl-full">สมุดเงินสด</span><span class="tl-short">เงินสด</span></button>
     <button data-tab="daily" title="เงินคงเหลือประจำวัน"><svg class=ic><use href=#i-trend></use></svg><svg class="ic icf"><use href=#i-trend-f></use></svg><span class="tl-full">เงินคงเหลือประจำวัน</span><span class="tl-short">คงเหลือ</span></button>
+    <button data-tab="blockchain" title="Blockchain เส้นทางเงิน"><svg class=ic><use href=#i-blockchain></use></svg><svg class="ic icf"><use href=#i-blockchain-f></use></svg><span class="tl-full">Blockchain</span><span class="tl-short">Chain</span></button>
   </div>
   <div class="top-actions">
+    <button class="btn-icon btn-settings-top" data-tab="settings" onclick="App.go('settings')" title="ตั้งค่า" aria-label="ตั้งค่า"><svg class=ic><use href=#i-settings></use></svg></button>
     <button class="btn-icon" id="btn-theme" onclick="App.toggleTheme()" title="สลับโหมด สว่าง/มืด" aria-label="สลับโหมด สว่าง/มืด"><svg class=ic><use href=#i-moon></use></svg></button>
     <button class="btn-icon btn-bell" id="btn-bell" onclick="App.showTodayNotification()" title="แจ้งเตือนล่าสุด" aria-label="แจ้งเตือนล่าสุด"><svg class=ic><use href=#i-bell></use></svg><svg class="ic icf"><use href=#i-bell-f></use></svg><span class="bell-badge" id="bell-badge" style="display:none">0</span></button>
     <button class="btn-icon" onclick="App.refresh()" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล"><svg class=ic><use href=#i-refresh></use></svg></button>
@@ -588,6 +732,7 @@
   <section id="view-ledger" class="view" style="display:none"></section>
   <section id="view-cashbook" class="view" style="display:none"></section>
   <section id="view-daily" class="view" style="display:none"></section>
+  <section id="view-blockchain" class="view" style="display:none"></section>
 </main>
 
 <div id="modal" class="modal" style="display:none">
@@ -649,7 +794,7 @@ const App = {
       const v = document.getElementById('view-' + App.current);
       if (!v) return;
       if (m) { v.style.display = 'block'; v.style.height = ''; v.style.overflow = ''; v.style.flexDirection = ''; }
-      else if (['dashboard', 'daily'].includes(App.current)) { v.style.display = 'flex'; v.style.flexDirection = 'column'; v.style.height = '100%'; v.style.overflow = 'auto'; }
+      else if (['dashboard', 'daily', 'blockchain'].includes(App.current)) { v.style.display = 'flex'; v.style.flexDirection = 'column'; v.style.height = '100%'; v.style.overflow = 'auto'; }
       else { v.style.display = 'block'; v.style.height = 'auto'; v.style.overflow = 'auto'; }
     });
     App.go('dashboard');
@@ -668,7 +813,7 @@ const App = {
       if (window.visualViewport && window.visualViewport.scale > 1.05) return;   // กำลังซูมอยู่ ให้เลื่อนดูได้
       const t = e.touches[0];
       if (t.clientX < 20 || t.clientX > window.innerWidth - 20) return;          // ขอบจอ = ท่าย้อนกลับของเบราว์เซอร์
-      if (e.target.closest('input, textarea, select')) return;                   // กำลังพิมพ์/เลือกข้อมูล
+      if (e.target.closest('input, textarea, select, .bc-wrap')) return;                   // กำลังพิมพ์/เลือกข้อมูล
       // ถ้าอยู่บนตารางที่เลื่อนซ้ายขวาได้ ให้ตารางเลื่อนก่อน จนสุดขอบจึงเปลี่ยนเมนู
       let blockPrev = false, blockNext = false;
       for (let n = e.target; n && n !== area; n = n.parentElement) {
@@ -748,12 +893,14 @@ const App = {
     App.current = tab;
     window.scrollTo(0, 0);
     document.querySelectorAll('.nav-tabs button').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    const settingsTopBtn = document.querySelector('.btn-settings-top');
+    if (settingsTopBtn) settingsTopBtn.classList.toggle('active-settings', tab === 'settings');
     document.querySelectorAll('.view').forEach(v => { v.style.display = 'none'; v.classList.remove('is-active', 'swipe-next', 'swipe-prev'); });
     
     const viewEl = document.getElementById('view-' + tab);
     viewEl.classList.add('is-active');
     if (window.innerWidth > 1024) {
-      if (['dashboard', 'daily'].includes(tab)) {
+      if (['dashboard', 'daily', 'blockchain'].includes(tab)) {
         viewEl.style.display = 'flex'; 
         viewEl.style.flexDirection = 'column'; 
         viewEl.style.height = '100%'; 
@@ -774,7 +921,8 @@ const App = {
       entry: App.loadEntry, 
       ledger: App.loadLedger, 
       cashbook: App.loadCashbook, 
-      daily: App.loadDaily 
+      daily: App.loadDaily,
+      blockchain: App.loadBlockchain 
     };
     try { 
       // ใช้แคช: ถ้าหน้านี้โหลดแล้วและข้อมูลไม่เปลี่ยน แสดงของเดิมทันที ไม่โหลดซ้ำ
@@ -1168,9 +1316,8 @@ const App = {
         <div class="timeline-item">
           <div class="timeline-dot"></div>
           <div class="timeline-content">
-            <div class="timeline-label">เงินคงเหลือรวม (รายงานประจำวัน)</div>
+            <div class="timeline-label">เงินคงเหลือรวม</div>
             <div class="timeline-value">฿${App.fmt(data.dailyTotal)}</div>
-            <div class="timeline-sub">ณ วันที่ ${App.esc(data.dateThai)}</div>
           </div>
         </div>
         <div class="timeline-item">
@@ -1178,7 +1325,6 @@ const App = {
           <div class="timeline-content">
             <div class="timeline-label">ยอดรวมทุกทะเบียน</div>
             <div class="timeline-value">฿${App.fmt(data.summaryTotal)}</div>
-            <div class="timeline-sub">${summaryRows.length} ทะเบียนที่ใช้งาน</div>
           </div>
         </div>
         <div class="timeline-item">
@@ -1186,7 +1332,6 @@ const App = {
           <div class="timeline-content">
             <div class="timeline-label">จำนวนบัญชีที่ใช้งาน</div>
             <div class="timeline-value">${dailyLines.length}</div>
-            <div class="timeline-sub">บัญชีในรายงานประจำวัน</div>
           </div>
         </div>
         <div class="timeline-item">
@@ -1194,7 +1339,6 @@ const App = {
           <div class="timeline-content">
             <div class="timeline-label">วันที่บันทึกล่าสุด</div>
             <div class="timeline-value" style="font-size:20px">${App.esc(data.date)}</div>
-            <div class="timeline-sub">วันที่เคลื่อนไหวล่าสุด</div>
           </div>
         </div>
       </div>
@@ -2511,6 +2655,549 @@ const App = {
     });
   }
 };
+
+
+/* ===================================================================
+   แท็บ Blockchain: แผนผังเส้นทางเงินแบบรากไม้ (SVG ล้วน ใช้ข้อมูลที่โหลดอยู่แล้ว)
+   =================================================================== */
+(function () {
+  const LIM = 6, PAD = 28, TG = 11;
+  const NW = { school: 184, bank: 216, reg: 246, leaf: 260 };
+  const NH = { school: 48, bank: 48, reg: 44, leaf: 27 };
+  const FONT1 = '600 12.5px Sarabun, "Noto Sans Thai", sans-serif';
+  const FONT2 = '400 11px Sarabun, "Noto Sans Thai", sans-serif';
+  const SEP = '\u0001';
+  const num = v => Number(v) || 0;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fmt = n => App.fmt(n);
+  const esc = s => App.esc(s);
+  let mctx = null;
+  const measure = (t, f) => {
+    if (!mctx) mctx = document.createElement('canvas').getContext('2d');
+    mctx.font = f;
+    return mctx.measureText(String(t)).width * 1.05;
+  };
+  const fitText = (t, maxW, f) => {
+    t = String(t == null ? '' : t);
+    if (maxW < 14) return '';
+    if (measure(t, f) <= maxW) return t;
+    let s = t;
+    while (s.length > 1 && measure(s + '…', f) > maxW) s = s.slice(0, -1);
+    return s + '…';
+  };
+  const kindOf = n => {
+    if (n.type === 'in' || ((n.type === 'more' || n.type === 'less') && n.dir === 'in')) return 'in';
+    if (n.type === 'out' || ((n.type === 'more' || n.type === 'less') && n.dir === 'out')) return 'out';
+    if (n.type === 'loan') return 'loan';
+    return 'struct';
+  };
+  const reversed = n => kindOf(n) === 'in' || (n.type === 'loan' && n.dir === 'in');
+
+  App.bc = {
+    bank: 'ALL', group: 'item', fund: 'ทั้งหมด', from: '', to: '',
+    collapsed: new Set(), more: new Set(), sel: null, touched: false,
+    view: { x: 0, y: 0, k: 1 }, map: {}, graph: null
+  };
+
+  /* ---------- โหลดข้อมูล ---------- */
+  App.loadBlockchain = async function () {
+    const el = document.getElementById('view-blockchain');
+    if (!el.innerHTML.trim()) el.innerHTML = '<div class="loading" style="text-align:center; padding:50px;"><div class="spinner"></div><br>กำลังโหลด...</div>';
+    try {
+      const [entries, settings, opts, dash] = await Promise.all([
+        App.tabData['entries'] ? Promise.resolve(App.tabData['entries']) : App.call('getEntries'),
+        App.tabData['settings'] ? Promise.resolve(App.tabData['settings']) : App.call('getSettings'),
+        App.entryOptions ? Promise.resolve(App.entryOptions) : App.call('getEntryFormOptions'),
+        (App.tabData['dashboard'] && App.tabData['dashboard'].data) ? Promise.resolve(App.tabData['dashboard'].data) : App.call('getDashboard').catch(() => null)
+      ]);
+      App.tabData['entries'] = entries; App.tabData['settings'] = settings; App.entryOptions = opts; App.bcDash = dash;
+      App.bc.sel = null;
+      App.renderBlockchain();
+    } catch (err) {
+      el.innerHTML = '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>' + App.esc(err.message) + '</div>';
+      App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error');
+    }
+  };
+
+  /* ---------- โครงหน้า ---------- */
+  App.renderBlockchain = function () {
+    const el = document.getElementById('view-blockchain'), S = App.bc;
+    const banks = (App.entryOptions && App.entryOptions.banks) || [];
+    if (S.bank !== 'ALL' && !banks.some(b => String(b.num) === String(S.bank))) S.bank = 'ALL';
+    let h = '<div class="view-header"><div><h1>Blockchain · เส้นทางเงิน</h1><p class="view-desc">เห็นว่าแต่ละบัญชีมีเส้นสายไปทะเบียนใด และแต่ละทะเบียนรับเงินจากอะไร ใช้เงินไปกับอะไร</p></div><div class="bc-totals" id="bc-totals"></div></div>';
+    h += '<details class="bc-det"' + (window.innerWidth > 768 ? ' open' : '') + '><summary>ตัวกรองและตัวเลือกการแสดงผล</summary>';
+    h += '<div class="filter-bar bc-filter">';
+    h += '<div class="form-group bc-wide"><label>บัญชีที่เป็นราก</label><select class="form-control" id="bc-bank" onchange="App.bcApply()"><option value="ALL"' + (S.bank === 'ALL' ? ' selected' : '') + '>ทั้งโรงเรียน (ทุกบัญชี)</option>';
+    banks.forEach(b => { h += '<option value="' + esc(b.num) + '"' + (String(S.bank) === String(b.num) ? ' selected' : '') + '>' + esc(b.name) + '</option>'; });
+    h += '</select></div>';
+    h += '<div class="form-group"><label>จัดกลุ่มปลายกิ่งตาม</label><select class="form-control" id="bc-group" onchange="App.bcApply()">';
+    [['item', 'ชื่อรายการ'], ['kind', 'ชนิดรายการ'], ['payee', 'คู่จ่าย'], ['type', 'ประเภทเอกสาร']].forEach(([v, t]) => { h += '<option value="' + v + '"' + (S.group === v ? ' selected' : '') + '>' + t + '</option>'; });
+    h += '</select></div>';
+    h += '<div class="form-group"><label>ประเภทเงิน</label><select class="form-control" id="bc-fund" onchange="App.bcApply()">';
+    ['ทั้งหมด', 'งบประมาณ', 'นอกงบประมาณ'].forEach(v => { h += '<option' + (S.fund === v ? ' selected' : '') + '>' + v + '</option>'; });
+    h += '</select></div>';
+    h += '<div class="form-group"><label>ตั้งแต่วันที่</label><input type="date" class="form-control" id="bc-from" value="' + esc(S.from) + '" onchange="App.bcApply()"></div>';
+    h += '<div class="form-group"><label>ถึงวันที่</label><input type="date" class="form-control" id="bc-to" value="' + esc(S.to) + '" onchange="App.bcApply()"></div>';
+    h += '<div class="bc-btns"><button class="btn btn-secondary btn-sm" onclick="App.bcCollapseAll(true)">ย่อกิ่ง</button><button class="btn btn-secondary btn-sm" onclick="App.bcCollapseAll(false)">ขยายทั้งหมด</button><button class="btn btn-secondary btn-sm" onclick="App.bcReset()">ล้างตัวกรอง</button></div>';
+    h += '</div></details>';
+    h += '<div class="bc-wrap" id="bc-wrap"><svg id="bc-svg" class="bc-svg" xmlns="http://www.w3.org/2000/svg"><defs>'
+      + ['in:pos', 'out:neg', 'loan:bc-loan'].map(s => { const [k, c] = s.split(':'); return '<marker id="bc-ar-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--' + c + ')"/></marker>'; }).join('')
+      + '</defs><g id="bc-world"></g></svg>'
+      + '<div class="bc-legend"><span><i style="background:var(--pos)"></i>เงินรับเข้า</span><span><i style="background:var(--neg)"></i>เงินจ่ายออก</span><span><i style="background:var(--bc-loan)"></i>ยืม / คืน</span><span><i style="background:var(--primary)"></i>บัญชี → ทะเบียน</span></div>'
+      + '<div class="bc-zoom"><button onclick="App.bcZoom(1.3)" aria-label="ขยาย">+</button><button onclick="App.bcZoom(1/1.3)" aria-label="ย่อ">−</button><button onclick="App.bcFit(true)" aria-label="พอดีจอ"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>'
+      + '<div class="bc-info" id="bc-info" hidden></div><div class="bc-empty" id="bc-empty" hidden>ไม่พบข้อมูลตามเงื่อนไข</div></div>'
+      + '<div class="bc-hint">แตะ/คลิกที่กล่องเพื่อดูรายละเอียดและไฮไลต์เส้นทาง · แตะวงกลม +/− เพื่อขยาย/ย่อกิ่ง · ลากเพื่อเลื่อน · บีบนิ้วหรือเลื่อนลูกกลิ้งเพื่อซูม</div>';
+    el.innerHTML = h;
+    App.bcBind();
+    App.bcDraw(false);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (App.current === 'blockchain' && document.getElementById('bc-world')) App.bcDraw(true); });
+  };
+
+  App.bcApply = function () {
+    const S = App.bc, v = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+    S.bank = v('bc-bank') || 'ALL'; S.group = v('bc-group') || 'item'; S.fund = v('bc-fund') || 'ทั้งหมด';
+    S.from = v('bc-from'); S.to = v('bc-to'); S.sel = null;
+    App.bcDraw(false);
+  };
+  App.bcReset = function () {
+    const S = App.bc;
+    Object.assign(S, { bank: 'ALL', group: 'item', fund: 'ทั้งหมด', from: '', to: '', sel: null });
+    S.collapsed.clear(); S.more.clear();
+    App.renderBlockchain();
+  };
+  App.bcCollapseAll = function (on) {
+    const S = App.bc;
+    S.collapsed.clear();
+    if (on && S.graph) S.graph.all.forEach(n => { if (n.type === 'reg' && n.children.length) S.collapsed.add(n.id); });
+    S.sel = null;
+    App.bcDraw(false);
+  };
+  App.bcToggle = function (id) {
+    const S = App.bc;
+    if (S.collapsed.has(id)) S.collapsed.delete(id); else S.collapsed.add(id);
+    App.bcDraw(true);
+  };
+
+  /* ---------- สร้างโครงต้นไม้ ---------- */
+  App.bcBuild = function () {
+    const S = App.bc, rk = App.regKey;
+    const settings = App.tabData['settings'] || {};
+    const regsAll = settings.registers || [];
+    const banks = (App.entryOptions && App.entryOptions.banks) || [];
+    const all = (App.tabData['entries'] || []).filter(e => e.date);
+    const ents = all.filter(e => (!S.from || e.date >= S.from) && (!S.to || e.date <= S.to));
+    const bal = {};
+    ((App.bcDash && App.bcDash.summaryRows) || []).forEach(r => { bal[rk(r.name)] = num(r.balance); });
+    const gkey = e => {
+      const v = { item: e.item, kind: e.kind, payee: e.payee, type: e.type }[S.group];
+      const s = String(v == null ? '' : v).trim().replace(/\s+/g, ' ');
+      return s || '(ไม่ระบุ)';
+    };
+    const regKeys = new Set(regsAll.map(r => rk(r.name)));
+    const nameOf = {};
+    regsAll.forEach(r => { nameOf[rk(r.name)] = String(r.name).trim(); });
+    const byKey = {};
+    ents.forEach(e => { const k = rk(e.reg); (byKey[k] = byKey[k] || []).push(e); });
+    const map = {};
+    const mk = o => { map[o.id] = o; o.children = o.children || []; return o; };
+
+    const leaves = (parent, list) => {
+      const out = { in: [], out: [] };
+      ['in', 'out'].forEach(dir => {
+        const g = {};
+        list.forEach(e => {
+          const a = num(dir === 'in' ? e.inAmt : e.outAmt);
+          if (a <= 0) return;
+          const k = gkey(e);
+          const o = g[k] || (g[k] = { label: k, amount: 0, entries: [] });
+          o.amount += a; o.entries.push(e);
+        });
+        const arr = Object.values(g).sort((a, b) => b.amount - a.amount);
+        const mkey = parent.id + '#' + dir, open = S.more.has(mkey), cut = !open && arr.length > LIM + 1;
+        (cut ? arr.slice(0, LIM) : arr).forEach(o => out[dir].push(mk({ id: parent.id + '|' + dir + '|' + o.label, type: dir, label: o.label, amount: o.amount, entries: o.entries, parent, w: NW.leaf, h: NH.leaf })));
+        if (cut) {
+          const rest = arr.slice(LIM);
+          out[dir].push(mk({ id: mkey + ':more', type: 'more', dir, mkey, label: 'อื่นๆ ' + rest.length + ' รายการ', amount: rest.reduce((s, o) => s + o.amount, 0), entries: [].concat(...rest.map(o => o.entries)), parent, w: NW.leaf, h: NH.leaf }));
+        } else if (open && arr.length > LIM + 1) {
+          out[dir].push(mk({ id: mkey + ':less', type: 'less', dir, mkey, label: '▲ ย่อรายการ', amount: 0, entries: [], parent, w: NW.leaf, h: NH.leaf }));
+        }
+      });
+      return out;
+    };
+
+    // ทะเบียน
+    const regNodes = {};
+    regsAll.forEach(r => {
+      const k = rk(r.name);
+      if (!k) return;
+      const book = num(r.book), list = byKey[k] || [];
+      if (!(book > 0 || list.length)) return;
+      if (S.fund !== 'ทั้งหมด' && r.fund !== S.fund) return;
+      if (S.bank !== 'ALL' && book !== num(S.bank)) return;
+      const n = mk({ id: 'r:' + k, type: 'reg', key: k, label: String(r.name).trim(), code: r.code, fund: r.fund, book, w: NW.reg, h: NH.reg, entries: list, inAmt: 0, outAmt: 0, balance: bal[k] });
+      list.forEach(e => { n.inAmt += num(e.inAmt); n.outAmt += num(e.outAmt); });
+      const lv = leaves(n, list);
+      n._in = lv.in; n._out = lv.out; n._loan = [];
+      regNodes[k] = n;
+    });
+
+    // บัญชีธนาคาร
+    const mkBank = b => {
+      const nm = String(b.name || b.label || ''), parts = nm.split(' ');
+      let acc = '', title = nm;
+      if (parts.length > 1) { acc = parts.pop(); title = parts.join(' '); }
+      const own = ents.filter(e => { const k = rk(e.reg); return !regKeys.has(k) && (k === rk(b.name) || k === rk(b.label)); });
+      const n = mk({ id: 'b:' + b.num, type: 'bank', bankName: b.name, label: title, sub: acc, w: NW.bank, h: NH.bank, entries: own, inAmt: 0, outAmt: 0 });
+      n.regs = Object.values(regNodes).filter(r => r.book === num(b.num));
+      n.regs.forEach(r => { r.parent = n; });
+      if (S.fund === 'ทั้งหมด') { const lv = leaves(n, own); n._in = lv.in; n._out = lv.out; } else { n._in = []; n._out = []; }
+      return n;
+    };
+    const finishBank = n => {
+      n.children = [...n.regs, ...n._in, ...n._out];
+      n.inAmt = n.regs.reduce((s, r) => s + r.inAmt, 0) + n.entries.reduce((s, e) => s + num(e.inAmt), 0);
+      n.outAmt = n.regs.reduce((s, r) => s + r.outAmt, 0) + n.entries.reduce((s, e) => s + num(e.outAmt), 0);
+    };
+
+    let root = null;
+    if (S.bank === 'ALL') {
+      const bs = banks.map(mkBank);
+      const used = new Set(); bs.forEach(b => b.regs.forEach(r => used.add(r.id)));
+      const orphan = Object.values(regNodes).filter(r => !used.has(r.id));
+      if (orphan.length) {
+        const none = mk({ id: 'b:none', type: 'bank', label: 'ไม่ผูกบัญชีธนาคาร', sub: '', w: NW.bank, h: NH.bank, entries: [], inAmt: 0, outAmt: 0, regs: orphan, _in: [], _out: [] });
+        orphan.forEach(r => { r.parent = none; });
+        bs.push(none);
+      }
+      const kept = bs.filter(b => b.regs.length || b._in.length || b._out.length);
+      kept.forEach(finishBank);
+      root = mk({ id: 'school', type: 'school', label: (settings.basics && settings.basics.schoolName) || 'โรงเรียน', w: NW.school, h: NH.school, entries: [], children: kept });
+      kept.forEach(b => { b.parent = root; });
+      root.inAmt = kept.reduce((s, b) => s + b.inAmt, 0);
+      root.outAmt = kept.reduce((s, b) => s + b.outAmt, 0);
+    } else {
+      const bk = banks.find(x => String(x.num) === String(S.bank));
+      if (bk) { root = mkBank(bk); finishBank(root); }
+    }
+
+    // เงินยืม/คืน
+    const visReg = {};
+    const walk = n => { if (n.type === 'reg') visReg[n.key] = n; n.children.forEach(walk); };
+    if (root) { root.children.forEach(walk); if (root.type === 'reg') walk(root); }
+    const pend = {}, ppl = {};
+    const addTo = (o, k, v, e) => { const x = o[k] || (o[k] = { sum: 0, entries: [] }); x.sum += v; x.entries.push(e); };
+    all.filter(e => !S.to || e.date <= S.to).forEach(e => {
+      const er = rk(e.reg), lt = rk(e.lendTo), rt = rk(e.retTo);
+      if (num(e.lendAmt) > 0 && lt) addTo(regKeys.has(lt) ? pend : ppl, er + SEP + lt, num(e.lendAmt), e);
+      if (num(e.retAmt) > 0 && rt) { if (regKeys.has(rt)) addTo(pend, rt + SEP + er, -num(e.retAmt), e); else addTo(ppl, er + SEP + rt, -num(e.retAmt), e); }
+    });
+    const loanLeaf = (n, who, dir, o, prefix) => n._loan.push(mk({ id: n.id + '|loan|' + prefix + who, type: 'loan', dir, label: prefix + who + (dir === 'out' ? ' ยืม' : ''), amount: o.sum, entries: o.entries, parent: n, w: NW.leaf, h: NH.leaf }));
+    Object.keys(ppl).forEach(key => {
+      const [er, who] = key.split(SEP), n = visReg[er], o = ppl[key];
+      if (n && o.sum > 0.01) loanLeaf(n, who, 'out', o, 'ให้ ');
+    });
+    const arcs = [];
+    Object.keys(pend).forEach(key => {
+      const [L, B] = key.split(SEP), o = pend[key];
+      if (o.sum <= 0.01) return;
+      const nl = visReg[L], nb = visReg[B];
+      if (nl && nb) arcs.push({ from: nl, to: nb, amount: o.sum, entries: o.entries });
+      else {
+        if (nl) loanLeaf(nl, nameOf[B] || B, 'out', o, 'ให้ ');
+        if (nb) loanLeaf(nb, nameOf[L] || L, 'in', o, 'ยืมจาก ');
+      }
+    });
+    Object.values(visReg).forEach(n => { n.children = [...n._in, ...n._loan, ...n._out]; });
+
+    // จัดวาง
+    const list = [];
+    const gapFor = c => c.type === 'bank' ? 26 : c.type === 'reg' ? 14 : 6;
+    const place = (n, y, d) => {
+      n.depth = d; list.push(n);
+      const kids = S.collapsed.has(n.id) ? [] : n.children;
+      n.vis = kids;
+      if (!kids.length) { n.y = y; n.cy = y + n.h / 2; return y + n.h; }
+      let cur = y;
+      kids.forEach((c, i) => { if (i) cur += gapFor(c); cur = place(c, cur, d + 1); });
+      n.cy = (kids[0].cy + kids[kids.length - 1].cy) / 2;
+      n.y = n.cy - n.h / 2;
+      return Math.max(cur, n.y + n.h);
+    };
+    let W = 600, H = 200;
+    if (root) {
+      place(root, 0, 0);
+      const maxD = Math.max(...list.map(n => n.depth));
+      const colW = [], colGap = [];
+      for (let d = 0; d <= maxD; d++) {
+        const at = list.filter(n => n.depth === d);
+        colW[d] = Math.max(...at.map(n => n.w));
+        const t = at[0].type;
+        colGap[d] = d === 0 ? 0 : (t === 'bank' ? 76 : t === 'reg' ? 104 : 100);
+      }
+      const colX = [PAD];
+      for (let d = 1; d <= maxD; d++) {
+        const prevTg = list.some(n => n.depth === d - 1 && n.vis.length || n.depth === d - 1 && n.children.length) ? TG * 2 : 0;
+        colX[d] = colX[d - 1] + colW[d - 1] + prevTg + colGap[d];
+      }
+      const minY = Math.min(...list.map(n => n.y)), maxY = Math.max(...list.map(n => n.y + n.h));
+      list.forEach(n => { n.x = colX[n.depth]; n.y = n.y - minY + PAD; n.cy = n.y + n.h / 2; });
+      W = colX[maxD] + colW[maxD] + TG * 2 + PAD;
+      H = maxY - minY + PAD * 2;
+    }
+    const edges = [];
+    list.forEach(n => n.vis.forEach(c => edges.push({ a: n, b: c })));
+    S.map = map;
+    S.graph = { root, list, all: Object.values(map), edges, arcs, W, H };
+    return S.graph;
+  };
+
+  /* ---------- วาด ---------- */
+  App.bcDraw = function (keepView) {
+    const S = App.bc, world = document.getElementById('bc-world'), svg = document.getElementById('bc-svg');
+    if (!world || !svg) return;
+    const g = App.bcBuild();
+    const empty = !g.root || (g.list.length <= 1 && !g.root.children.length);
+    document.getElementById('bc-empty').hidden = !empty;
+    svg.classList.toggle('bc-static', g.edges.length > 160);
+    if (S.sel && !g.list.includes(S.map[S.sel])) S.sel = null;
+
+    const leafMax = Math.max(1, ...g.list.filter(n => kindOf(n) !== 'struct' && n.amount).map(n => n.amount), ...g.arcs.map(a => a.amount));
+    const volMax = Math.max(1, ...g.list.filter(n => n.type === 'reg' || n.type === 'bank').map(n => n.inAmt + n.outAmt));
+    const sw = (a, m) => (1.6 + 9.5 * Math.sqrt(Math.max(0, a) / m)).toFixed(2);
+
+    let eh = '';
+    g.edges.forEach(({ a, b }) => {
+      const hasTg = a.children.length > 0;
+      const x1 = a.x + a.w + (hasTg ? TG * 2 : 0), y1 = a.cy, x2 = b.x, y2 = b.cy;
+      const dx = Math.max(28, (x2 - x1) * 0.5);
+      const fwd = 'M' + x1 + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2;
+      const rev = 'M' + x2 + ',' + y2 + ' C' + (x2 - dx) + ',' + y2 + ' ' + (x1 + dx) + ',' + y1 + ' ' + x1 + ',' + y1;
+      const k = kindOf(b), d = reversed(b) ? rev : fwd;
+      const w = k === 'struct' ? sw(b.inAmt + b.outAmt, volMax) : sw(b.amount || 0, leafMax);
+      const mk = (k !== 'struct' && b.type !== 'less') ? ' marker-end="url(#bc-ar-' + k + ')"' : '';
+      eh += '<g class="bc-eg" data-a="' + esc(a.id) + '" data-b="' + esc(b.id) + '"><path class="bc-e base bc-e-' + k + '" d="' + d + '" stroke-width="' + w + '"' + mk + '/>';
+      if (k !== 'struct' && b.type !== 'less') eh += '<path class="bc-e bc-flow bc-e-' + k + '" d="' + d + '" stroke-width="' + Math.max(1.6, w * 0.55).toFixed(2) + '"/>';
+      eh += '</g>';
+    });
+
+    let ah = '';
+    g.arcs.forEach((ar, i) => {
+      const x = ar.from.x, y1 = ar.from.cy - 10, y2 = ar.to.cy + 10, d = Math.min(72, 28 + Math.abs(y2 - y1) * 0.05);
+      const p = 'M' + x + ',' + y1 + ' C' + (x - d) + ',' + y1 + ' ' + (x - d) + ',' + y2 + ' ' + x + ',' + y2;
+      ah += '<g class="bc-arc" data-arc="' + i + '" data-a="' + esc(ar.from.id) + '" data-b="' + esc(ar.to.id) + '"><title>' + esc(ar.from.label + ' ให้ ' + ar.to.label + ' ยืม ค้างคืน ' + fmt(ar.amount)) + '</title>'
+        + '<path class="bc-e base bc-e-loan bc-dash" d="' + p + '" stroke-width="' + sw(ar.amount, leafMax) + '" marker-end="url(#bc-ar-loan)"/>'
+        + '<path d="' + p + '" fill="none" stroke="transparent" stroke-width="18"/>'
+        + '<text class="bc-arc-t" x="' + (x - d * 0.75 - 8) + '" y="' + ((y1 + y2) / 2 + 4) + '" text-anchor="end">' + fmt(ar.amount) + '</text></g>';
+    });
+
+    let nh = '';
+    g.list.forEach(n => {
+      const col = S.collapsed.has(n.id), k = kindOf(n);
+      let inner = '';
+      const rect = '<rect class="bg" width="' + n.w + '" height="' + n.h + '" rx="' + (n.type === 'reg' || n.type === 'bank' || n.type === 'school' ? 11 : n.h / 2) + '"/>';
+      if (n.type === 'school') {
+        inner = rect + '<text class="t1" x="14" y="20">' + esc(fitText(n.label, n.w - 28, FONT1)) + '</text><text class="t2" x="14" y="37">' + esc(fitText('ทุกบัญชี · ' + n.children.length + ' บัญชี', n.w - 28, FONT2)) + '</text>';
+      } else if (n.type === 'bank') {
+        const logo = n.bankName ? App.getBankLogo(n.bankName) : '';
+        const tx = logo ? 48 : 14;
+        inner = rect + (logo ? '<rect x="10" y="10" width="28" height="28" rx="6" fill="#fff"/><image href="' + esc(logo) + '" x="12" y="12" width="24" height="24" preserveAspectRatio="xMidYMid meet" onerror="this.style.display=\'none\'"/>' : '')
+          + '<text class="t1" x="' + tx + '" y="20">' + esc(fitText(n.label, n.w - tx - 28, FONT1)) + '</text><text class="t2" x="' + tx + '" y="37">' + esc(fitText(n.sub || ('รับ ' + fmt(n.inAmt)), n.w - tx - 28, FONT2)) + '</text>';
+      } else if (n.type === 'reg') {
+        const fc = n.fund === 'งบประมาณ' ? 'var(--primary)' : n.fund === 'นอกงบประมาณ' ? 'var(--secondary)' : 'var(--text-muted)';
+        inner = rect + '<rect x="0" y="9" width="4" height="' + (n.h - 18) + '" rx="2" fill="' + fc + '"/>'
+          + '<text class="t1" x="14" y="19">' + esc(fitText(n.label, n.w - 26, FONT1)) + '</text>'
+          + '<text class="t2" x="14" y="35">' + esc(fitText('รับ ' + fmt(n.inAmt) + ' · จ่าย ' + fmt(n.outAmt), n.w - 26, FONT2)) + '</text>';
+      } else {
+        const sign = n.type === 'less' ? '' : (k === 'in' ? '+' : k === 'out' ? '−' : '');
+        const amt = n.type === 'less' ? '' : sign + fmt(n.amount);
+        const aw = amt ? measure(amt, FONT1) : 0;
+        inner = rect + '<text class="t1" x="12" y="18.5">' + esc(fitText(n.label, n.w - 24 - aw - 10, FONT1)) + '</text>'
+          + (amt ? '<text class="t1 amt-' + k + '" x="' + (n.w - 12) + '" y="18.5" text-anchor="end">' + amt + '</text>' : '');
+      }
+      const tg = n.children.length ? '<g class="bc-tg" data-tg="' + esc(n.id) + '" transform="translate(' + (n.w + TG) + ',' + (n.h / 2) + ')"><circle class="hit" r="17"/><circle r="' + TG + '"/><text text-anchor="middle" dy="0.35em">' + (col ? '+' + n.children.length : '−') + '</text></g>' : '';
+      const tip = '<title>' + esc(n.label + (n.amount ? ' — ' + fmt(n.amount) : '')) + '</title>';
+      nh += '<g class="bc-n bc-n-' + n.type + '" data-id="' + esc(n.id) + '" transform="translate(' + n.x + ',' + n.y + ')">' + tip + inner + tg + '</g>';
+    });
+
+    world.innerHTML = '<g>' + eh + '</g><g>' + ah + '</g><g>' + nh + '</g>';
+    const t = document.getElementById('bc-totals');
+    if (t) {
+      let pending = g.arcs.reduce((s, a) => s + a.amount, 0) + g.list.filter(n => n.type === 'loan').reduce((s, n) => s + n.amount, 0);
+      t.innerHTML = g.root ? '<span class="bc-chip in">รับ ฿' + fmt(g.root.inAmt) + '</span><span class="bc-chip out">จ่าย ฿' + fmt(g.root.outAmt) + '</span>' + (pending > 0.01 ? '<span class="bc-chip loan">ยืมค้าง ฿' + fmt(pending) + '</span>' : '') : '';
+    }
+    if (!keepView) { S.touched = false; App.bcFit(false); } else App.bcApplyView();
+    App.bcSelect(S.sel);
+  };
+
+  /* ---------- ซูม / เลื่อน ---------- */
+  App.bcApplyView = function () {
+    const w = document.getElementById('bc-world'), v = App.bc.view;
+    if (w) w.setAttribute('transform', 'translate(' + v.x + ' ' + v.y + ') scale(' + v.k + ')');
+  };
+  App.bcFit = function (user) {
+    const S = App.bc, svg = document.getElementById('bc-svg');
+    if (!svg || !S.graph) return;
+    const r = svg.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    if (user) S.touched = false;
+    const W = S.graph.W, H = S.graph.H;
+    let k = Math.min(r.width / W, r.height / H, 1.15);
+    if (r.width < 700) {
+      // จอเล็ก: ไม่ย่อจนอ่านไม่ออก เริ่มที่รากทางซ้าย แล้วให้ลากไปทางขวา
+      k = clamp(Math.max(k, 0.55), 0.15, 2);
+      const rc = S.graph.root ? S.graph.root.cy : H / 2;
+      S.view = { k, x: 10, y: r.height / 2 - rc * k };
+    } else {
+      k = clamp(Math.max(k, Math.min(r.width / W, 0.7)), 0.15, 2);
+      S.view = { k, x: (r.width - W * k) / 2, y: H * k < r.height ? (r.height - H * k) / 2 : 12 };
+    }
+    App.bcApplyView();
+  };
+  const zoomAt = (mx, my, f) => {
+    const v = App.bc.view, k = clamp(v.k * f, 0.12, 3), q = k / v.k;
+    v.x = mx - (mx - v.x) * q; v.y = my - (my - v.y) * q; v.k = k;
+    App.bc.touched = true; App.bcApplyView();
+  };
+  App.bcZoom = function (f) {
+    const svg = document.getElementById('bc-svg');
+    if (!svg) return;
+    const r = svg.getBoundingClientRect();
+    zoomAt(r.width / 2, r.height / 2, f);
+  };
+
+  App.bcBind = function () {
+    const S = App.bc, svg = document.getElementById('bc-svg'), wrap = document.getElementById('bc-wrap');
+    const ptrs = new Map();
+    let gest = null;
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    svg.addEventListener('pointerdown', e => {
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const r = svg.getBoundingClientRect();
+      if (ptrs.size === 1) gest = { t: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y, moved: false, target: e.target };
+      else if (ptrs.size === 2) {
+        const [a, b] = [...ptrs.values()];
+        gest = { t: 'pinch', d0: dist(a, b) || 1, k0: S.view.k, cx: (a.x + b.x) / 2 - r.left, cy: (a.y + b.y) / 2 - r.top, vx: S.view.x, vy: S.view.y, moved: true };
+      }
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (!gest) return;
+      if (gest.t === 'pan' && ptrs.size === 1) {
+        const dx = e.clientX - gest.sx, dy = e.clientY - gest.sy;
+        if (!gest.moved && Math.hypot(dx, dy) > 5) { gest.moved = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} }
+        if (gest.moved) { S.view.x = gest.vx + dx; S.view.y = gest.vy + dy; S.touched = true; App.bcApplyView(); }
+      } else if (gest.t === 'pinch' && ptrs.size >= 2) {
+        const [a, b] = [...ptrs.values()], r = svg.getBoundingClientRect();
+        const k = clamp(gest.k0 * dist(a, b) / gest.d0, 0.12, 3);
+        const wx = (gest.cx - gest.vx) / gest.k0, wy = (gest.cy - gest.vy) / gest.k0;
+        const nx = (a.x + b.x) / 2 - r.left, ny = (a.y + b.y) / 2 - r.top;
+        S.view = { k, x: nx - wx * k, y: ny - wy * k };
+        S.touched = true; App.bcApplyView();
+      }
+    });
+    const end = e => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.delete(e.pointerId);
+      if (gest && gest.t === 'pan' && !gest.moved && e.type === 'pointerup') App.bcTap(gest.target);
+      if (ptrs.size === 0) gest = null;
+      else if (ptrs.size === 1) { const p = [...ptrs.values()][0]; gest = { t: 'pan', sx: p.x, sy: p.y, vx: S.view.x, vy: S.view.y, moved: true, target: null }; }
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      const r = svg.getBoundingClientRect();
+      zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+    }, { passive: false });
+    if (window.ResizeObserver) new ResizeObserver(() => { if (!S.touched) App.bcFit(false); }).observe(wrap);
+  };
+
+  App.bcTap = function (t) {
+    const S = App.bc;
+    if (!t || !t.closest) return;
+    const tg = t.closest('[data-tg]');
+    if (tg) { App.bcToggle(tg.dataset.tg); return; }
+    const arc = t.closest('[data-arc]');
+    if (arc) { App.bcArcDetail(Number(arc.dataset.arc)); return; }
+    const nd = t.closest('[data-id]');
+    if (!nd) { App.bcSelect(null); return; }
+    const n = S.map[nd.dataset.id];
+    if (!n) return;
+    if (n.type === 'more') { S.more.add(n.mkey); S.sel = null; App.bcDraw(true); return; }
+    if (n.type === 'less') { S.more.delete(n.mkey); S.sel = null; App.bcDraw(true); return; }
+    App.bcSelect(S.sel === n.id ? null : n.id);
+  };
+
+  /* ---------- ไฮไลต์เส้นทาง + แผงข้อมูล ---------- */
+  App.bcSelect = function (id) {
+    const S = App.bc, world = document.getElementById('bc-world');
+    if (!world) return;
+    S.sel = id && S.map[id] ? id : null;
+    const rel = new Set();
+    if (S.sel) {
+      const n = S.map[S.sel];
+      for (let p = n; p; p = p.parent) rel.add(p.id);
+      const down = m => { rel.add(m.id); (m.vis || []).forEach(down); };
+      down(n);
+    }
+    const has = rel.size > 0;
+    world.querySelectorAll('.bc-n').forEach(el => { el.classList.toggle('bc-dim', has && !rel.has(el.dataset.id)); el.classList.toggle('sel', el.dataset.id === S.sel); });
+    world.querySelectorAll('.bc-eg').forEach(el => el.classList.toggle('bc-dim', has && !(rel.has(el.dataset.a) && rel.has(el.dataset.b))));
+    world.querySelectorAll('.bc-arc').forEach(el => el.classList.toggle('bc-dim', has && !(rel.has(el.dataset.a) || rel.has(el.dataset.b))));
+    App.bcInfo();
+  };
+
+  App.bcInfo = function () {
+    const S = App.bc, el = document.getElementById('bc-info');
+    if (!el) return;
+    const n = S.sel && S.map[S.sel];
+    if (!n) { el.hidden = true; el.innerHTML = ''; return; }
+    const kindTxt = { school: 'โรงเรียน (ราก)', bank: 'บัญชีธนาคาร', reg: 'ทะเบียน', in: 'รับเงินจาก', out: 'ใช้จ่ายไปกับ', loan: n.dir === 'in' ? 'ยืมมา (ต้องคืน)' : 'ให้ยืม (ต้องรับคืน)' };
+    let nums = '';
+    if (n.type === 'reg') {
+      nums = '<span>รับ <b class="pos">฿' + fmt(n.inAmt) + '</b></span><span>จ่าย <b class="neg">฿' + fmt(n.outAmt) + '</b></span>' + (n.balance != null ? '<span>คงเหลือ <b>฿' + fmt(n.balance) + '</b></span>' : '') + (n.fund ? '<span class="badge badge-info">' + esc(n.fund) + '</span>' : '');
+    } else if (n.type === 'bank' || n.type === 'school') {
+      nums = '<span>รับ <b class="pos">฿' + fmt(n.inAmt) + '</b></span><span>จ่าย <b class="neg">฿' + fmt(n.outAmt) + '</b></span><span>' + (n.type === 'school' ? n.children.length + ' บัญชี' : (n.regs ? n.regs.length : 0) + ' ทะเบียน') + '</span>';
+    } else {
+      nums = '<span>จำนวนเงิน <b class="' + (n.type === 'in' ? 'pos' : n.type === 'out' ? 'neg' : '') + '">฿' + fmt(n.amount) + '</b></span><span>' + (n.entries ? n.entries.length : 0) + ' รายการ</span>';
+    }
+    let act = '';
+    if (n.type !== 'school' && !(n.type === 'bank' && !n.bankName && !(n.entries && n.entries.length))) act += '<button class="btn btn-primary btn-sm" onclick="App.bcDetail()">ดูรายละเอียด</button>';
+    if (n.children.length) act += '<button class="btn btn-secondary btn-sm" onclick="App.bcToggle(App.bc.sel)">' + (S.collapsed.has(n.id) ? 'ขยายกิ่ง' : 'ย่อกิ่ง') + '</button>';
+    el.innerHTML = '<div class="bc-info-top"><div><div class="bc-info-kind">' + esc(kindTxt[n.type] || '') + '</div><div class="bc-info-title">' + esc(n.label) + (n.sub ? ' <span style="font-weight:400;color:var(--text-light);font-size:13px">' + esc(n.sub) + '</span>' : '') + '</div></div><button class="btn-close" onclick="App.bcSelect(null)" aria-label="ปิด"><svg class=ic><use href=#i-x></use></svg></button></div><div class="bc-info-nums">' + nums + '</div><div class="bc-info-act">' + act + '</div>';
+    el.hidden = false;
+  };
+
+  /* ---------- รายละเอียด (modal เดิมของระบบ) ---------- */
+  const detailModal = (title, list, key, kpis) => {
+    const rows = list.length ? App._movementRows(list, key) : '';
+    const k = kpis.map(x => '<div class="kpi-card"><div class="kpi-label">' + x[0] + '</div><div class="kpi-value ' + (x[2] || '') + '">' + x[1] + '</div></div>').join('');
+    const body = '<div class="kpi-grid" style="grid-template-columns:repeat(' + kpis.length + ',1fr); margin-bottom:12px">' + k + '</div>'
+      + (list.length ? '<div class="table-wrap" style="max-height:52vh; overflow:auto"><table><thead><tr><th>วันที่</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state">ไม่มีรายการ</div>');
+    App.openModal(title, body, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
+  };
+  App.bcDetail = function (id) {
+    const S = App.bc, n = S.map[id || S.sel];
+    if (!n || n.type === 'school') return;
+    if (n.type === 'bank' && n.bankName) { App.showBankModal(n.bankName); return; }
+    const inR = e => (!S.from || e.date >= S.from) && (!S.to || e.date <= S.to);
+    if (n.type === 'reg') {
+      detailModal('ทะเบียน: ' + n.label, App.regEntries(n.key).filter(inR), n.key,
+        [['รวมรับ', '฿' + fmt(n.inAmt), 'pos'], ['รวมจ่าย', '฿' + fmt(n.outAmt), 'neg']].concat(n.balance != null ? [['คงเหลือ', '฿' + fmt(n.balance)]] : []));
+      return;
+    }
+    const list = n.entries || [];
+    if (!list.length) return;
+    const key = (n.parent && n.parent.key) || App.regKey(list[0].reg);
+    detailModal(n.label, list, key, [['จำนวนเงิน', '฿' + fmt(n.amount), n.type === 'in' ? 'pos' : n.type === 'out' ? 'neg' : ''], ['จำนวนรายการ', String(list.length)]]);
+  };
+  App.bcArcDetail = function (i) {
+    const ar = App.bc.graph && App.bc.graph.arcs[i];
+    if (!ar) return;
+    detailModal(ar.from.label + ' ➜ ' + ar.to.label, ar.entries, ar.from.key, [['ค้างคืน', '฿' + fmt(ar.amount)], ['จำนวนรายการ', String(ar.entries.length)]]);
+  };
+})();
 
 window.addEventListener('DOMContentLoaded', App.init);
 </script>
