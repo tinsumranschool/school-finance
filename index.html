@@ -1477,6 +1477,8 @@ const App = {
       </div>
     `;
     
+    html += App.reconcileHtml(App.reconcile(App.tabData['entries'], App.tabData['settings'], banks, data));
+    
     html += '<div class="dashboard-grid">';
     
     // Daily Report Column
@@ -2259,10 +2261,76 @@ const App = {
     if (entries.length) App.renderPagination('entry-pagination', entries.length, pager.page, pager.size, 'App.changePage.bind(null, \'entry\')');
   },
 
+  bahtText(value) {
+    const satang = Math.round(Math.abs(Number(value) || 0) * 100);
+    if (!satang) return 'ศูนย์บาทถ้วน';
+    const D = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+    const U = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
+    const read = (n, hasHigher) => {
+      if (n >= 1000000) return read(Math.floor(n / 1000000), hasHigher) + 'ล้าน' + read(n % 1000000, true);
+      const t = n ? String(n) : '';
+      return t.split('').map((c, i) => {
+        const d = Number(c), p = t.length - 1 - i;
+        if (!d) return '';
+        if (p === 1) return (d === 1 ? '' : d === 2 ? 'ยี่' : D[d]) + 'สิบ';
+        if (p === 0 && d === 1 && (hasHigher || t.length > 1)) return 'เอ็ด';
+        return D[d] + U[p];
+      }).join('');
+    };
+    const baht = Math.floor(satang / 100), st = satang % 100;
+    return (Number(value) < 0 ? 'ลบ' : '') + (baht ? read(baht, false) + 'บาท' : '') + (st ? read(st, false) + 'สตางค์' : 'ถ้วน');
+  },
+
+  /* กระทบยอด: เงินในบัญชี = ยอดทะเบียนคุมที่ผูกบัญชี + เงินที่เข้าบัญชีโดยตรง */
+  reconcile(entries, settings, banks, dash) {
+    const num = v => Number(v) || 0, rk = v => App.regKey(v);
+    const regs = (settings && settings.registers) || [];
+    const regKeys = new Set(regs.map(r => rk(r.name)));
+    const bal = {};
+    ((dash && dash.summaryRows) || []).forEach(r => { bal[rk(r.name)] = num(r.balance); });
+    const isBank = (b, v) => { const k = rk(v); return !!k && !regKeys.has(k) && (k === rk(b.name) || k === rk(b.label)); };
+    const rows = (banks || []).map(b => {
+      const reg = regs.filter(r => num(r.book) === num(b.num)).reduce((s, r) => s + (bal[rk(r.name)] || 0), 0);
+      const direct = (entries || []).filter(e => e.date).reduce((s, e) => {
+        const lend = rk(e.lendTo) ? num(e.lendAmt) : 0, ret = rk(e.retTo) ? num(e.retAmt) : 0;
+        return s + (isBank(b, e.reg) ? num(e.inAmt) - num(e.outAmt) - lend - ret : 0) + (isBank(b, e.lendTo) ? lend : 0) + (isBank(b, e.retTo) ? ret : 0);
+      }, 0);
+      const line = ((dash && dash.dailyLines) || []).find(l => rk(l.name) === rk(b.name) || rk(l.name) === rk(b.label));
+      return { name: b.name, reg, direct, total: reg + direct, report: line ? num(line.amount) : null };
+    }).filter(r => r.report != null || Math.abs(r.reg) > 0.004 || Math.abs(r.direct) > 0.004);
+    const nums = new Set((banks || []).map(b => num(b.num)));
+    const loose = regs.filter(r => !nums.has(num(r.book))).reduce((s, r) => s + (bal[rk(r.name)] || 0), 0);
+    if (Math.abs(loose) > 0.004) rows.push({ name: 'ทะเบียนที่ไม่ผูกบัญชี', reg: loose, direct: 0, total: loose, report: null });
+    const opening = num(settings && settings.basics && settings.basics.stateRevOpening);
+    if (Math.abs(opening) > 0.004) rows.push({ name: 'ยอดยกมาเงินแผ่นดิน (ไม่ระบุบัญชี)', reg: 0, direct: opening, total: opening, report: null });
+    const sum = k => rows.reduce((s, r) => s + num(r[k]), 0);
+    const total = sum('total'), report = dash && dash.dailyTotal != null ? num(dash.dailyTotal) : null;
+    const pending = (entries || []).filter(e => e.date).reduce((s, e) => s + (regKeys.has(rk(e.lendTo)) ? num(e.lendAmt) : 0) - (regKeys.has(rk(e.retTo)) ? num(e.retAmt) : 0), 0);
+    return { rows, reg: sum('reg'), direct: sum('direct'), total, report, diff: report == null ? 0 : report - total, pending };
+  },
+
+  reconcileHtml(R) {
+    const bad = Math.abs(R.diff) > 0.004;
+    const diffCell = d => d == null ? '<td class="num">—</td>' : Math.abs(d) < 0.005 ? '<td class="num pos">ตรง</td>' : `<td class="num neg">${d > 0 ? '+' : '−'}${App.fmt(Math.abs(d))}</td>`;
+    const row = (name, r, diff) => `<tr><td>${name}</td><td class="num">${App.fmt(r.reg)}</td><td class="num">${App.fmt(r.direct)}</td><td class="num"><b>${App.fmt(r.total)}</b></td><td class="num">${r.report == null ? '—' : App.fmt(r.report)}</td>${diffCell(diff)}</tr>`;
+    return `
+      <details class="card recon" style="flex-shrink:0; padding:12px 16px;">
+        <summary style="cursor:pointer; font-weight:600;">
+          กระทบยอด: ทะเบียนคุม ฿${App.fmt(R.reg)} + เข้าบัญชีตรง ฿${App.fmt(R.direct)} = <b>฿${App.fmt(R.total)}</b>
+          ${bad ? `<span class="neg"> · รายงานประจำวันต่าง ฿${App.fmt(Math.abs(R.diff))} (กดดู)</span>` : '<span class="pos"> · ตรงกับรายงาน</span>'}
+        </summary>
+        <div class="table-wrap" style="margin-top:10px;"><table>
+          <thead><tr><th>บัญชี</th><th class="num">ทะเบียนคุม</th><th class="num">เข้าบัญชีตรง</th><th class="num">รวมที่คำนวณได้</th><th class="num">รายงานประจำวัน</th><th class="num">ส่วนต่าง</th></tr></thead>
+          <tbody>${R.rows.map(r => row(App.esc(r.name), r, r.report == null ? null : r.report - r.total)).join('')}${row('<b>รวมทั้งสิ้น</b>', R, R.report == null ? null : R.diff)}</tbody>
+        </table></div>
+        ${bad && Math.abs(Math.abs(R.diff) - R.pending) < 0.005 ? `<div style="margin-top:8px; font-size:13px; color:var(--secondary);">ส่วนต่างเท่ากับเงินยืมระหว่างทะเบียนที่ยังค้าง ฿${App.fmt(R.pending)}</div>` : ''}
+      </details>`;
+  },
+
   printVoucher(e) {
     const school = App.tabData['settings']?.basics?.schoolName || 'โรงเรียน';
     const isIn = e.inAmt > 0;
-    const amount = isIn ? e.inAmt : e.outAmt;
+    const amount = Number(e.inAmt || e.outAmt || e.lendAmt || e.retAmt) || 0;
     const typeStr = isIn ? 'ใบสำคัญรับเงิน' : 'ใบสำคัญจ่ายเงิน';
     
     let html = `
@@ -2281,7 +2349,7 @@ const App = {
           <div>รายการ: <b>${e.item || '-'}</b></div>
         </div>
         <div style="border:1px solid #000; padding:10px; margin-bottom:20px; display:flex; justify-content:space-between;">
-          <div>จำนวนเงิน (ตัวอักษร): <b>${amount.toLocaleString('th-TH', {minimumFractionDigits:2})} บาทถ้วน</b></div>
+          <div>จำนวนเงิน (ตัวอักษร): <b>(${App.bahtText(amount)})</b></div>
           <div>จำนวนเงิน (ตัวเลข): <b>฿${App.fmt(amount)}</b></div>
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:50px; text-align:center;">
@@ -2984,7 +3052,7 @@ const App = {
     const FUNDS = [
       { key: 'งบประมาณ', label: 'เงินงบประมาณ', color: '#5b95ff', has: r => r.fund === 'งบประมาณ' },
       { key: 'นอกงบประมาณ', label: 'เงินนอกงบประมาณ', color: '#ff7ab6', has: r => r.fund === 'นอกงบประมาณ' },
-      { key: 'แผ่นดิน', label: 'เงินแผ่นดิน', color: '#c084fc', state: true },
+      { key: 'แผ่นดิน', label: 'แผ่นดิน/เข้าบัญชีตรง', color: '#c084fc', state: true },
       { key: 'อื่นๆ', label: 'ไม่ระบุประเภทเงิน', color: '#6b7785', has: r => r.fund !== 'งบประมาณ' && r.fund !== 'นอกงบประมาณ' }
     ];
     const bankNums = new Set(banks.map(b => num(b.num)));
@@ -3002,6 +3070,9 @@ const App = {
       n.balance = regs.length ? regs.reduce((s, r) => s + num(r.balance), 0) : null;
       return n;
     };
+    const direct = {};
+    App.reconcile(all, settings, banks, null).rows.forEach(r => { direct[r.name] = r.direct; });
+    const stateOpening = S.bank === 'ALL' ? num(settings.basics && settings.basics.stateRevOpening) : 0;
     const bankList = banks.filter(b => S.bank === 'ALL' || String(b.num) === String(S.bank));
     const allRegs = Object.values(regNodes);
     const fundNodes = [];
@@ -3021,14 +3092,16 @@ const App = {
       bn.forEach(b => { b.parent = fn; });
       fn.inAmt = bn.reduce((s, b) => s + b.inAmt, 0);
       fn.outAmt = bn.reduce((s, b) => s + b.outAmt, 0);
-      fn.balance = F.state ? null : bn.reduce((s, b) => s + num(b.balance), 0);
+      if (F.state) bn.forEach(b => { b.balance = num(direct[b.bankName]); });
+      fn.balance = bn.reduce((s, b) => s + num(b.balance), 0) + (F.state ? stateOpening : 0);
       fundNodes.push(fn);
     });
     const root = mk({ id: 'school', type: 'school', label: (settings.basics && settings.basics.schoolName) || 'โรงเรียน', w: NW.school, h: NH.school, entries: [], children: fundNodes });
     fundNodes.forEach(f => { f.parent = root; });
     root.inAmt = fundNodes.reduce((s, f) => s + f.inAmt, 0);
     root.outAmt = fundNodes.reduce((s, f) => s + f.outAmt, 0);
-    root.balance = (S.bank === 'ALL' && S.fund === 'ทั้งหมด' && App.bcDash && App.bcDash.dailyTotal != null) ? num(App.bcDash.dailyTotal) : fundNodes.reduce((s, f) => s + (f.balance == null ? 0 : num(f.balance)), 0);
+    root.balance = fundNodes.reduce((s, f) => s + num(f.balance), 0)
+      + (!map['f:แผ่นดิน'] && (S.fund === 'ทั้งหมด' || S.fund === 'แผ่นดิน') ? stateOpening : 0);
 
     // เงินยืม/คืน
     const visReg = {};
@@ -3686,7 +3759,13 @@ const App = {
   };
 
   App.treeBank = function (name) {
-    view(name, 'บัญชีธนาคารและทุกกิ่งที่อยู่ใต้บัญชีนี้', () => ({ kind: 'bank', name }), () => App.showBankModal(name));
+    view(name, 'บัญชีธนาคารและทุกกิ่งที่อยู่ใต้บัญชีนี้', D => {
+      const r = App.reconcile(D.entries, D.settings, D.opts.banks, D.dash).rows.find(x => rk(x.name) === rk(name));
+      if (!r) return { kind: 'bank', name };
+      const sub = 'ทะเบียนคุม ฿' + App.fmt(r.reg) + ' + เข้าบัญชีตรง ฿' + App.fmt(r.direct) + ' = ฿' + App.fmt(r.total)
+        + (r.report != null && Math.abs(r.report - r.total) > 0.004 ? ' · รายงานประจำวันแสดง ฿' + App.fmt(r.report) : '');
+      return { kind: 'bank', name, sub };
+    }, () => App.showBankModal(name));
   };
 
   App.treeRegister = function (name) {
