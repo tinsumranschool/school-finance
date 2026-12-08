@@ -739,6 +739,22 @@
     .bc-n .mono { font-family: var(--bc-mono); }
     .bc-n .acc { fill: var(--bcx-acc); font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; }
     .bc-n-reg .acc { fill: #8db4ff; }
+
+    .bc-pre { position: absolute; right: 10px; bottom: 10px; z-index: 6; display: flex; gap: 4px; max-width: calc(100% - 20px); overflow-x: auto; padding: 4px; background: rgba(10,14,19,0.94); border: 1px solid rgba(247,147,26,0.35); border-radius: 999px; }
+    .bc-pre button { flex: none; border: 0; background: transparent; color: #9aa7b4; font: 600 13px Sarabun, 'Noto Sans Thai', sans-serif; padding: 6px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .bc-pre button small { font: 500 11px var(--bc-mono, monospace); opacity: .75; }
+    .bc-pre button.on { background: #f7931a; color: #111; }
+    .bc-wheel { position: absolute; right: 10px; bottom: 62px; width: min(310px, calc(100% - 20px)); z-index: 8; background: rgba(10,14,19,0.97); border: 1px solid rgba(247,147,26,0.4); border-radius: 18px; padding: 8px 8px 8px; box-shadow: 0 12px 34px rgba(0,0,0,0.65); }
+    .bc-wheel[hidden] { display: none; }
+    .bw-win { position: relative; height: 190px; overflow: hidden; }
+    .bw-band { position: absolute; left: 0; right: 0; top: 76px; height: 38px; border-radius: 10px; background: rgba(247,147,26,0.16); border: 1px solid rgba(247,147,26,0.45); pointer-events: none; }
+    .bw-list { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; padding: 76px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+    .bw-list::-webkit-scrollbar { display: none; }
+    .bw-i { height: 38px; line-height: 38px; text-align: center; scroll-snap-align: center; scroll-snap-stop: always; color: #e6edf3; font: 600 15px Sarabun, 'Noto Sans Thai', sans-serif; opacity: 0.15; cursor: pointer; white-space: nowrap; }
+    .bw-i small { font: 500 11px var(--bc-mono, monospace); color: #8b98a5; margin-left: 4px; }
+    .bw-done { display: block; width: 100%; margin-top: 6px; padding: 8px; border: 0; border-radius: 10px; background: #f7931a; color: #111; font: 700 14px Sarabun, sans-serif; cursor: pointer; }
+    .bc-hud .hud-rng { color: #f7931a; font-weight: 600; margin-top: 3px; }
+    @media (max-width: 1150px) { .bc-info:not([hidden]) ~ .bc-pre { display: none; } }
     .bc-n-int rect.bg { stroke: rgba(227,179,65,0.6); }
     .bc-n-int path.hd { fill: rgba(227,179,65,0.12); }
     .bc-n-int .acc { fill: #e3b341; }
@@ -2897,7 +2913,7 @@ const App = {
 
   App.bc = {
     bank: 'ALL', group: 'item', fund: 'ทั้งหมด', from: '', to: '',
-    collapsed: new Set(), more: new Set(), sel: null, touched: false,
+    collapsed: new Set(), more: new Set(), sel: null, touched: false, preset: 'latest',
     view: { x: 0, y: 0, k: 1 }, map: {}, graph: null
   };
 
@@ -2914,6 +2930,7 @@ const App = {
       ]);
       App.tabData['entries'] = entries; App.tabData['settings'] = settings; App.entryOptions = opts; App.bcDash = dash;
       App.bc.sel = null;
+      App.bcPreset('latest', true);   // เปิดทุกครั้งแสดงวันที่ล่าสุดที่มีการเคลื่อนไหว
       App.renderBlockchain();
     } catch (err) {
       el.innerHTML = '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>' + App.esc(err.message) + '</div>';
@@ -2931,7 +2948,7 @@ const App = {
       + '</defs><g id="bc-world"></g></svg>'
       + '<div class="bc-hud" id="bc-hud"></div>'
       + '<div class="bc-zoom"><button onclick="App.bcZoom(1.3)" aria-label="ขยาย">+</button><button onclick="App.bcZoom(1/1.3)" aria-label="ย่อ">−</button><button onclick="App.bcFit(true, true)" aria-label="พอดีจอ"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>'
-      + '<div class="bc-info" id="bc-info" hidden></div><div class="bc-empty" id="bc-empty" hidden>ไม่พบข้อมูลตามเงื่อนไข</div>'
+      + '<div class="bc-info" id="bc-info" hidden></div><div class="bc-empty" id="bc-empty" hidden>ไม่มีการเคลื่อนไหวในช่วงเวลาที่เลือก</div>' + App.bcPreHtml()
       + '<div class="bc-hot" id="bc-hot"></div>'
       + '<div class="bc-fp" id="bc-fp">';
     h += '<div class="form-group"><label>บัญชีธนาคาร</label><select class="form-control" id="bc-bank" onchange="App.bcApply()"><option value="ALL"' + (S.bank === 'ALL' ? ' selected' : '') + '>ทุกบัญชี</option>';
@@ -2943,8 +2960,8 @@ const App = {
     h += '<div class="form-group"><label>ประเภทเงิน</label><select class="form-control" id="bc-fund" onchange="App.bcApply()">';
     [['ทั้งหมด', 'ทั้งหมด'], ['งบประมาณ', 'เงินงบประมาณ'], ['นอกงบประมาณ', 'เงินนอกงบประมาณ'], ['แผ่นดิน', 'เงินแผ่นดิน']].forEach(([v, t]) => { h += '<option value="' + v + '"' + (S.fund === v ? ' selected' : '') + '>' + t + '</option>'; });
     h += '</select></div>';
-    h += '<div class="form-group"><label>ตั้งแต่วันที่</label><input type="date" class="form-control" id="bc-from" value="' + esc(S.from) + '" onchange="App.bcApply()"></div>';
-    h += '<div class="form-group"><label>ถึงวันที่</label><input type="date" class="form-control" id="bc-to" value="' + esc(S.to) + '" onchange="App.bcApply()"></div>';
+    h += '<div class="form-group"><label>ตั้งแต่วันที่</label><input type="date" class="form-control" id="bc-from" value="' + esc(S.from) + '" onchange="App.bcDates()"></div>';
+    h += '<div class="form-group"><label>ถึงวันที่</label><input type="date" class="form-control" id="bc-to" value="' + esc(S.to) + '" onchange="App.bcDates()"></div>';
     h += '<div class="bc-btns"><button class="btn btn-secondary btn-sm" onclick="App.bcCollapseAll(true)">ย่อกิ่ง</button><button class="btn btn-secondary btn-sm" onclick="App.bcCollapseAll(false)">ขยายทั้งหมด</button><button class="btn btn-secondary btn-sm" onclick="App.bcReset()">ล้างตัวกรอง</button></div>';
     h += '<div class="bc-fhint">แตะ/คลิกที่กล่องเพื่อดูรายละเอียดและไฮไลต์เส้นทาง · แตะวงกลม +/− เพื่อขยาย/ย่อกิ่ง · ลากเพื่อเลื่อน · เลื่อนลูกกลิ้งหรือบีบนิ้วเพื่อซูม</div>';
     h += '</div><button class="bc-ft" onclick="document.getElementById(\'bc-fp\').classList.toggle(\'open\')">⚙ ตัวกรอง</button></div>';
@@ -2952,6 +2969,115 @@ const App = {
     App.bcBind();
     App.bcDraw(false);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (App.current === 'blockchain' && document.getElementById('bc-world')) App.bcDraw(true); });
+  };
+
+  /* ---------- ช่วงเวลาแบบกดเลือก ---------- */
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const PRE = [['latest', 'ล่าสุด'], ['yest', 'เมื่อวาน'], ['d3', '3 วัน'], ['d7', '7 วัน'], ['d30', '30 วัน'], ['fy', 'ปีงบประมาณ'], ['pick', 'ธุรกรรม'], ['all', 'ทั้งหมด']];
+  const THD = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], THM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const RH = 38;
+  const moved = e => e.date && (num(e.inAmt) || num(e.outAmt) || num(e.lendAmt) || num(e.retAmt));
+  const dd = d => d.slice(8) + '/' + d.slice(5, 7);
+  const dayTxt = d => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : THD[x.getDay()] + ' ' + x.getDate() + ' ' + THM[x.getMonth()] + ' ' + x.getFullYear(); };
+  App.bcLatest = function () {
+    return (App.tabData['entries'] || []).filter(moved).reduce((m, e) => (e.date > m ? e.date : m), '');
+  };
+  App.bcDays = function () {
+    const m = {};
+    (App.tabData['entries'] || []).forEach(e => { if (moved(e)) m[e.date] = (m[e.date] || 0) + 1; });
+    return Object.keys(m).sort().reverse().map(d => ({ d, n: m[d] }));
+  };
+  App.bcRange = function (p) {
+    const t = new Date(), T = ymd(t);
+    if (p === 'latest') { const d = App.bcLatest(); return [d, d]; }
+    if (p === 'yest') { const y = ymd(addD(t, -1)); return [y, y]; }
+    if (p === 'd3') return [ymd(addD(t, -2)), T];
+    if (p === 'd7') return [ymd(addD(t, -6)), T];
+    if (p === 'd30') return [ymd(addD(t, -29)), T];
+    if (p === 'fy') { const y = t.getMonth() >= 9 ? t.getFullYear() : t.getFullYear() - 1; return [y + '-10-01', (y + 1) + '-09-30']; }
+    return ['', ''];
+  };
+  // ซ่อนปุ่มของช่วงที่ไม่มีการเคลื่อนไหวเลย
+  const hasMove = p => {
+    if (p === 'pick' || p === 'all') return !!App.bcLatest();
+    const r = App.bcRange(p);
+    return (App.tabData['entries'] || []).some(e => moved(e) && e.date >= r[0] && e.date <= r[1]);
+  };
+  App.bcPreHtml = function () {
+    const S = App.bc;
+    return '<div class="bc-pre">' + PRE.filter(([p]) => hasMove(p) || S.preset === p).map(([p, t]) => {
+      const sm = p === 'latest' ? App.bcLatest() : (p === 'pick' && S.preset === 'pick' ? S.from : '');
+      return '<button data-p="' + p + '" class="' + (S.preset === p ? 'on' : '') + '" onclick="App.bcPreset(\'' + p + '\')">' + t + (sm ? ' <small>' + dd(sm) + '</small>' : '') + '</button>';
+    }).join('') + '</div>'
+      + '<div class="bc-wheel" id="bc-wheel" hidden><div class="bw-win"><div class="bw-band"></div><div class="bw-list" id="bw-list"></div></div><button class="bw-done" onclick="App.bcWheel(false)">เสร็จ</button></div>';
+  };
+  const syncChips = p => {
+    document.querySelectorAll('.bc-pre button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  };
+  App.bcPreset = function (p, noDraw) {
+    if (p === 'pick' && !noDraw) { App.bcWheel(true); return; }
+    App.bcWheel(false);
+    const S = App.bc, r = App.bcRange(p);
+    S.preset = p; S.from = r[0]; S.to = r[1]; S.sel = null;
+    ['bc-from', 'bc-to'].forEach((id, i) => { const x = document.getElementById(id); if (x) x.value = r[i]; });
+    syncChips(p);
+    if (!noDraw) App.bcDraw(false);
+  };
+  App.bcPickDate = function (d) {
+    const S = App.bc;
+    S.preset = 'pick'; S.from = S.to = d; S.sel = null;
+    ['bc-from', 'bc-to'].forEach(id => { const x = document.getElementById(id); if (x) x.value = d; });
+    syncChips('pick');
+    const bt = document.querySelector('.bc-pre button[data-p="pick"]');
+    if (bt) bt.innerHTML = 'ธุรกรรม <small>' + dd(d) + '</small>';
+    App.bcDraw(false);
+  };
+  /* วงล้อเลือกวันที่ (เลื่อนแล้วดีดเข้าตำแหน่งเหมือนนาฬิกาใน iPhone) */
+  App.bcWheelFx = function () {
+    const list = document.getElementById('bw-list');
+    if (!list) return;
+    const c = list.scrollTop / RH, items = list.children;
+    for (let i = Math.max(0, Math.floor(c) - 6); i < Math.min(items.length, Math.ceil(c) + 7); i++) {
+      const d = i - c, a = Math.min(Math.abs(d), 3), el = items[i];
+      el.style.transform = 'perspective(260px) rotateX(' + (-d * 22).toFixed(1) + 'deg) scale(' + (1 - a * 0.07).toFixed(3) + ')';
+      el.style.opacity = Math.max(0.15, 1 - a * 0.32).toFixed(2);
+    }
+  };
+  App.bcWheel = function (open) {
+    const w = document.getElementById('bc-wheel');
+    if (!w) return;
+    if (open === undefined) open = w.hidden;
+    w.hidden = !open;
+    if (!open) return;
+    const S = App.bc, list = document.getElementById('bw-list'), days = App.bcDays();
+    if (!days.length) { w.hidden = true; return; }
+    list.innerHTML = days.map(x => '<div class="bw-i" data-d="' + x.d + '">' + esc(dayTxt(x.d)) + ' <small>' + x.n + ' รายการ</small></div>').join('');
+    const start = Math.max(0, days.findIndex(x => S.preset === 'pick' && x.d === S.from));
+    list.scrollTop = start * RH;
+    App.bcWheelFx();
+    list.onscroll = () => {
+      App.bcWheelFx();
+      clearTimeout(list._t);
+      list._t = setTimeout(() => {
+        const it = list.children[Math.round(list.scrollTop / RH)];
+        if (it && !(S.preset === 'pick' && it.dataset.d === S.from)) App.bcPickDate(it.dataset.d);
+      }, 150);
+    };
+    list.onclick = ev => { const it = ev.target.closest('.bw-i'); if (it) list.scrollTo({ top: Array.prototype.indexOf.call(list.children, it) * RH, behavior: 'smooth' }); };
+    App.bcPickDate(days[start].d);
+  };
+  App.bcDates = function () {
+    App.bcWheel(false);
+    App.bc.preset = 'custom';
+    syncChips('');
+    App.bcApply();
+  };
+  App.bcRangeTxt = function () {
+    const S = App.bc;
+    const nm = { latest: 'วันที่ล่าสุดที่มีการเคลื่อนไหว', yest: 'เมื่อวาน', d3: '3 วันล่าสุด', d7: '7 วันล่าสุด', d30: '30 วันล่าสุด', fy: 'ปีงบประมาณนี้', pick: 'ธุรกรรมวันที่เลือก', all: 'ทั้งหมด', custom: 'กำหนดเอง' }[S.preset] || '';
+    const r = !S.from && !S.to ? '' : S.from === S.to ? S.from : (S.from || '…') + ' ถึง ' + (S.to || '…');
+    return nm + (r ? ' (' + r + ')' : '');
   };
 
   App.bcApply = function () {
@@ -2962,7 +3088,7 @@ const App = {
   };
   App.bcReset = function () {
     const S = App.bc;
-    Object.assign(S, { bank: 'ALL', group: 'item', fund: 'ทั้งหมด', from: '', to: '', sel: null });
+    Object.assign(S, { bank: 'ALL', group: 'item', fund: 'ทั้งหมด', from: '', to: '', preset: 'all', sel: null });
     S.collapsed.clear(); S.more.clear();
     App.renderBlockchain();
   };
@@ -2987,6 +3113,10 @@ const App = {
     const banks = (App.entryOptions && App.entryOptions.banks) || [];
     const all = (App.tabData['entries'] || []).filter(e => e.date);
     const ents = all.filter(e => (!S.from || e.date >= S.from) && (!S.to || e.date <= S.to));
+    const filt = !!(S.from || S.to);
+    const inR = e => (!S.from || e.date >= S.from) && (!S.to || e.date <= S.to);
+    const touched = new Set();
+    ents.forEach(e => { touched.add(rk(e.reg)); if (num(e.lendAmt) > 0) touched.add(rk(e.lendTo)); if (num(e.retAmt) > 0) touched.add(rk(e.retTo)); });
     const bal = {};
     ((App.bcDash && App.bcDash.summaryRows) || []).forEach(r => { bal[rk(r.name)] = num(r.balance); });
     const gkey = e => {
@@ -3032,7 +3162,7 @@ const App = {
       const k = rk(r.name);
       if (!k) return;
       const book = num(r.book), list = byKey[k] || [];
-      if (!(book > 0 || list.length)) return;
+      if (filt ? !touched.has(k) : !(book > 0 || list.length)) return;
       if (S.fund !== 'ทั้งหมด' && r.fund !== S.fund) return;
       if (S.bank !== 'ALL' && book !== num(S.bank)) return;
       const n = mk({ id: 'r:' + k, type: 'reg', key: k, label: String(r.name).trim(), code: r.code, fund: r.fund, book, w: NW.reg, h: NH.reg, entries: list, inAmt: 0, outAmt: 0, balance: bal[k] });
@@ -3162,6 +3292,7 @@ const App = {
     const loanLeaf = (n, who, dir, o, prefix) => n._loan.push(mk({ id: n.id + '|loan|' + prefix + who, type: 'loan', dir, label: prefix + who + (dir === 'out' ? ' ยืม' : ''), amount: o.sum, entries: o.entries, parent: n, w: NW.leaf, h: NH.leaf }));
     Object.keys(ppl).forEach(key => {
       const [er, who] = key.split(SEP), n = visReg[er], o = ppl[key];
+      if (filt && !o.entries.some(inR)) return;
       if (n && o.sum > 0.01) loanLeaf(n, who, 'out', o, 'ให้ ');
     });
     const arcs = [];
@@ -3171,7 +3302,7 @@ const App = {
     });
     Object.keys(pend).forEach(key => {
       const [L, B] = key.split(SEP), o = pend[key];
-      if (o.sum <= 0.01) return;
+      if (o.sum <= 0.01 || (filt && !o.entries.some(inR))) return;
       const nl = visReg[L], nb = visReg[B];
       if (nl && nb) arcs.push({ from: nl, to: nb, amount: o.sum, entries: o.entries });
       else {
@@ -3269,7 +3400,7 @@ const App = {
     if (hud) {
       const pending = g.arcs.filter(a => !a.cross).reduce((s, a) => s + a.amount, 0) + g.list.filter(n => n.type === 'loan').reduce((s, n) => s + n.amount, 0);
       hud.innerHTML = '<div class="hud-l1"><span class="t-in">รับ ฿' + fmt(g.root.inAmt) + '</span><span class="t-out">จ่าย ฿' + fmt(g.root.outAmt) + '</span>' + (pending > 0.01 ? '<span class="t-loan">ยืมค้าง ฿' + fmt(pending) + '</span>' : '') + '</div>'
-        + '<div class="hud-l3"><span><i style="background:var(--pos)"></i>รับเข้า</span><span><i style="background:var(--neg)"></i>จ่ายออก</span><span><i style="background:var(--bc-loan)"></i>ยืม/คืน</span><span><i style="background:var(--bcx-acc)"></i>สายงาน</span></div>';
+        + '<div class="hud-rng">แสดงช่วง: ' + esc(App.bcRangeTxt()) + '</div><div class="hud-l3"><span><i style="background:var(--pos)"></i>รับเข้า</span><span><i style="background:var(--neg)"></i>จ่ายออก</span><span><i style="background:var(--bc-loan)"></i>ยืม/คืน</span><span><i style="background:var(--bcx-acc)"></i>สายงาน</span></div>';
     }
     if (!keepView) { S.touched = false; App.bcFit(false); } else App.bcApplyView();
     App.bcSelect(S.sel);
