@@ -739,6 +739,9 @@
     .bc-n .mono { font-family: var(--bc-mono); }
     .bc-n .acc { fill: var(--bcx-acc); font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; }
     .bc-n-reg .acc { fill: #8db4ff; }
+    .bc-n-int rect.bg { stroke: rgba(227,179,65,0.6); }
+    .bc-n-int path.hd { fill: rgba(227,179,65,0.12); }
+    .bc-n-int .acc { fill: #e3b341; }
     .bc-n .dim { fill: #6b7785; font-size: 10.5px; }
     .bc-n .sm { font-size: 10px; }
     .bc-n .hx { fill: #7ee787; } .bc-n .pv { fill: #5d6b79; }
@@ -2859,8 +2862,8 @@ const App = {
    =================================================================== */
 (function () {
   const LIM = 6, PAD = 28, TG = 11;
-  const NW = { school: 252, fund: 236, bank: 292, reg: 270, leaf: 274 };
-  const NH = { school: 84, fund: 84, bank: 104, reg: 84, leaf: 36 };
+  const NW = { school: 252, fund: 236, bank: 292, reg: 270, int: 270, leaf: 274 };
+  const NH = { school: 84, fund: 84, bank: 104, reg: 84, int: 84, leaf: 36 };
   const FONT1 = '600 12.5px Sarabun, "Noto Sans Thai", sans-serif';
   const FONT2 = '400 11px Sarabun, "Noto Sans Thai", sans-serif';
   const FONTM = '600 12px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
@@ -2966,7 +2969,7 @@ const App = {
   App.bcCollapseAll = function (on) {
     const S = App.bc;
     S.collapsed.clear();
-    if (on && S.graph) S.graph.all.forEach(n => { if (n.type === 'reg' && n.children.length) S.collapsed.add(n.id); });
+    if (on && S.graph) S.graph.all.forEach(n => { if ((n.type === 'reg' || n.type === 'int') && n.children.length) S.collapsed.add(n.id); });
     S.sel = null;
     App.bcDraw(false);
   };
@@ -3051,11 +3054,15 @@ const App = {
       { key: 'อื่นๆ', label: 'ไม่ระบุประเภทเงิน', color: '#6b7785', has: r => r.fund !== 'งบประมาณ' && r.fund !== 'นอกงบประมาณ' }
     ];
     const bankNums = new Set(banks.map(b => num(b.num)));
-    const ownOf = b => ents.filter(e => { const k = rk(e.reg); return !regKeys.has(k) && (k === rk(b.name) || k === rk(b.label)); });
+    const isIntE = e => String(e.kind || '').includes('ดอกเบี้ย') || String(e.item || '').includes('ดอกเบี้ย');
+    const isOwn = (b, e) => { const k = rk(e.reg); return !regKeys.has(k) && (k === rk(b.name) || k === rk(b.label)); };
+    const ownOf = b => ents.filter(e => isOwn(b, e) && !isIntE(e));
+    const intOf = b => ents.filter(e => isOwn(b, e) && isIntE(e));
+    const intNetAll = b => all.filter(e => isOwn(b, e) && isIntE(e)).reduce((x, e) => x + num(e.inAmt) - num(e.outAmt), 0);
     const mkBank = (fk, b, regs, own) => {
       let acc = '', title = 'ไม่ผูกบัญชีธนาคาร';
       if (b) { const nm = String(b.name || b.label || ''), parts = nm.split(' '); title = nm; if (parts.length > 1) { acc = parts.pop(); title = parts.join(' '); } }
-      const n = mk({ id: 'b:' + fk + ':' + (b ? b.num : 'none'), type: 'bank', bankName: b ? b.name : '', label: title, sub: acc, w: NW.bank, h: NH.bank, entries: own, inAmt: 0, outAmt: 0, regs });
+      const n = mk({ id: 'b:' + fk + ':' + (b ? b.num : 'none'), type: 'bank', bo: b || null, bankName: b ? b.name : '', label: title, sub: acc, w: NW.bank, h: NH.bank, entries: own, inAmt: 0, outAmt: 0, regs });
       regs.forEach(r => { r.parent = n; });
       const lv = own.length ? leaves(n, own) : { in: [], out: [] };
       n._in = lv.in; n._out = lv.out;
@@ -3071,31 +3078,74 @@ const App = {
     const bankList = banks.filter(b => S.bank === 'ALL' || String(b.num) === String(S.bank));
     const allRegs = Object.values(regNodes);
     const fundNodes = [];
+    // ดอกเบี้ย: ไม่มีทะเบียน → รากย่อยล่างสุดของบัญชีธนาคารจริง (ประเภทเงินแรกที่มีทะเบียนผูกบัญชีนั้น ไม่มีเลยค่อยไว้ใต้แผ่นดิน)
+    const stateOn = S.fund === 'ทั้งหมด' || S.fund === 'แผ่นดิน';
+    const hasReg = b => regsAll.some(r => num(r.book) === num(b.num));
+    const intHome = {}, intRet = [];
+    let retTotal = 0; const retEntries = [];
+    bankList.forEach(b => {
+      const list = intOf(b);
+      if (!list.length) return;
+      const hf = FUNDS.find(F => !F.state && regsAll.some(r => F.has(r) && num(r.book) === num(b.num)));
+      intHome[num(b.num)] = hf ? hf.key : 'direct';
+      if (stateOn) list.forEach(e => { if (num(e.outAmt) > 0) { retTotal += num(e.outAmt); retEntries.push(e); } });
+    });
+    const attachInt = (bn, b) => {
+      const list = intOf(b);
+      if (!list.length) return;
+      const net = intNetAll(b);
+      const n = mk({ id: 'i:' + bn.id, type: 'int', label: 'ดอกเบี้ย ' + bn.label, w: NW.int, h: NH.int, entries: list, inAmt: 0, outAmt: 0, balance: net, parent: bn });
+      list.forEach(e => { n.inAmt += num(e.inAmt); n.outAmt += num(e.outAmt); });
+      const lv = leaves(n, list), toState = stateOn && n.outAmt > 0;
+      if (toState) lv.out.forEach(o => { delete map[o.id]; });
+      n._in = lv.in; n._out = toState ? [] : lv.out;
+      n.children = [...n._in, ...n._out];
+      bn.children.push(n);
+      bn.inAmt += n.inAmt; bn.outAmt += n.outAmt;
+      bn.balance = (bn.balance == null ? 0 : bn.balance) + net;
+      if (toState) intRet.push({ node: n, amount: n.outAmt, entries: list.filter(e => num(e.outAmt) > 0) });
+    };
     FUNDS.forEach(F => {
       if (S.fund !== 'ทั้งหมด' && S.fund !== F.key) return;
       if (F.key === 'อื่นๆ' && S.fund !== 'ทั้งหมด') return;
       const bn = [];
       if (F.state) {
-        bankList.forEach(b => { const own = ownOf(b); if (own.length) bn.push(mkBank(F.key, b, [], own)); });
+        // รากแผ่นดินไม่มีบัญชีธนาคารผูก มีแค่ใบ "คืนแผ่นดิน"
       } else {
         const rs = allRegs.filter(F.has);
         bankList.forEach(b => { const x = rs.filter(r => r.book === num(b.num)); if (x.length) bn.push(mkBank(F.key, b, x, [])); });
         if (S.bank === 'ALL') { const x = rs.filter(r => !bankNums.has(r.book)); if (x.length) bn.push(mkBank(F.key, null, x, [])); }
       }
-      if (!bn.length) return;
+      if (!bn.length && !(F.state && retTotal > 0)) return;
       const fn = mk({ id: 'f:' + F.key, type: 'fund', label: F.label, color: F.color, w: NW.fund, h: NH.fund, entries: [], children: bn });
       bn.forEach(b => { b.parent = fn; });
+      if (F.state) bn.forEach(b => { b.balance = num(direct[b.bankName]) - (b.bo ? intNetAll(b.bo) : 0); });
+      bn.forEach(b => { if (b.bo && intHome[num(b.bo.num)] === F.key) attachInt(b, b.bo); });
+      if (F.state && retTotal > 0) {
+        fn.children = bn.slice();
+        fn.children.push(mk({ id: 'f:แผ่นดิน|out|คืนแผ่นดิน', type: 'out', label: 'คืนแผ่นดิน (ดอกเบี้ย)', amount: retTotal, entries: retEntries, parent: fn, w: NW.leaf, h: NH.leaf, focus: S.focusRow != null && retEntries.some(e => Number(e.row) === Number(S.focusRow)) }));
+      }
       fn.inAmt = bn.reduce((s, b) => s + b.inAmt, 0);
       fn.outAmt = bn.reduce((s, b) => s + b.outAmt, 0);
-      if (F.state) bn.forEach(b => { b.balance = num(direct[b.bankName]); });
       fn.balance = bn.reduce((s, b) => s + num(b.balance), 0) + (F.state ? stateOpening : 0);
       fundNodes.push(fn);
     });
-    const root = mk({ id: 'school', type: 'school', label: (settings.basics && settings.basics.schoolName) || 'โรงเรียน', w: NW.school, h: NH.school, entries: [], children: fundNodes });
-    fundNodes.forEach(f => { f.parent = root; });
-    root.inAmt = fundNodes.reduce((s, f) => s + f.inAmt, 0);
-    root.outAmt = fundNodes.reduce((s, f) => s + f.outAmt, 0);
-    root.balance = fundNodes.reduce((s, f) => s + num(f.balance), 0)
+    // บัญชีธนาคารที่ไม่มีทะเบียนผูกเลย: รากใหญ่ออกจากโรงเรียนโดยตรง (ถ้าภายหลังผูกทะเบียน จะไปอยู่ใต้ประเภทเงินของทะเบียนนั้นเอง)
+    const directBanks = [];
+    if (stateOn) bankList.forEach(b => {
+      if (hasReg(b)) return;
+      const own = ownOf(b);
+      if (!own.length && intHome[num(b.num)] !== 'direct') return;
+      const bk = mkBank('direct', b, [], own);
+      bk.balance = num(direct[b.name]) - intNetAll(b);
+      if (intHome[num(b.num)] === 'direct') attachInt(bk, b);
+      directBanks.push(bk);
+    });
+    const root = mk({ id: 'school', type: 'school', label: (settings.basics && settings.basics.schoolName) || 'โรงเรียน', w: NW.school, h: NH.school, entries: [], children: [...fundNodes, ...directBanks] });
+    fundNodes.concat(directBanks).forEach(f => { f.parent = root; });
+    root.inAmt = fundNodes.concat(directBanks).reduce((s, f) => s + f.inAmt, 0);
+    root.outAmt = fundNodes.concat(directBanks).reduce((s, f) => s + f.outAmt, 0);
+    root.balance = fundNodes.concat(directBanks).reduce((s, f) => s + num(f.balance), 0)
       + (!map['f:แผ่นดิน'] && (S.fund === 'ทั้งหมด' || S.fund === 'แผ่นดิน') ? stateOpening : 0);
 
     // เงินยืม/คืน
@@ -3115,6 +3165,10 @@ const App = {
       if (n && o.sum > 0.01) loanLeaf(n, who, 'out', o, 'ให้ ');
     });
     const arcs = [];
+    intRet.forEach(r => {
+      const sf = map['f:แผ่นดิน'];
+      if (sf) arcs.push({ from: r.node, to: sf, amount: r.amount, entries: r.entries, cross: true, focus: S.focusRow != null && r.entries.some(e => Number(e.row) === Number(S.focusRow)) });
+    });
     Object.keys(pend).forEach(key => {
       const [L, B] = key.split(SEP), o = pend[key];
       if (o.sum <= 0.01) return;
@@ -3150,7 +3204,7 @@ const App = {
 
     // จัดวาง
     const list = [];
-    const gapFor = c => c.type === 'fund' ? 40 : c.type === 'bank' ? 26 : c.type === 'reg' ? 14 : 6;
+    const gapFor = c => c.type === 'fund' ? 40 : c.type === 'bank' ? 26 : (c.type === 'reg' || c.type === 'int') ? 14 : 6;
     const place = (n, y, d) => {
       n.depth = d; list.push(n);
       const kids = S.collapsed.has(n.id) ? [] : n.children;
@@ -3213,7 +3267,7 @@ const App = {
     world.innerHTML = '<g>' + P.eh + '</g><g>' + P.ah + '</g><g>' + P.nh + '</g>';
     const hud = document.getElementById('bc-hud');
     if (hud) {
-      const pending = g.arcs.reduce((s, a) => s + a.amount, 0) + g.list.filter(n => n.type === 'loan').reduce((s, n) => s + n.amount, 0);
+      const pending = g.arcs.filter(a => !a.cross).reduce((s, a) => s + a.amount, 0) + g.list.filter(n => n.type === 'loan').reduce((s, n) => s + n.amount, 0);
       hud.innerHTML = '<div class="hud-l1"><span class="t-in">รับ ฿' + fmt(g.root.inAmt) + '</span><span class="t-out">จ่าย ฿' + fmt(g.root.outAmt) + '</span>' + (pending > 0.01 ? '<span class="t-loan">ยืมค้าง ฿' + fmt(pending) + '</span>' : '') + '</div>'
         + '<div class="hud-l3"><span><i style="background:var(--pos)"></i>รับเข้า</span><span><i style="background:var(--neg)"></i>จ่ายออก</span><span><i style="background:var(--bc-loan)"></i>ยืม/คืน</span><span><i style="background:var(--bcx-acc)"></i>สายงาน</span></div>';
     }
@@ -3223,7 +3277,7 @@ const App = {
 
   App.bcSvg = function (g, S, ar_) {
     const leafMax = Math.max(1, ...g.list.filter(n => kindOf(n) !== 'struct' && n.amount).map(n => n.amount), ...g.arcs.map(a => a.amount));
-    const volMax = Math.max(1, ...g.list.filter(n => n.type === 'reg' || n.type === 'bank').map(n => n.inAmt + n.outAmt));
+    const volMax = Math.max(1, ...g.list.filter(n => n.type === 'reg' || n.type === 'int' || n.type === 'bank').map(n => n.inAmt + n.outAmt));
     const sw = (a, m) => (1.4 + 7.5 * Math.sqrt(Math.max(0, a) / m)).toFixed(2);
 
     const stepP = (xa, ya, xb, yb, xm) => {
@@ -3254,6 +3308,17 @@ const App = {
 
     let ah = '';
     g.arcs.forEach((ar, i) => {
+      if (ar.cross) {
+        if (typeof ar.from.x !== 'number' || typeof ar.to.x !== 'number') return;
+        const cx1 = ar.from.x, cy1 = ar.from.cy, cx2 = ar.to.x + ar.to.w + (ar.to.children.length ? TG * 2 : 0), cy2 = ar.to.cy + 12;
+        const dx = Math.max(60, (cx1 - cx2) * 0.45);
+        const cp = 'M' + cx1 + ',' + cy1 + ' C' + (cx1 - dx) + ',' + cy1 + ' ' + (cx2 + dx) + ',' + cy2 + ' ' + cx2 + ',' + cy2;
+        ah += '<g class="bc-arc" data-arc="' + i + '" data-a="' + esc(ar.from.id) + '" data-b="' + esc(ar.to.id) + '"><title>' + esc('คืนดอกเบี้ย ' + ar.from.label + ' ให้แผ่นดิน ' + fmt(ar.amount)) + '</title>'
+          + '<path class="bc-e base bc-e-out bc-dash" d="' + cp + '" stroke-width="' + sw(ar.amount, leafMax) + '" marker-end="url(#' + ar_ + 'out)"/>'
+          + '<path d="' + cp + '" fill="none" stroke="transparent" stroke-width="18"/>'
+          + '<text class="bc-arc-t" style="fill:var(--neg)" x="' + (cx1 - 14) + '" y="' + (cy1 - 8) + '" text-anchor="end">' + fmt(ar.amount) + '</text></g>';
+        return;
+      }
       const x = ar.from.x, y1 = ar.from.cy - 10, y2 = ar.to.cy + 10, d = Math.min(72, 28 + Math.abs(y2 - y1) * 0.05);
       const p = 'M' + x + ',' + y1 + ' C' + (x - d) + ',' + y1 + ' ' + (x - d) + ',' + y2 + ' ' + x + ',' + y2;
       ah += '<g class="bc-arc" data-arc="' + i + '" data-a="' + esc(ar.from.id) + '" data-b="' + esc(ar.to.id) + '"><title>' + esc(ar.from.label + (ar.isRet ? ' คืนเงินให้ ' + ar.to.label + ' ' : ' ให้ ' + ar.to.label + (ar.focus ? ' ยืม ' : ' ยืม ค้างคืน ')) + fmt(ar.amount)) + '</title>'
@@ -3265,12 +3330,12 @@ const App = {
     let nh = '';
     g.list.forEach(n => {
       const col = S.collapsed.has(n.id), k = kindOf(n), w = n.w, h = n.h;
-      const isBlock = n.type === 'school' || n.type === 'fund' || n.type === 'bank' || n.type === 'reg';
+      const isBlock = n.type === 'school' || n.type === 'fund' || n.type === 'bank' || n.type === 'reg' || n.type === 'int';
       let inner = '<rect class="bg" width="' + w + '" height="' + h + '" rx="5"/>';
       const ioRow = (x, y) => '<text class="mono io" x="' + x + '" y="' + y + '"><tspan class="lbl">รับ </tspan><tspan class="amt-in">+' + fmt(n.inAmt) + '</tspan><tspan class="lbl">  จ่าย </tspan><tspan class="amt-out">−' + fmt(n.outAmt) + '</tspan></text>';
       const balRow = (x, y) => n.balance == null ? '' : '<text class="mono bal" x="' + x + '" y="' + y + '">คงเหลือ ฿' + fmt(n.balance) + '</text>';
       if (isBlock) {
-        const head = n.type === 'school' ? 'โรงเรียน' : n.type === 'fund' ? 'ประเภทเงิน' : n.type === 'bank' ? 'บัญชีธนาคาร' : 'ทะเบียน #' + pad3(n.code);
+        const head = n.type === 'school' ? 'โรงเรียน' : n.type === 'fund' ? 'ประเภทเงิน' : n.type === 'bank' ? 'บัญชีธนาคาร' : n.type === 'int' ? 'ดอกเบี้ย (ไม่มีทะเบียน)' : 'ทะเบียน #' + pad3(n.code);
         inner += '<path class="hd" d="M0,5 Q0,0 5,0 H' + (w - 5) + ' Q' + w + ',0 ' + w + ',5 V22 H0 Z"/>'
           + '<text class="mono acc" x="12" y="15">' + head + '</text><text class="mono dim" x="' + (w - 12) + '" y="15" text-anchor="end">' + esc(n.last || '—') + '</text>';
         if (n.type === 'school') {
@@ -3285,7 +3350,7 @@ const App = {
             + '<text class="t1" x="' + tx + '" y="46">' + esc(fitText(n.label, w - tx - 14, FONT1)) + '</text>'
             + '<text class="mono dim" x="' + tx + '" y="61">' + esc(n.sub || '') + '</text>' + ioRow(12, 82) + balRow(12, 98);
         } else {
-          const fc = n.fund === 'งบประมาณ' ? '#5b95ff' : n.fund === 'นอกงบประมาณ' ? '#ff7ab6' : '#6b7785';
+          const fc = n.type === 'int' ? '#e3b341' : n.fund === 'งบประมาณ' ? '#5b95ff' : n.fund === 'นอกงบประมาณ' ? '#ff7ab6' : '#6b7785';
           inner += '<rect x="0" y="22" width="3" height="' + (h - 24) + '" fill="' + fc + '"/>'
             + '<text class="t1" x="12" y="42">' + esc(fitText(n.label, w - 24, FONT1)) + '</text>' + ioRow(12, 62) + balRow(12, 78);
         }
@@ -3432,9 +3497,9 @@ const App = {
     if (!el) return;
     const n = S.sel && S.map[S.sel];
     if (!n) { el.hidden = true; el.innerHTML = ''; return; }
-    const kindTxt = { school: 'โรงเรียน (ราก)', fund: 'ประเภทเงิน', bank: 'บัญชีธนาคาร', reg: 'ทะเบียน', in: 'รับเงินจาก', out: 'ใช้จ่ายไปกับ', loan: n.dir === 'in' ? 'ยืมมา (ต้องคืน)' : 'ให้ยืม (ต้องรับคืน)' };
+    const kindTxt = { school: 'โรงเรียน (ราก)', fund: 'ประเภทเงิน', bank: 'บัญชีธนาคาร', reg: 'ทะเบียน', int: 'ดอกเบี้ย (ไม่มีทะเบียน)', in: 'รับเงินจาก', out: 'ใช้จ่ายไปกับ', loan: n.dir === 'in' ? 'ยืมมา (ต้องคืน)' : 'ให้ยืม (ต้องรับคืน)' };
     let nums = '';
-    if (n.type === 'reg') {
+    if (n.type === 'reg' || n.type === 'int') {
       nums = '<span>รับ <b class="pos">฿' + fmt(n.inAmt) + '</b></span><span>จ่าย <b class="neg">฿' + fmt(n.outAmt) + '</b></span>' + (n.balance != null ? '<span>คงเหลือ <b>฿' + fmt(n.balance) + '</b></span>' : '') + (n.fund ? '<span class="badge badge-info">' + esc(n.fund) + '</span>' : '');
     } else if (n.type === 'bank' || n.type === 'school' || n.type === 'fund') {
       nums = '<span>รับ <b class="pos">฿' + fmt(n.inAmt) + '</b></span><span>จ่าย <b class="neg">฿' + fmt(n.outAmt) + '</b></span>' + (n.balance != null ? '<span>คงเหลือ <b>฿' + fmt(n.balance) + '</b></span>' : '') + '<span>' + (n.type === 'school' ? n.children.length + ' ประเภทเงิน' : n.type === 'fund' ? n.children.length + ' บัญชี' : (n.regs ? n.regs.length : 0) + ' ทะเบียน') + '</span>';
@@ -3466,6 +3531,11 @@ const App = {
         [['รวมรับ', '฿' + fmt(n.inAmt), 'pos'], ['รวมจ่าย', '฿' + fmt(n.outAmt), 'neg']].concat(n.balance != null ? [['คงเหลือ', '฿' + fmt(n.balance)]] : []));
       return;
     }
+    if (n.type === 'int') {
+      if (!(n.entries || []).length) return;
+      detailModal(n.label, n.entries, App.regKey(n.entries[0].reg), [['รวมรับ', '฿' + fmt(n.inAmt), 'pos'], ['รวมจ่าย', '฿' + fmt(n.outAmt), 'neg'], ['คงเหลือ', '฿' + fmt(n.balance)]]);
+      return;
+    }
     const list = n.entries || [];
     if (!list.length) return;
     const key = (n.parent && n.parent.key) || App.regKey(list[0].reg);
@@ -3474,7 +3544,7 @@ const App = {
   App.bcArcDetail = function (i) {
     const ar = App.bc.graph && App.bc.graph.arcs[i];
     if (!ar) return;
-    detailModal(ar.from.label + ' ➜ ' + ar.to.label, ar.entries, ar.from.key, [['ค้างคืน', '฿' + fmt(ar.amount)], ['จำนวนรายการ', String(ar.entries.length)]]);
+    detailModal(ar.from.label + ' ➜ ' + ar.to.label, ar.entries, ar.from.key || App.regKey(ar.entries[0].reg), [[ar.cross ? 'คืนแผ่นดิน' : 'ค้างคืน', '฿' + fmt(ar.amount)], ['จำนวนรายการ', String(ar.entries.length)]]);
   };
 })();
 
