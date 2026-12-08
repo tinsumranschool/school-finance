@@ -2,308 +2,586 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#14171c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="บัญชีโรงเรียน">
   <title>ระบบบัญชีโรงเรียน</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #60a5fa; --primary-light: #93c5fd; --primary-dark: #3b82f6;
-      --secondary: #f472b6; --accent-purple: #a78bfa; --accent-teal: #2dd4bf;
-      --text-dark: #e2e8f0; --text-light: #94a3b8; --text-muted: #64748b;
-      --bg-body: #0f172a; --bg-card: rgba(30, 41, 59, 0.55); --bg-card-solid: rgba(30, 41, 59, 0.9);
-      --bg-input: rgba(15, 23, 42, 0.6); --bg-topbar: rgba(15, 23, 42, 0.78); --bg-table-th: rgba(15, 23, 42, 0.95);
-      --glass-border: rgba(148, 163, 184, 0.15); --glass-border-light: rgba(148, 163, 184, 0.25);
-      --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-      --pos: #34d399; --neg: #f87171;
+      --primary: #5b95ff; --primary-light: #9bbcff; --primary-dark: #3d7bf0;
+      --secondary: #d9a65a; --accent-purple: #a5a0d8; --accent-teal: #5fc4b3;
+      --text-dark: #e7e9ee; --text-light: #a3a9b5; --text-muted: #747b89;
+      --bg-body: #0e1014; --bg-card: #171a20; --bg-card-solid: #171a20;
+      --bg-input: #1f232b; --bg-topbar: #14171c; --bg-table-th: #171a20;
+      --glass-border: rgba(255, 255, 255, 0.08); --glass-border-light: rgba(255, 255, 255, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --pos: #3ecf8e; --neg: #f27780; --badge-red: #e5334f;
     }
-    
     body.light-mode {
-      --primary: #2563eb; --primary-light: #1d4ed8; --primary-dark: #1e40af;
-      --secondary: #db2777; --accent-purple: #7c3aed; --accent-teal: #0d9488;
-      --text-dark: #1e293b; --text-light: #475569; --text-muted: #94a3b8;
-      --bg-body: #f1f5f9; --bg-card: rgba(255, 255, 255, 0.85); --bg-card-solid: #ffffff;
-      --bg-input: #ffffff; --bg-topbar: rgba(255, 255, 255, 0.85); --bg-table-th: #f8fafc;
-      --glass-border: rgba(0, 0, 0, 0.1); --glass-border-light: rgba(0, 0, 0, 0.15);
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      --pos: #059669; --neg: #dc2626;
+      --primary: #1e63e9; --primary-light: #1e63e9; --primary-dark: #1750c4;
+      --secondary: #a8681a; --accent-purple: #6d5fc0; --accent-teal: #0f8a7a;
+      --text-dark: #1c1e21; --text-light: #4e5461; --text-muted: #8a909c;
+      --bg-body: #f0f2f5; --bg-card: #ffffff; --bg-card-solid: #ffffff;
+      --bg-input: #eceef2; --bg-topbar: #ffffff; --bg-table-th: #f7f8fa;
+      --glass-border: rgba(15, 23, 42, 0.09); --glass-border-light: rgba(15, 23, 42, 0.16);
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+      --pos: #12805c; --neg: #c9323f; --badge-red: #e41e3f;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     html, body { height: 100%; overflow: hidden; }
-    
     body {
-      font-family: 'Sarabun', -apple-system, sans-serif; color: var(--text-dark);
-      font-size: 14px; line-height: 1.5; background: var(--bg-body);
+      font-family: 'Sarabun', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Thonburi', 'Segoe UI', sans-serif;
+      color: var(--text-dark); font-size: 14px; line-height: 1.5; background: var(--bg-body);
       display: flex; flex-direction: column; height: 100vh; height: 100dvh;
-      transition: background 0.3s, color 0.3s;
+      color-scheme: dark; -webkit-font-smoothing: antialiased;
     }
-    
-    body::before {
-      content: ''; position: fixed; inset: 0;
-      background: radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.22) 0%, transparent 45%), radial-gradient(circle at 80% 15%, rgba(167, 139, 250, 0.18) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(244, 114, 182, 0.15) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(45, 212, 191, 0.14) 0%, transparent 45%), linear-gradient(135deg, var(--bg-body) 0%, var(--bg-card) 100%);
-      background-size: 160% 160%; animation: bgShift 28s ease-in-out infinite;
-      z-index: -1; pointer-events: none; transition: background 0.3s;
-    }
-    
-    body.light-mode::before { 
-      background: radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.1) 0%, transparent 45%), radial-gradient(circle at 80% 15%, rgba(167, 139, 250, 0.1) 0%, transparent 45%), linear-gradient(135deg, var(--bg-body) 0%, #e2e8f0 100%); 
-    }
-    
-    @keyframes bgShift { 0%, 100% { background-position: 0% 0%; } 25% { background-position: 100% 0%; } 50% { background-position: 100% 100%; } 75% { background-position: 0% 100%; } }
-    
-    .topbar {
-      background: var(--bg-topbar); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--glass-border); padding: 10px 20px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-shrink: 0; gap: 12px; z-index: 100; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1); transition: background 0.3s, border-color 0.3s;
-    }
-    
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; color: var(--primary-light); letter-spacing: 0.5px; flex-shrink: 0; }
-    .brand-logo { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.2); border: 2px solid var(--glass-border-light); background: #fff; }
-    
-    .nav-tabs { display: flex; gap: 4px; background: var(--bg-input); backdrop-filter: blur(10px); padding: 5px; border-radius: 999px; border: 1px solid var(--glass-border); overflow-x: auto; scrollbar-width: none; max-width: 100%; transition: background 0.3s; }
-    .nav-tabs::-webkit-scrollbar { height: 0; }
-    .nav-tabs button { border: none; background: transparent; padding: 7px 16px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-light); cursor: pointer; white-space: nowrap; transition: all 0.25s; display: flex; align-items: center; gap: 6px; }
-    .nav-tabs button:hover { color: var(--primary-light); background: rgba(96, 165, 250, 0.1); }
-    .nav-tabs button.active { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; box-shadow: 0 4px 14px rgba(96, 165, 250, 0.4); transform: translateY(-1px); }
-    
-    .btn-icon { border: 1px solid var(--glass-border); background: var(--bg-input); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s; color: var(--primary-light); flex-shrink: 0; }
-    .btn-icon:hover { transform: scale(1.1); background: var(--glass-border-light); }
-    
-    .btn-bell { position: relative; }
-    .btn-bell.has-unread { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35); }
-    .bell-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; font-size: 10px; font-weight: 800; line-height: 1; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); animation: bellPulse 2s infinite; pointer-events: none; border: 1.5px solid var(--bg-body); }
-    @keyframes bellPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); } 50% { transform: scale(1.15); box-shadow: 0 0 14px rgba(239, 68, 68, 1); } }
+    body.light-mode { color-scheme: light; }
+    button, input, select, textarea { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--glass-border-light); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-track { background: transparent; }
 
-    /* ===== ปรับ Layout หลักให้เต็มหน้าจอ ===== */
-    .container { 
-      max-width: 100%; /* เปลี่ยนจาก 1400px เป็น 100% เพื่อให้เต็มจอ */
-      margin: 0 auto; 
-      width: 100%; 
-      flex: 1; 
-      min-height: 0; 
-      padding: 16px 24px; /* เพิ่ม Padding รอบนอกให้ดูโปร่งขึ้น */
-      display: flex; 
-      flex-direction: column; 
-      overflow: hidden; 
-    }
-    
+    /* ไอคอนเส้นบาง (ชุดเดียวทั้งแอป) */
+    .ic, .ic-spin { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: -0.14em; margin-inline-end: 0.4em; }
+    .ic-spin { animation: spin 0.9s linear infinite; }
+    .bank-logo-wrapper .ic, .btn .ic, .btn-icon .ic, .nav-tabs .ic, .badge-icon .ic, .btn-close .ic, .page-btn .ic, .toast-btn .ic, .btn-sm .ic { margin: 0; }
+
+    /* ===== แถบบน ===== */
+    .topbar { position: relative; z-index: 100; background: var(--bg-topbar); border-bottom: 1px solid var(--glass-border); padding: 0 16px; height: 56px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--text-dark); flex-shrink: 0; min-width: 0; }
+    .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-logo { height: 36px; width: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--glass-border-light); background: #fff; flex-shrink: 0; }
+
+    .nav-tabs { flex: 1; min-width: 0; height: 100%; display: flex; justify-content: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .nav-tabs::-webkit-scrollbar { height: 0; }
+    .nav-tabs button { position: relative; display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 6px; padding: 0 14px; border: 0; background: transparent; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--text-light); cursor: pointer; white-space: nowrap; touch-action: manipulation; transition: color 0.15s, background 0.15s; }
+    .nav-tabs button .ic { font-size: 20px; }
+    .nav-tabs button .tl-short { display: none; }
+    .nav-tabs button.active { color: var(--primary); }
+    .nav-tabs button.active .ic { stroke-width: 2.1; }
+    .nav-tabs button.active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -6px; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+
+    .top-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn-icon { position: relative; border: 0; background: var(--bg-input); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 19px; display: flex; align-items: center; justify-content: center; transition: background 0.15s; color: var(--text-dark); flex-shrink: 0; touch-action: manipulation; }
+    .bell-badge { position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; background: var(--badge-red); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; pointer-events: none; border: 2px solid var(--bg-topbar); }
+
+    /* ===== เลย์เอาต์หลัก ===== */
+    .container { max-width: 100%; margin: 0 auto; width: 100%; flex: 1; min-height: 0; padding: 16px 24px; display: flex; flex-direction: column; overflow: hidden; }
     .view { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
-    
     .view-header { margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; flex-wrap: wrap; gap: 10px; }
-    .view-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; color: var(--primary-light); }
+    .view-header h1 { font-size: 22px; font-weight: 700; margin-bottom: 2px; color: var(--text-dark); }
     .view-desc { color: var(--text-light); font-size: 14px; }
-    
-    .card { background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 0; position: relative; transition: background 0.3s; }
+    .loading { text-align: center; color: var(--text-muted); }
+
+    .card { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 16px 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 0; position: relative; }
+    .card.section, .section { margin-bottom: 16px; }
     .card-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; flex-shrink: 0; justify-content: space-between; }
-    .card-title { font-size: 16px; font-weight: 700; color: var(--primary-light); }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--text-dark); }
     .card-subtitle { font-size: 13px; color: var(--text-light); font-weight: 500; }
-    
-    .smooth-loading-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.2); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 100; border-radius: 16px; animation: fadeIn 0.2s ease; }
-    body.light-mode .smooth-loading-overlay { background: rgba(255, 255, 255, 0.4); }
+    .section-title { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--glass-border); }
+
+    .smooth-loading-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; z-index: 100; border-radius: 12px; animation: fadeIn 0.2s ease; }
+    body.light-mode .smooth-loading-overlay { background: rgba(255, 255, 255, 0.55); }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .smooth-loading-overlay .spinner { margin-bottom: 0; width: 40px; height: 40px; border-width: 4px; border-color: rgba(96, 165, 250, 0.2); border-top-color: var(--primary); }
+    .smooth-loading-overlay .spinner { margin-bottom: 0; width: 34px; height: 34px; }
 
     #dashboard-content { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; position: relative; }
-    
+
     .dashboard-timeline { display: flex; justify-content: space-between; align-items: flex-start; position: relative; padding: 5px 20px 15px 20px; flex-shrink: 0; width: 100%; }
-    .dashboard-timeline::before { content: ''; position: absolute; top: 20px; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.4), rgba(167, 139, 250, 0.4), rgba(244, 114, 182, 0.4), transparent); z-index: 0; }
+    .dashboard-timeline::before { content: ''; position: absolute; top: 19px; left: 10%; right: 10%; height: 1px; background: var(--glass-border-light); z-index: 0; }
     .timeline-item { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; padding: 0 10px; }
-    .timeline-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--bg-body); border: 3px solid var(--primary); box-shadow: 0 0 14px var(--primary); margin-bottom: 8px; margin-top: 8px; z-index: 2; transition: all 0.3s ease; }
-    .timeline-item:nth-child(2) .timeline-dot { border-color: var(--accent-purple); box-shadow: 0 0 14px var(--accent-purple); }
-    .timeline-item:nth-child(3) .timeline-dot { border-color: var(--secondary); box-shadow: 0 0 14px var(--secondary); }
-    .timeline-item:nth-child(4) .timeline-dot { border-color: var(--accent-teal); box-shadow: 0 0 14px var(--accent-teal); }
+    .timeline-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--bg-body); border: 2px solid var(--primary); margin: 8px 0; z-index: 2; }
     .timeline-content { text-align: center; }
     .timeline-label { font-size: 13px; color: var(--text-light); margin-bottom: 4px; font-weight: 600; }
-    .timeline-value { font-size: 22px; font-weight: 800; color: var(--text-dark); font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .timeline-value { font-size: 22px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; line-height: 1.2; }
     .timeline-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
     .fund-badges { display: flex; gap: 16px; flex-shrink: 0; width: 100%; flex-wrap: wrap; }
-    .fund-badge { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-radius: 16px; background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); position: relative; overflow: hidden; transition: all 0.3s; }
-    .fund-badge::before { content: ''; position: absolute; top: 50%; left: -30px; width: 120px; height: 120px; transform: translateY(-50%); background: var(--badge-color); filter: blur(45px); opacity: 0.15; border-radius: 50%; }
-    .fund-badge:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
-    .fund-badge.blue   { --badge-color: #60a5fa; }
-    .fund-badge.pink   { --badge-color: #f472b6; }
-    .fund-badge.purple { --badge-color: #a78bfa; }
-    .badge-label { font-size: 14px; color: var(--text-light); font-weight: 600; display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
-    .badge-icon { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--glass-border); font-size: 20px; }
-    .badge-value { font-size: 22px; font-weight: 800; color: var(--badge-color); position: relative; z-index: 1; font-variant-numeric: tabular-nums; }
+    .fund-badge { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--glass-border); box-shadow: var(--shadow); }
+    .badge-label { font-size: 14px; color: var(--text-light); font-weight: 600; display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .badge-icon { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: var(--bg-input); color: var(--primary); font-size: 19px; flex-shrink: 0; }
+    .badge-value { font-size: 21px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-    /* ปรับ Grid ให้ยืดเต็มพื้นที่ และไม่บีบการ์ด */
-    .dashboard-grid { 
-      display: grid; 
-      grid-template-columns: 1fr 1fr; 
-      gap: 16px; 
-      flex: 1 0 auto; 
-      min-height: 500px; /* กำหนดความสูงขั้นต่ำ เพื่อไม่ให้หน้าจอบีบจนแบน */
-      align-items: stretch; 
-    }
-    
-    .dashboard-grid > .card { 
-      height: auto; 
-      min-height: 0;
-      overflow: visible; /* ให้ Scrollbar อยู่ที่ TableWrap แทน */
-    }
-    
-    .dash-table-wrap { flex: 1; min-height: 0; border-radius: 12px; border: 1px solid var(--glass-border); background: transparent; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-    .dash-table-wrap table thead th { position: sticky; top: 0; z-index: 10; background: var(--bg-table-th); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1); }
+    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1 0 auto; min-height: 500px; align-items: stretch; }
+    .dashboard-grid > .card { height: auto; min-height: 0; overflow: visible; }
+    .dash-table-wrap { flex: 1; min-height: 0; border-radius: 10px; border: 1px solid var(--glass-border); width: 100%; overflow: auto; -webkit-overflow-scrolling: touch; }
     .dash-table-wrap table { width: 100%; border-collapse: collapse; }
-    .dash-table-wrap table th { padding: 10px 12px; font-size: 12px; white-space: nowrap; }
+    .dash-table-wrap table thead th { position: sticky; top: 0; z-index: 10; background: var(--bg-table-th); padding: 10px 12px; font-size: 12.5px; white-space: nowrap; }
     .dash-table-wrap table td { padding: 10px 12px; font-size: 13px; white-space: nowrap; }
-    
+
     .bank-logo { height: 22px; max-width: 44px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; flex-shrink: 0; }
-    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border); background: transparent; width: 100%; flex: 1; min-height: 0; }
-    .table-sticky { max-height: calc(100vh - 280px); overflow-y: auto; }
-    .table-sticky thead th { position: sticky; top: 0; z-index: 10; background: var(--bg-table-th); backdrop-filter: blur(10px); box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1); }
-    
-    table { width: 100%; border-collapse: collapse; font-size: 14px; background: transparent; }
-    thead { background: var(--bg-input); }
-    th { text-align: left; padding: 10px 14px; font-weight: 700; font-size: 13px; color: var(--primary-light); text-transform: uppercase; border-bottom: 1px solid var(--glass-border-light); white-space: nowrap; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid var(--glass-border); width: 100%; flex: 1; min-height: 0; }
+    .table-sticky { max-height: calc(100vh - 280px); max-height: calc(100dvh - 280px); overflow: auto; }
+    .table-sticky thead th { position: sticky; top: 0; z-index: 10; background: var(--bg-table-th); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; padding: 10px 14px; font-weight: 600; font-size: 12.5px; color: var(--text-light); border-bottom: 1px solid var(--glass-border-light); white-space: nowrap; background: var(--bg-table-th); }
     td { padding: 10px 14px; border-bottom: 1px solid var(--glass-border); vertical-align: middle; color: var(--text-dark); }
-    tbody tr { transition: background 0.2s; }
-    tbody tr:hover { background: rgba(96, 165, 250, 0.05); }
     tbody tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-    .pos { color: var(--pos); }
-    .neg { color: var(--neg); }
+    .pos { color: var(--pos); } .neg { color: var(--neg); }
+    .actions-cell { white-space: nowrap; text-align: right; }
+    .actions-cell .btn + .btn { margin-left: 6px; }
 
-    /* ปรับการ์ดธนาคารให้ใหญ่ขึ้น */
-    .bank-card-grid { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 16px; padding: 16px 8px; width: 100%; box-sizing: border-box; }
-    .bank-card-grid > .bank-card { flex: 0 1 220px; min-width: 160px; box-sizing: border-box; }
+    .bank-card-grid { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 16px; padding: 16px 8px; width: 100%; }
+    .bank-card-grid > .bank-card { flex: 0 1 220px; min-width: 160px; }
     .bank-card-grid > .bank-card.total { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; gap: 8px 32px; justify-content: center; }
-    .bank-card { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px 16px 20px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: all 0.3s; cursor: pointer; margin-top: 10px; }
-    .bank-card:hover { transform: translateY(-5px) scale(1.02); border-color: var(--primary); box-shadow: 0 8px 25px rgba(96, 165, 250, 0.15); }
+    .bank-card { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 22px 16px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; box-shadow: var(--shadow); cursor: pointer; margin-top: 10px; transition: border-color 0.15s; }
     .bank-logo-wrapper { margin-bottom: 12px; }
-    .bank-card-logo { height: 56px; max-width: 90px; object-fit: contain; border-radius: 8px; background: #fff; padding: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-    .bank-card-acc { font-size: 15px; font-family: monospace; font-weight: 700; color: var(--primary-light); margin-bottom: 8px; }
-    .bank-card-amount { font-size: 22px; font-weight: 800; color: var(--pos); font-variant-numeric: tabular-nums; }
-    .bank-card.total { flex-direction: row; justify-content: center; align-items: center; text-align: center; gap: 8px 32px; padding: 20px 30px; background: linear-gradient(135deg, rgba(96, 165, 250, 0.1) 0%, var(--bg-card) 100%); border-color: rgba(96, 165, 250, 0.3); cursor: default; }
-    .bank-card.total:hover { transform: none; }
-    .bank-card.total .bank-card-acc { font-family: 'Sarabun', sans-serif; font-size: 18px; color: var(--text-dark); margin: 0; }
-    .bank-card.total .bank-card-amount { font-size: clamp(20px, 2.4vw, 30px); color: var(--primary-light); margin: 0; word-break: break-all; }
+    .bank-card-logo { height: 52px; max-width: 90px; object-fit: contain; border-radius: 8px; background: #fff; padding: 4px; border: 1px solid var(--glass-border); }
+    .bank-card-acc { font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; color: var(--text-light); margin-bottom: 6px; }
+    .bank-card-amount { font-size: 21px; font-weight: 700; color: var(--pos); font-variant-numeric: tabular-nums; }
+    .bank-card.total { flex-direction: row; padding: 18px 28px; background: var(--bg-input); cursor: default; }
+    .bank-card.total .bank-card-acc { font-family: inherit; font-size: 17px; color: var(--text-dark); margin: 0; }
+    .bank-card.total .bank-card-amount { font-size: clamp(20px, 2.4vw, 28px); color: var(--text-dark); margin: 0; word-break: break-all; }
 
-    .top-control-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 16px 24px; margin-bottom: 16px; flex-shrink: 0; }
+    .top-control-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 14px 20px; margin-bottom: 16px; flex-shrink: 0; box-shadow: var(--shadow); }
     .top-control-left { display: flex; align-items: center; gap: 16px; }
     .top-control-right { display: flex; align-items: center; gap: 16px; flex: 1; justify-content: space-between; }
-    .inline-kpi { display: flex; flex-direction: column; background: var(--bg-input); padding: 10px 20px; border-radius: 10px; border: 1px solid var(--glass-border); flex: 1; }
-    .inline-kpi-label { font-size: 12px; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
-    .inline-kpi-value { font-size: 20px; font-weight: 800; color: var(--primary-light); font-variant-numeric: tabular-nums; }
+    .inline-kpi { display: flex; flex-direction: column; background: var(--bg-input); padding: 10px 18px; border-radius: 10px; flex: 1; }
+    .inline-kpi-label { font-size: 12.5px; color: var(--text-light); font-weight: 600; }
+    .inline-kpi-value { font-size: 20px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
 
-    .btn { border: none; padding: 10px 20px; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; touch-action: manipulation; }
-    .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3); }
-    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
-    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
-    .btn-success:hover { filter: brightness(1.1); transform: translateY(-1px); }
-    .btn-secondary { background: var(--glass-border); color: var(--text-dark); }
-    .btn-secondary:hover { background: var(--glass-border-light); }
-    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
-    .btn-danger:hover { filter: brightness(1.1); }
-    .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.35); transform: none !important; box-shadow: none; }
-    .btn-saved { background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important; }
+    .btn { border: 1px solid transparent; padding: 9px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s, opacity 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation; }
+    .btn .ic { font-size: 16px; }
+    .btn-primary { background: var(--primary-dark); color: #fff; }
+    .btn-success { background: #1b8f63; color: #fff; }
+    .btn-secondary { background: var(--bg-input); color: var(--text-dark); border-color: var(--glass-border); }
+    .btn-danger { background: #cf3b47; color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 8px; }
+    .btn:active:not(:disabled) { opacity: 0.8; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-saved { background: #1b8f63 !important; color: #fff !important; }
 
     .form-group { margin-bottom: 16px; }
     .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 6px; }
-    .form-control { width: 100%; padding: 10px 14px; border: 1px solid var(--glass-border-light); border-radius: 10px; font-family: inherit; font-size: 14px; background: var(--bg-input); color: var(--text-dark); transition: all 0.2s; }
-    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2); }
+    .form-control { width: 100%; padding: 10px 14px; border: 1px solid var(--glass-border-light); border-radius: 8px; font-size: 14px; background: var(--bg-input); color: var(--text-dark); transition: border-color 0.15s, box-shadow 0.15s; }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    input[type="date"].form-control, input[type="month"].form-control { min-height: 42px; }
 
     .toolbar { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; flex-shrink: 0; }
     .search-box { flex: 1; min-width: 250px; position: relative; }
-    .search-box input { width: 100%; padding: 10px 16px 10px 42px; border: 1px solid var(--glass-border); border-radius: 10px; font-family: inherit; font-size: 14px; background: var(--bg-input); color: var(--text-dark); transition: all 0.2s; }
-    .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2); }
-    .search-box::before { content: '🔍'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: 0.6; }
-    .filter-bar { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end; background: var(--bg-card); padding: 16px; border-radius: 12px; border: 1px solid var(--glass-border); flex-shrink: 0; }
+    .search-box input { width: 100%; padding: 10px 16px 10px 40px; border: 1px solid var(--glass-border-light); border-radius: 8px; font-size: 14px; background: var(--bg-input); color: var(--text-dark); }
+    .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+    .search-box::before { content: ''; position: absolute; left: 13px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); background: var(--text-muted); pointer-events: none; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") center / contain no-repeat; }
+    .filter-bar { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; align-items: flex-end; background: var(--bg-card); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--glass-border); flex-shrink: 0; }
     .filter-bar .form-group { margin-bottom: 0; min-width: 180px; }
-    .filter-bar label { font-size: 12px; font-weight: 700; color: var(--primary-light); text-transform: uppercase; display: block; margin-bottom: 8px; }
+    .filter-bar label { font-size: 12.5px; font-weight: 600; color: var(--text-light); display: block; margin-bottom: 6px; }
 
     .modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); }
-    .modal-box { position: relative; background: var(--bg-card-solid); border: 1px solid var(--glass-border-light); border-radius: 20px; max-width: 850px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); animation: modalIn 0.3s ease; color: var(--text-dark); }
-    @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-    .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; }
-    .modal-header h2 { font-size: 18px; font-weight: 700; color: var(--primary-light); }
-    .btn-close { border: none; background: var(--glass-border); width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 16px; color: var(--text-dark); display: flex; align-items: center; justify-content: center; }
-    .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
-    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 12px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+    .modal-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+    .modal-box { position: relative; background: var(--bg-card-solid); border: 1px solid var(--glass-border-light); border-radius: 16px; max-width: 850px; width: 100%; max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4); animation: modalIn 0.2s ease; color: var(--text-dark); }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-header h2 { font-size: 17px; font-weight: 700; color: var(--text-dark); }
+    .btn-close { border: 0; background: var(--bg-input); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 17px; color: var(--text-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .modal-body { padding: 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; flex: 1; }
+    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--glass-border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 
-    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg-card-solid); color: var(--text-dark); border: 1px solid var(--glass-border-light); padding: 14px 24px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3); opacity: 0; transform: translateY(20px); transition: all 0.3s ease; z-index: 2000; pointer-events: none; max-width: 450px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .toast.success { background: rgba(5, 150, 105, 0.95); color: #fff; border-color: rgba(52, 211, 153, 0.4); }
-    .toast.error { background: rgba(220, 38, 38, 0.95); color: #fff; border-color: rgba(248, 113, 113, 0.4); }
-    .toast-btn { background: rgba(255,255,255,0.2); border: none; color: inherit; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-left: 10px; }
-    .toast-btn:hover { background: rgba(255,255,255,0.3); }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg-card-solid); color: var(--text-dark); border: 1px solid var(--glass-border-light); padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); opacity: 0; transform: translateY(12px); transition: opacity 0.2s, transform 0.2s; z-index: 2000; pointer-events: none; max-width: 450px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .toast.show { opacity: 1; transform: none; pointer-events: auto; }
+    .toast.success { background: #167a55; color: #fff; border-color: transparent; }
+    .toast.error { background: #b8323d; color: #fff; border-color: transparent; }
+    .toast-btn { background: rgba(255, 255, 255, 0.18); border: 0; color: inherit; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700; margin-left: 10px; display: inline-flex; align-items: center; gap: 4px; }
 
-    .spinner { display: inline-block; width: 30px; height: 30px; border: 3px solid rgba(96, 165, 250, 0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
+    .spinner { display: inline-block; width: 28px; height: 28px; border: 2.5px solid var(--glass-border-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 15px; }
-    .empty-state .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+    .empty-state .icon { margin-bottom: 10px; opacity: 0.7; line-height: 1; }
+    .empty-state .icon .ic { width: 42px; height: 42px; stroke-width: 1.3; margin: 0; }
 
-    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .badge-success { background: rgba(52, 211, 153, 0.15); color: var(--pos); }
-    .badge-warning { background: rgba(251, 191, 36, 0.15); color: #d97706; }
-    .badge-danger  { background: rgba(248, 113, 113, 0.15); color: var(--neg); }
-    .badge-info    { background: rgba(96, 165, 250, 0.15); color: var(--primary); }
-    .reg-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 8px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); animation: badgePulse 2s infinite; }
-    @keyframes badgePulse { 0%, 100% { box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); } 50% { box-shadow: 0 0 14px rgba(239, 68, 68, 1); } }
+    .badge { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-success { background: color-mix(in srgb, var(--pos) 14%, transparent); color: var(--pos); }
+    .badge-warning { background: rgba(217, 166, 90, 0.16); color: var(--secondary); }
+    .badge-danger  { background: color-mix(in srgb, var(--neg) 14%, transparent); color: var(--neg); }
+    .badge-info    { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+    .reg-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 7px; border-radius: 999px; background: var(--badge-red); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; flex-shrink: 0; }
-    .kpi-card { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 14px 18px; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05); }
-    .kpi-label { font-size: 12px; color: var(--text-light); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow); }
+    .kpi-label { font-size: 12.5px; color: var(--text-light); margin-bottom: 6px; font-weight: 600; }
     .kpi-value { font-size: 22px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
 
-    .pagination { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; padding-bottom: 10px; }
-    .page-btn { background: var(--bg-input); border: 1px solid var(--glass-border); color: var(--text-dark); padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-family: inherit; font-weight: 600; }
-    .page-btn:hover:not(:disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .sticky-note-container { margin-bottom: 16px; }
+    .sticky-note { background: rgba(217, 166, 90, 0.1); border: 1px solid rgba(217, 166, 90, 0.3); border-radius: 12px; padding: 12px 16px; }
+    .sticky-note h4 { font-size: 14px; font-weight: 700; color: var(--secondary); margin-bottom: 6px; }
+    .sticky-note ul { list-style: none; font-size: 13px; color: var(--text-dark); }
+
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; padding-bottom: 10px; flex-wrap: wrap; }
+    .page-btn { background: var(--bg-input); border: 1px solid var(--glass-border); color: var(--text-dark); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; touch-action: manipulation; }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .page-info { font-size: 14px; color: var(--text-light); }
 
+    /* hover เฉพาะอุปกรณ์ที่มีเมาส์ (กัน hover ค้างบน iOS/Android) */
+    @media (hover: hover) {
+      .nav-tabs button:hover { background: var(--bg-input); color: var(--text-dark); }
+      .nav-tabs button.active:hover { color: var(--primary); }
+      .btn-icon:hover, .btn-close:hover { background: var(--glass-border-light); }
+      .btn-primary:hover { background: var(--primary); }
+      .btn-success:hover { background: #20a371; }
+      .btn-danger:hover { background: #dd4854; }
+      .btn-secondary:hover { background: var(--glass-border-light); }
+      .page-btn:hover:not(:disabled) { background: var(--primary-dark); color: #fff; border-color: transparent; }
+      .bank-card:hover { border-color: var(--primary); }
+      tbody tr:hover { background: color-mix(in srgb, var(--text-dark) 4%, transparent); }
+      .toast-btn:hover { background: rgba(255, 255, 255, 0.3); }
+    }
+
+    /* ===== จอกลาง–เล็ก: เมนูย้ายไปแถบล่าง (iPad / มือถือ) ===== */
+    @media (min-width: 1025px) and (max-width: 1360px) {
+      .nav-tabs button { padding: 0 12px; }
+      .nav-tabs button .tl-full { display: none; }
+      .nav-tabs button.active .tl-full { display: inline; }
+    }
     @media (max-width: 1024px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       html, body { height: auto !important; overflow-y: auto !important; }
-      .container { height: auto !important; padding-bottom: 120px; }
+      body { height: auto; min-height: 100vh; min-height: 100dvh; }
+      .topbar { position: sticky; top: 0; height: calc(54px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); justify-content: space-between; }
+      .brand-logo { height: 32px; width: 32px; }
+      .brand { font-size: 15.5px; }
+      .btn-icon { width: 38px; height: 38px; font-size: 18px; }
+
+      .nav-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; height: auto; flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; overflow: visible; background: var(--bg-topbar); border-top: 1px solid var(--glass-border); padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left)); }
+      .nav-tabs button { flex-direction: column; justify-content: center; gap: 3px; height: 52px; margin: 0; padding: 0 2px; border-radius: 10px; font-size: 11px; min-width: 0; }
+      .nav-tabs button .ic { font-size: 23px; }
+      .nav-tabs button .tl-full { display: none !important; }
+      .nav-tabs button .tl-short { display: block; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+      .nav-tabs button.active::after { display: none; }
+
+      .container { height: auto !important; overflow: visible; padding: 16px max(16px, env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left)); }
+      .view { flex: none; }
+      #dashboard-content { overflow: visible; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .fund-badge { flex-direction: column; align-items: flex-start; gap: 12px; }
       .dashboard-grid { display: flex; flex-direction: column; gap: 16px; height: auto; min-height: 0; }
+      .dash-table-wrap { max-height: 70vh; max-height: 70dvh; }
       .table-wrap:not(.dash-table-wrap) { overflow-x: auto; }
       .smooth-loading-overlay { border-radius: 0; position: fixed; }
+      .toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); right: 16px; left: 16px; max-width: none; }
+
+      /* กันไม่ให้ iOS ซูมอัตโนมัติตอนแตะช่องกรอก */
+      .form-control, .search-box input, select, input, textarea { font-size: 16px; }
     }
     @media (max-width: 768px) {
-      .topbar { flex-wrap: wrap; justify-content: center; }
-      .nav-tabs { width: 100%; justify-content: flex-start; }
+      .nav-tabs button { font-size: 10.5px; }
       .form-row, .form-row-3 { grid-template-columns: 1fr; }
       .filter-bar { flex-direction: column; align-items: stretch; }
+      .filter-bar .form-group { min-width: 0; }
+      .search-box { min-width: 0; flex: 1 1 100%; }
+      .toolbar { gap: 10px; }
+      .container { padding-top: 12px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+      .card { padding: 14px; }
+      .view-header h1 { font-size: 20px; }
+      .fund-badges { gap: 10px; }
+      .fund-badge { flex: 1 1 100%; flex-direction: row; align-items: center; padding: 14px 16px; }
+      .dashboard-timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 8px; padding: 4px 0 8px; }
+      .dashboard-timeline::before { display: none; }
+      .timeline-item { padding: 0; }
+      .timeline-value { font-size: 19px; }
+      .top-control-bar { padding: 12px 14px; gap: 12px; }
+      .top-control-left, .top-control-right { width: 100%; }
+      .top-control-right { flex-direction: column; align-items: stretch; gap: 10px; }
+      .bank-card-grid { gap: 10px; padding: 12px 0; }
+      .bank-card-grid > .bank-card { flex: 1 1 calc(50% - 10px); min-width: 140px; }
+      .bank-card.total { padding: 16px; }
+      .pagination { gap: 8px; }
+      .modal { align-items: flex-end; padding: 0; }
+      .modal-box { max-width: none; border-radius: 16px 16px 0 0; max-height: 92vh; max-height: 92dvh; animation: sheetIn 0.25s ease; }
+      @keyframes sheetIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+      .modal-body { padding: 16px; }
+      .modal-footer { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+      .modal-footer .btn { flex: 1 1 auto; }
+      th, td { padding: 9px 10px; }
+    }
+    @media (max-width: 380px) {
+      .brand span { display: none; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+    /* ปุ่มกดด้วยนิ้วต้องใหญ่พอ */
+    @media (pointer: coarse) {
+      .btn { min-height: 44px; }
+      .btn-sm { min-height: 38px; }
+      .page-btn { min-height: 42px; }
+      .btn-close { width: 40px; height: 40px; }
+      .form-control, .search-box input { min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* ===== ปุ่ม PDF แบบไอคอน ===== */
+    .btn-pdf { width: 54px; height: 54px; padding: 0; border-radius: 12px; flex-shrink: 0; align-self: center; }
+    .btn-pdf .ic, .btn-pdf .ic-spin { width: 30px; height: 30px; margin: 0; }
+    @media (max-width: 768px) { .btn-pdf { align-self: flex-end; } }
+
+    /* ===== แท็บย่อยหน้าตั้งค่า ===== */
+    .sub-tabs { display: flex; gap: 4px; width: fit-content; max-width: 100%; margin-bottom: 12px; padding: 4px; background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; flex-shrink: 0; }
+    .sub-tabs button { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 18px; border: 0; border-radius: 8px; background: transparent; color: var(--text-light); font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+    .sub-tabs button .ic { font-size: 17px; }
+    .sub-tabs button.active { background: var(--primary-dark); color: #fff; }
+    body.color-mode .sub-tabs { border-color: transparent; box-shadow: var(--shadow); }
+    body.color-mode .sub-tabs button.active { background: linear-gradient(135deg, #6d4aff, #2f7bff); }
+    .settings-panel[hidden] { display: none !important; }
+    .settings-panel .table-sticky { max-height: calc(100vh - 300px); max-height: calc(100dvh - 300px); }
+    .settings-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
+    @media (max-width: 768px) {
+      .sub-tabs { width: 100%; }
+      .sub-tabs button { flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: 13px; white-space: normal; line-height: 1.25; }
+      .sub-tabs button .ic { display: none; }
+    }
+
+    /* ===== ไอคอนเมนู: เติมสีเมื่อถูกเลือก ===== */
+    .icf { display: none; stroke-width: 1.75; }
+    .nav-tabs button.active .ic:not(.icf), .btn-bell.has-unread .ic:not(.icf) { display: none; }
+    .nav-tabs button.active .icf, .btn-bell.has-unread .icf { display: inline-block; }
+    .nav-tabs button.active .icf { animation: icPop 0.28s cubic-bezier(.3, 1.6, .5, 1); }
+    .nav-tabs button:active .ic { transform: scale(0.88); }
+    @keyframes icPop { from { transform: scale(0.78); } to { transform: scale(1); } }
+    :root { --ic-cut: var(--bg-topbar); }
+    body { --ic-cut: var(--bg-topbar); }
+    .btn-bell.has-unread { color: var(--badge-red); }
+    .nav-tabs button[data-tab="dashboard"] { --tc: #2f6bff; }
+    .nav-tabs button[data-tab="settings"]  { --tc: #64748b; }
+    .nav-tabs button[data-tab="payee"]     { --tc: #f97316; }
+    .nav-tabs button[data-tab="entry"]     { --tc: #10b981; }
+    .nav-tabs button[data-tab="ledger"]    { --tc: #8b5cf6; }
+    .nav-tabs button[data-tab="cashbook"]  { --tc: #ec4899; }
+    .nav-tabs button[data-tab="daily"]     { --tc: #06b6d4; }
+
+    /* ===================================================================
+       โหมดสีสัน (color-mode): สว่าง สดใส เมนูแต่ละหน้ามีสีของตัวเอง
+       =================================================================== */
+    body.color-mode {
+      --primary: #6d4aff; --primary-light: #6d4aff; --primary-dark: #5a38ea;
+      --secondary: #f2680c; --accent-purple: #8b5cf6; --accent-teal: #06b6d4;
+      --text-dark: #1f1b3a; --text-light: #57527d; --text-muted: #8a85ad;
+      --bg-body: #f3efff; --bg-card: #ffffff; --bg-card-solid: #ffffff;
+      --bg-input: #f0ebff; --bg-topbar: #ffffff; --bg-table-th: #f1ebff;
+      --glass-border: rgba(109, 74, 255, 0.13); --glass-border-light: rgba(109, 74, 255, 0.26);
+      --shadow: 0 8px 24px rgba(109, 74, 255, 0.09);
+      --pos: #0a9b68; --neg: #e11d48; --badge-red: #ff3b5c;
+      --ic-cut: #fff; color-scheme: light;
+      background: linear-gradient(155deg, #ece6ff 0%, #fde7f1 52%, #dff1ff 100%) fixed;
+    }
+    body.color-mode .topbar { background: linear-gradient(100deg, #4338ca 0%, #7c3aed 48%, #db2777 100%); border-bottom: 0; box-shadow: 0 6px 20px rgba(124, 58, 237, 0.28); }
+    body.color-mode .brand { color: #fff; }
+    body.color-mode .brand-logo { border-color: rgba(255, 255, 255, 0.7); }
+    body.color-mode .btn-icon { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    body.color-mode .btn-bell.has-unread { color: #fff; }
+    body.color-mode .bell-badge { border-color: #a63cc0; }
+    body.color-mode .nav-tabs button { color: rgba(255, 255, 255, 0.9); }
+    body.color-mode .nav-tabs button.active { background: #fff; color: var(--tc); }
+    body.color-mode .nav-tabs button.active::after { display: none; }
+    @media (hover: hover) and (min-width: 1025px) {
+      body.color-mode .nav-tabs button:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+      body.color-mode .nav-tabs button.active:hover { background: #fff; color: var(--tc); }
+      body.color-mode .btn-icon:hover { background: rgba(255, 255, 255, 0.32); }
+    }
+    @media (max-width: 1024px) {
+      body.color-mode .nav-tabs { background: #fff; border-top: 1px solid rgba(124, 58, 237, 0.14); box-shadow: 0 -8px 24px rgba(124, 58, 237, 0.12); }
+      body.color-mode .nav-tabs button, body.color-mode .nav-tabs button.active { background: transparent; color: var(--tc); }
+      body.color-mode .nav-tabs button .tl-short { color: var(--text-light); }
+      body.color-mode .nav-tabs button.active .tl-short { color: var(--tc); font-weight: 700; }
+    }
+
+    body.color-mode .card, body.color-mode .kpi-card, body.color-mode .top-control-bar, body.color-mode .filter-bar { border-color: transparent; box-shadow: 0 8px 24px rgba(109, 74, 255, 0.10); }
+    body.color-mode .dashboard-grid > .card:nth-child(1) { --ca: #2f6bff; }
+    body.color-mode .dashboard-grid > .card:nth-child(2) { --ca: #ec4899; }
+    body.color-mode .kpi-card:nth-child(1) { --ca: #2f6bff; } body.color-mode .kpi-card:nth-child(2) { --ca: #ec4899; }
+    body.color-mode .kpi-card:nth-child(3) { --ca: #10b981; } body.color-mode .kpi-card:nth-child(4) { --ca: #f97316; }
+    body.color-mode .card-title { color: #2a1470; }
+    body.color-mode .card-title .ic, body.color-mode .section-title .ic { color: var(--ca, #8b5cf6); }
+    body.color-mode .section-title { color: #4c1d95; border-bottom-color: rgba(124, 58, 237, 0.2); }
+    body.color-mode .view-header h1 { color: #2a1470; }
+    body.color-mode .empty-state .icon .ic { color: #a78bfa; }
+
+    body.color-mode .fund-badge { border: 0; color: #fff; }
+    body.color-mode .fund-badge.blue   { background: linear-gradient(135deg, #2563eb, #22b8ff); box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32); }
+    body.color-mode .fund-badge.pink   { background: linear-gradient(135deg, #ec4899, #ff8a3d); box-shadow: 0 10px 24px rgba(236, 72, 153, 0.30); }
+    body.color-mode .fund-badge.purple { background: linear-gradient(135deg, #7c3aed, #c026d3); box-shadow: 0 10px 24px rgba(124, 58, 237, 0.32); }
+    body.color-mode .fund-badge .badge-label { color: rgba(255, 255, 255, 0.92); }
+    body.color-mode .fund-badge .badge-icon { background: rgba(255, 255, 255, 0.22); color: #fff; }
+    body.color-mode .fund-badge .badge-value { color: #fff; }
+
+    body.color-mode .dashboard-timeline::before { height: 2px; opacity: 0.55; background: linear-gradient(90deg, #2563eb, #7c3aed, #ec4899, #10b981); }
+    body.color-mode .timeline-item:nth-child(1) { --dc: #2563eb; --dc2: #22b8ff; }
+    body.color-mode .timeline-item:nth-child(2) { --dc: #7c3aed; --dc2: #c026d3; }
+    body.color-mode .timeline-item:nth-child(3) { --dc: #ec4899; --dc2: #ff8a3d; }
+    body.color-mode .timeline-item:nth-child(4) { --dc: #0ea371; --dc2: #06b6d4; }
+    body.color-mode .timeline-dot { background: var(--dc); border: 2px solid #fff; box-shadow: 0 0 0 2px var(--dc); }
+    body.color-mode .timeline-value { background: linear-gradient(90deg, var(--dc), var(--dc2)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+
+    body.color-mode th { background: #f1ebff; color: #5b21b6; }
+    body.color-mode tbody tr:nth-child(even) { background: rgba(124, 58, 237, 0.035); }
+    body.color-mode .bank-card { border: 0; background: linear-gradient(165deg, color-mix(in srgb, var(--bk, #8b5cf6) 20%, #fff), color-mix(in srgb, var(--bk, #8b5cf6) 6%, #fff)); box-shadow: 0 8px 20px color-mix(in srgb, var(--bk, #8b5cf6) 16%, transparent); transition: box-shadow 0.15s, transform 0.15s; }
+    body.color-mode .bank-card-logo { border: 0; box-shadow: 0 4px 12px color-mix(in srgb, var(--bk, #8b5cf6) 30%, transparent); }
+    body.color-mode .bank-card-acc { color: color-mix(in srgb, var(--bk, #8b5cf6) 40%, #1f1b3a); }
+    @media (hover: hover) { body.color-mode .bank-card:not(.total):hover { transform: translateY(-2px); box-shadow: 0 12px 26px color-mix(in srgb, var(--bk, #8b5cf6) 30%, transparent); } }
+    body.color-mode .bank-card:nth-child(4n+1) { --bk: #2f6bff; } body.color-mode .bank-card:nth-child(4n+2) { --bk: #ec4899; }
+    body.color-mode .bank-card:nth-child(4n+3) { --bk: #10b981; } body.color-mode .bank-card:nth-child(4n+4) { --bk: #f97316; }
+    body.color-mode .bank-card.total { background: linear-gradient(135deg, #6d4aff, #ec4899); border: 0; box-shadow: 0 10px 24px rgba(109, 74, 255, 0.3); }
+    body.color-mode .bank-card.total .bank-card-acc, body.color-mode .bank-card.total .bank-card-amount { color: #fff; }
+    body.color-mode .inline-kpi { background: #f0ebff; }
+    body.color-mode .inline-kpi-value { color: #5b21b6; }
+
+    body.color-mode .btn-primary { background: linear-gradient(135deg, #6d4aff, #2f7bff); }
+    body.color-mode .btn-success { background: linear-gradient(135deg, #10b981, #06b6d4); }
+    body.color-mode .btn-danger { background: linear-gradient(135deg, #f43f5e, #fb923c); }
+    body.color-mode .btn-secondary { background: #ece6ff; color: #4c1d95; border-color: transparent; }
+    body.color-mode .btn-saved { background: linear-gradient(135deg, #10b981, #06b6d4) !important; }
+    body.color-mode .page-btn { background: #ece6ff; color: #4c1d95; }
+    @media (hover: hover) {
+      body.color-mode .btn-primary:hover { background: linear-gradient(135deg, #7c5cff, #4a8bff); }
+      body.color-mode .btn-secondary:hover { background: #ddd2ff; }
+      body.color-mode .btn-success:hover { background: linear-gradient(135deg, #14c795, #0bc4e0); }
+      body.color-mode .btn-danger:hover { background: linear-gradient(135deg, #ff5472, #ffa05c); }
+      body.color-mode .page-btn:hover:not(:disabled) { background: linear-gradient(135deg, #6d4aff, #2f7bff); color: #fff; }
+      body.color-mode tbody tr:hover { background: rgba(124, 58, 237, 0.08); }
+    }
+
+    body.color-mode .modal-overlay { background: rgba(42, 20, 112, 0.45); }
+    body.color-mode .modal-box { border-color: transparent; box-shadow: 0 20px 56px rgba(76, 29, 149, 0.35); overflow: hidden; }
+    body.color-mode .modal-header { background: linear-gradient(100deg, #4338ca, #7c3aed 55%, #db2777); border-bottom: 0; }
+    body.color-mode .modal-header h2 { color: #fff; }
+    body.color-mode .modal-header .btn-close { background: rgba(255, 255, 255, 0.22); color: #fff; }
+    body.color-mode .toast { background: linear-gradient(100deg, #4338ca, #7c3aed); color: #fff; border-color: transparent; }
+    body.color-mode .toast.success { background: linear-gradient(100deg, #059669, #06b6d4); }
+    body.color-mode .toast.error { background: linear-gradient(100deg, #e11d48, #f97316); }
+    body.color-mode .smooth-loading-overlay { background: rgba(255, 255, 255, 0.6); }
+    body.color-mode .spinner { border-color: rgba(109, 74, 255, 0.2); border-top-color: #6d4aff; }
+
+    /* ===== แสดงเฉพาะเมนูที่เลือกเท่านั้น (บังคับ) ===== */
+    .container > .view:not(.is-active) { display: none !important; }
+
+    /* ===== แอนิเมชันตอนปัดเปลี่ยนเมนู ===== */
+    @keyframes swipeNext { from { transform: translateX(28px); opacity: 0.3; } to { transform: none; opacity: 1; } }
+    @keyframes swipePrev { from { transform: translateX(-28px); opacity: 0.3; } to { transform: none; opacity: 1; } }
+    .view.swipe-next { animation: swipeNext 0.22s ease; }
+    .view.swipe-prev { animation: swipePrev 0.22s ease; }
+
+    @media (max-width: 1024px) {
+      .container { overflow-x: clip; }
+      /* กันวรรณยุกต์ไทยในเมนูล่างถูกตัด (เช่น ตั้งค่า) */
+      .nav-tabs button .tl-short { line-height: 1.6; }
+      .nav-tabs button { gap: 0; }
+    }
+
+    /* ===== แดชบอร์ดบน iPad แนวตั้ง / จอแคบ: เรียง 3 - 4 - 3 และย่อตามจอให้เห็น "รวมทั้งสิ้น" ===== */
+    @media (min-width: 601px) and (max-width: 1024px) {
+      #view-dashboard { --u: max(0.7px, min(1px, calc(100vw / 856), calc((100vh - 125px) / 865))); }
+      @supports (height: 100dvh) {
+        #view-dashboard { --u: max(0.7px, min(1px, calc(100vw / 856), calc((100dvh - 125px) / 865))); }
+      }
+      #view-dashboard #dashboard-content { gap: calc(24 * var(--u)); }
+      #view-dashboard .fund-badges { flex-wrap: nowrap; gap: calc(16 * var(--u)); }
+      #view-dashboard .fund-badge { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: calc(14 * var(--u)); padding: calc(16 * var(--u)) calc(20 * var(--u)); }
+      #view-dashboard .badge-icon { width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
+      #view-dashboard .badge-value { font-size: calc(22 * var(--u)); }
+      #view-dashboard .dashboard-timeline { display: flex; padding: 0 calc(20 * var(--u)); }
+      #view-dashboard .dashboard-timeline::before { display: block; }
+      #view-dashboard .timeline-item { padding: 0 calc(10 * var(--u)); min-width: 0; }
+      #view-dashboard .timeline-value { font-size: calc(22 * var(--u)) !important; }
+      #view-dashboard .dashboard-grid > .card:first-child { padding: calc(16 * var(--u)) calc(20 * var(--u)); }
+      #view-dashboard .card-header { margin-bottom: 0; }
+      #view-dashboard .bank-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(16 * var(--u)); padding: calc(18 * var(--u)) calc(44 * var(--u)) 0; }
+      #view-dashboard .bank-card-grid > .bank-card { min-width: 0; margin: 0; padding: calc(18 * var(--u)) 8px calc(14 * var(--u)); }
+      #view-dashboard .bank-card-grid > .bank-card.total { grid-column: 1 / -1; margin: 0 calc(-44 * var(--u)); padding: calc(18 * var(--u)) 28px; }
+      #view-dashboard .bank-logo-wrapper { margin-bottom: calc(10 * var(--u)); }
+      #view-dashboard .bank-card-logo { height: calc(52 * var(--u)); }
+      #view-dashboard .bank-card-amount { font-size: calc(21 * var(--u)); }
+      #view-dashboard .bank-card.total .bank-card-amount { font-size: calc(26 * var(--u)); }
+    }
+
+    /* ===== แดชบอร์ดบนมือถือ: เรียงแบบเดียวกัน ขนาดย่อลง ===== */
+    @media (max-width: 600px) {
+      .brand span { display: inline; }
+      .container { padding-top: 8px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+      #view-dashboard #dashboard-content { gap: 8px; }
+      #view-dashboard .fund-badges { flex-wrap: nowrap; gap: 6px; }
+      #view-dashboard .fund-badge { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px; border-radius: 10px; }
+      #view-dashboard .badge-label { font-size: clamp(10px, 2.8vw, 13px); gap: 5px; white-space: nowrap; }
+      #view-dashboard .badge-icon { width: 22px; height: 22px; font-size: 13px; border-radius: 6px; }
+      #view-dashboard .badge-value { font-size: clamp(12px, 3.8vw, 18px); }
+      #view-dashboard .dashboard-timeline { display: flex; gap: 0; padding: 0; }
+      #view-dashboard .dashboard-timeline::before { display: block; top: 9px; left: 12.5%; right: 12.5%; }
+      #view-dashboard .timeline-item { padding: 0 2px; min-width: 0; }
+      #view-dashboard .timeline-dot { width: 10px; height: 10px; margin: 4px 0; }
+      #view-dashboard .timeline-label { font-size: clamp(9.5px, 2.6vw, 12px); line-height: 1.35; margin-bottom: 1px; }
+      #view-dashboard .timeline-value { font-size: clamp(11.5px, 3.5vw, 17px) !important; }
+      #view-dashboard .timeline-sub { font-size: clamp(9px, 2.4vw, 11px); line-height: 1.35; margin-top: 0; }
+      #view-dashboard .dashboard-grid { gap: 10px; }
+      #view-dashboard .dashboard-grid > .card:first-child { padding: 8px; }
+      #view-dashboard .card-header { margin-bottom: 0; gap: 4px; }
+      #view-dashboard .card-title { font-size: 13.5px; }
+      #view-dashboard .card-subtitle { font-size: 11px; }
+      #view-dashboard .bank-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px 0 0; }
+      #view-dashboard .bank-card-grid > .bank-card { min-width: 0; margin: 0; padding: 8px 2px; border-radius: 10px; }
+      #view-dashboard .bank-card-grid > .bank-card.total { grid-column: 1 / -1; padding: 9px 10px; gap: 4px 16px; }
+      #view-dashboard .bank-logo-wrapper { margin-bottom: 4px; line-height: 0; }
+      #view-dashboard .bank-card-logo { height: 32px; padding: 2px; }
+      #view-dashboard .bank-card-acc { font-size: clamp(10px, 2.9vw, 13px); margin-bottom: 0; }
+      #view-dashboard .bank-card-amount { font-size: clamp(12px, 3.8vw, 18px); }
+      #view-dashboard .bank-card.total .bank-card-acc { font-size: 14px; }
+      #view-dashboard .bank-card.total .bank-card-amount { font-size: 19px; }
+    }
+    /* มือถือจอเตี้ย: บีบเพิ่มอีกนิดให้ยังเห็น "รวมทั้งสิ้น" */
+    @media (max-width: 600px) and (max-height: 620px) {
+      .container { padding-top: 5px; }
+      #view-dashboard #dashboard-content { gap: 4px; }
+      #view-dashboard .fund-badge { padding: 5px 7px; gap: 2px; }
+      #view-dashboard .badge-icon { width: 18px; height: 18px; font-size: 11px; }
+      #view-dashboard .timeline-dot { margin: 2px 0 1px; }
+      #view-dashboard .dashboard-timeline::before { top: 7px; }
+      #view-dashboard .timeline-label, #view-dashboard .timeline-sub { line-height: 1.2; }
+      #view-dashboard .dashboard-grid > .card:first-child { padding: 5px 6px 6px; }
+      #view-dashboard .bank-card-grid { gap: 4px; padding-top: 3px; }
+      #view-dashboard .bank-card-grid > .bank-card { padding: 3px 2px; }
+      #view-dashboard .bank-card-logo { height: 22px; }
+      #view-dashboard .bank-logo-wrapper { margin-bottom: 1px; }
+      #view-dashboard .bank-card-acc, #view-dashboard .bank-card-amount { line-height: 1.3; }
+      #view-dashboard .bank-card-grid > .bank-card.total { padding: 5px 10px; }
     }
   </style>
 </head>
 <body>
+<script>try{var t=localStorage.getItem('appTheme');if(t==='light')document.body.classList.add('light-mode');else if(t==='color')document.body.classList.add('color-mode');}catch(e){}</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-pdf" viewBox="0 0 24 24"><path d="M5 10V4a2 2 0 0 1 2-2h8l5 5v3M15 2v5h5M5 19v1a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1"/><text x="12" y="17.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.6" font-weight="700" fill="currentColor" stroke="none">PDF</text></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="9" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 5.5-5.5h2a5.5 5.5 0 0 1 5.5 5.5v1"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20v-1a5.5 5.5 0 0 0-3.5-5.1"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M9 2v20M13 8h4M13 12h4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 16v-5M13 16V7M18 16v-3"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></symbol><symbol id="i-dashboard-f" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="9" rx="2" fill="currentColor"/><rect x="13" y="3" width="8" height="5" rx="2" fill="currentColor"/><rect x="13" y="10" width="8" height="11" rx="2" fill="currentColor"/><rect x="3" y="14" width="8" height="7" rx="2" fill="currentColor"/></symbol><symbol id="i-settings-f" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" stroke-width="2.2"/><circle cx="15" cy="6" r="2.7" fill="currentColor"/><circle cx="9" cy="12" r="2.7" fill="currentColor"/><circle cx="17" cy="18" r="2.7" fill="currentColor"/></symbol><symbol id="i-users-f" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.8" fill="currentColor"/><path d="M2.5 20v-1a5.5 5.5 0 0 1 5.5-5.5h2a5.5 5.5 0 0 1 5.5 5.5v1z" fill="currentColor"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20v-1a5.5 5.5 0 0 0-3.5-5.1"/></symbol><symbol id="i-edit-f" viewBox="0 0 24 24"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" fill="currentColor"/><path d="M12 20h9"/></symbol><symbol id="i-book-f" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" fill="currentColor"/><path d="M9 7h7M9 11h5" style="stroke:var(--ic-cut,#fff)"/></symbol><symbol id="i-book-open-f" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" fill="currentColor"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" fill="currentColor"/></symbol><symbol id="i-trend-f" viewBox="0 0 24 24"><path d="M2 20v-3l6.5-6.5 5 5L22 7v13z" fill="currentColor" stroke="none"/><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-bell-f" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" fill="currentColor"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1.1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1.1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1.1" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20 1.7 1.7 0 0 0 1.3-2.8 1.7 1.7 0 0 1 1.3-2.8H17a5 5 0 0 0 5-5C22 6 17.5 2 12 2z"/></symbol><symbol id="i-loader" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></symbol></defs></svg>
 
-<nav class="topbar">
+<nav class="topbar" aria-label="เมนูหลัก">
   <div class="brand">
-    <img src="รูปธนาคาร/tinsamran.jpg" class="brand-logo" alt="Logo" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>'">
+    <img src="รูปธนาคาร/tinsamran.jpg" class="brand-logo" alt="โลโก้" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%23e6ebf5%22/%3E%3Cg transform=%22translate(8 8)%22 fill=%22none%22 stroke=%22%231d4ed8%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 2l9 5H3z%22/%3E%3Cpath d=%22M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7%22/%3E%3C/g%3E%3C/svg%3E'">
     <span>ระบบบัญชีโรงเรียน</span>
   </div>
   <div class="nav-tabs">
-    <button data-tab="dashboard" class="active">📊 แดชบอร์ด</button>
-    <button data-tab="settings">⚙️ ตั้งค่า</button>
-    <button data-tab="payee">👥 ข้อมูลคู่จ่าย</button>
-    <button data-tab="entry">📒 บันทึกรายการ</button>
-    <button data-tab="ledger">📘 ทะเบียนคุม</button>
-    <button data-tab="cashbook">📗 สมุดเงินสด</button>
-    <button data-tab="daily">📈 เงินคงเหลือประจำวัน</button>
+    <button data-tab="dashboard" class="active" title="แดชบอร์ด"><svg class=ic><use href=#i-dashboard></use></svg><svg class="ic icf"><use href=#i-dashboard-f></use></svg><span class="tl-full">แดชบอร์ด</span><span class="tl-short">ภาพรวม</span></button>
+    <button data-tab="settings" title="ตั้งค่า"><svg class=ic><use href=#i-settings></use></svg><svg class="ic icf"><use href=#i-settings-f></use></svg><span class="tl-full">ตั้งค่า</span><span class="tl-short">ตั้งค่า</span></button>
+    <button data-tab="payee" title="ข้อมูลคู่จ่าย"><svg class=ic><use href=#i-users></use></svg><svg class="ic icf"><use href=#i-users-f></use></svg><span class="tl-full">ข้อมูลคู่จ่าย</span><span class="tl-short">คู่จ่าย</span></button>
+    <button data-tab="entry" title="บันทึกรายการ"><svg class=ic><use href=#i-edit></use></svg><svg class="ic icf"><use href=#i-edit-f></use></svg><span class="tl-full">บันทึกรายการ</span><span class="tl-short">บันทึก</span></button>
+    <button data-tab="ledger" title="ทะเบียนคุม"><svg class=ic><use href=#i-book></use></svg><svg class="ic icf"><use href=#i-book-f></use></svg><span class="tl-full">ทะเบียนคุม</span><span class="tl-short">ทะเบียน</span></button>
+    <button data-tab="cashbook" title="สมุดเงินสด"><svg class=ic><use href=#i-book-open></use></svg><svg class="ic icf"><use href=#i-book-open-f></use></svg><span class="tl-full">สมุดเงินสด</span><span class="tl-short">เงินสด</span></button>
+    <button data-tab="daily" title="เงินคงเหลือประจำวัน"><svg class=ic><use href=#i-trend></use></svg><svg class="ic icf"><use href=#i-trend-f></use></svg><span class="tl-full">เงินคงเหลือประจำวัน</span><span class="tl-short">คงเหลือ</span></button>
   </div>
-  <div style="display:flex; gap:8px;">
-    <button class="btn-icon" id="btn-theme" onclick="App.toggleTheme()" title="สลับโหมด สว่าง/มืด">🌙</button>
-    <button class="btn-icon btn-bell" id="btn-bell" onclick="App.showTodayNotification()" title="แจ้งเตือนล่าสุด">
-      🔔<span class="bell-badge" id="bell-badge" style="display:none">0</span>
-    </button>
-    <button class="btn-icon" onclick="App.refresh()" title="รีเฟรชข้อมูล">🔄</button>
+  <div class="top-actions">
+    <button class="btn-icon" id="btn-theme" onclick="App.toggleTheme()" title="สลับโหมด สว่าง/มืด" aria-label="สลับโหมด สว่าง/มืด"><svg class=ic><use href=#i-moon></use></svg></button>
+    <button class="btn-icon btn-bell" id="btn-bell" onclick="App.showTodayNotification()" title="แจ้งเตือนล่าสุด" aria-label="แจ้งเตือนล่าสุด"><svg class=ic><use href=#i-bell></use></svg><svg class="ic icf"><use href=#i-bell-f></use></svg><span class="bell-badge" id="bell-badge" style="display:none">0</span></button>
+    <button class="btn-icon" onclick="App.refresh()" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล"><svg class=ic><use href=#i-refresh></use></svg></button>
   </div>
 </nav>
 
 <main class="container">
-  <section id="view-dashboard" class="view"><div id="dashboard-content" class="loading"><div class="spinner"></div><br>กำลังโหลดข้อมูล...</div></section>
+  <section id="view-dashboard" class="view is-active"><div id="dashboard-content" class="loading"><div class="spinner"></div><br>กำลังโหลดข้อมูล...</div></section>
   <section id="view-settings" class="view" style="display:none"></section>
   <section id="view-payee" class="view" style="display:none"></section>
   <section id="view-entry" class="view" style="display:none"></section>
@@ -317,7 +595,7 @@
   <div class="modal-box">
     <div class="modal-header">
       <h2 id="modal-title">Modal</h2>
-      <button class="btn-close" onclick="App.closeModal()">✕</button>
+      <button class="btn-close" onclick="App.closeModal()" aria-label="ปิด"><svg class=ic><use href=#i-x></use></svg></button>
     </div>
     <div class="modal-body" id="modal-body"></div>
     <div class="modal-footer" id="modal-footer"></div>
@@ -350,10 +628,10 @@ const App = {
   _theme: 'dark',
 
   init() {
-    const savedTheme = localStorage.getItem('appTheme') || 'dark';
-    if (savedTheme === 'light') document.body.classList.add('light-mode');
-    App._theme = savedTheme;
-    App.updateThemeButton();
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('appTheme') || 'dark'; } catch (err) {}
+    if (!['dark', 'light', 'color'].includes(savedTheme)) savedTheme = 'dark';
+    App.applyTheme(savedTheme);
 
     document.querySelectorAll('.nav-tabs button').forEach(btn => {
       btn.onclick = () => App.go(btn.dataset.tab);
@@ -363,19 +641,90 @@ const App = {
       if (e.key === 'Escape') App.closeModal();
     });
     
+    let wasMobile = window.innerWidth <= 1024;
+    window.addEventListener('resize', () => {
+      const m = window.innerWidth <= 1024;
+      if (m === wasMobile) return;
+      wasMobile = m;
+      const v = document.getElementById('view-' + App.current);
+      if (!v) return;
+      if (m) { v.style.display = 'block'; v.style.height = ''; v.style.overflow = ''; v.style.flexDirection = ''; }
+      else if (['dashboard', 'daily'].includes(App.current)) { v.style.display = 'flex'; v.style.flexDirection = 'column'; v.style.height = '100%'; v.style.overflow = 'auto'; }
+      else { v.style.display = 'block'; v.style.height = 'auto'; v.style.overflow = 'auto'; }
+    });
     App.go('dashboard');
+    App.initSwipe();
+  },
+
+  // ปัดซ้าย = เมนูถัดไป, ปัดขวา = เมนูก่อนหน้า (ลำดับตามแถบเมนู)
+  initSwipe() {
+    const area = document.querySelector('.container');
+    const order = Array.from(document.querySelectorAll('.nav-tabs button'), b => b.dataset.tab);
+    let start = null;
+
+    area.addEventListener('touchstart', e => {
+      start = null;
+      if (e.touches.length !== 1) return;
+      if (window.visualViewport && window.visualViewport.scale > 1.05) return;   // กำลังซูมอยู่ ให้เลื่อนดูได้
+      const t = e.touches[0];
+      if (t.clientX < 20 || t.clientX > window.innerWidth - 20) return;          // ขอบจอ = ท่าย้อนกลับของเบราว์เซอร์
+      if (e.target.closest('input, textarea, select')) return;                   // กำลังพิมพ์/เลือกข้อมูล
+      // ถ้าอยู่บนตารางที่เลื่อนซ้ายขวาได้ ให้ตารางเลื่อนก่อน จนสุดขอบจึงเปลี่ยนเมนู
+      let blockPrev = false, blockNext = false;
+      for (let n = e.target; n && n !== area; n = n.parentElement) {
+        if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) {
+          if (n.scrollLeft > 2) blockPrev = true;
+          if (n.scrollLeft + n.clientWidth < n.scrollWidth - 2) blockNext = true;
+        }
+      }
+      start = { x: t.clientX, y: t.clientY, time: Date.now(), blockPrev, blockNext };
+    }, { passive: true });
+
+    area.addEventListener('touchmove', e => { if (e.touches.length > 1) start = null; }, { passive: true });
+    area.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+
+    area.addEventListener('touchend', e => {
+      if (!start) return;
+      const s = start; start = null;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - s.x, dy = t.clientY - s.y;
+      if (Date.now() - s.time > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.7) return;
+      const dir = dx < 0 ? 1 : -1;
+      if (dir > 0 ? s.blockNext : s.blockPrev) return;
+      const next = order[order.indexOf(App.current) + dir];
+      if (!next) return;
+      App.go(next);
+      const view = document.getElementById('view-' + next);
+      view.classList.add(dir > 0 ? 'swipe-next' : 'swipe-prev');
+      setTimeout(() => view.classList.remove('swipe-next', 'swipe-prev'), 300);
+    }, { passive: true });
+  },
+
+  applyTheme(t) {
+    const cl = document.body.classList;
+    cl.remove('light-mode', 'color-mode');
+    if (t === 'light') cl.add('light-mode');
+    if (t === 'color') cl.add('color-mode');
+    App._theme = t;
+    App.updateThemeButton();
   },
 
   toggleTheme() {
-    const isLight = document.body.classList.toggle('light-mode');
-    App._theme = isLight ? 'light' : 'dark';
-    localStorage.setItem('appTheme', App._theme);
-    App.updateThemeButton();
+    const order = ['dark', 'light', 'color'];
+    const next = order[(order.indexOf(App._theme) + 1) % order.length];
+    App.applyTheme(next);
+    try { localStorage.setItem('appTheme', next); } catch (err) {}
+    App.toast({ dark: 'โหมดมืด', light: 'โหมดสว่าง', color: 'โหมดสีสัน' }[next], 'success');
   },
 
   updateThemeButton() {
     const btn = document.getElementById('btn-theme');
-    if (btn) btn.innerHTML = App._theme === 'light' ? '☀️' : '🌙';
+    if (btn) {
+      const m = { dark: ['<svg class=ic><use href=#i-moon></use></svg>', 'โหมดมืด'], light: ['<svg class=ic><use href=#i-sun></use></svg>', 'โหมดสว่าง'], color: ['<svg class=ic><use href=#i-palette></use></svg>', 'โหมดสีสัน'] }[App._theme] || [];
+      btn.innerHTML = m[0] || ''; btn.title = 'โหมดปัจจุบัน: ' + (m[1] || '') + ' (กดเพื่อเปลี่ยน)';
+    }
+    const tc = document.querySelector('meta[name=theme-color]');
+    if (tc) tc.setAttribute('content', { dark: '#14171c', light: '#ffffff', color: '#5b3df0' }[App._theme] || '#14171c');
   },
 
   showOverlay(element) {
@@ -397,10 +746,12 @@ const App = {
 
   go(tab) {
     App.current = tab;
-    document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    document.querySelectorAll('.view').forEach(v => { v.style.display = 'none'; });
+    window.scrollTo(0, 0);
+    document.querySelectorAll('.nav-tabs button').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    document.querySelectorAll('.view').forEach(v => { v.style.display = 'none'; v.classList.remove('is-active', 'swipe-next', 'swipe-prev'); });
     
     const viewEl = document.getElementById('view-' + tab);
+    viewEl.classList.add('is-active');
     if (window.innerWidth > 1024) {
       if (['dashboard', 'daily'].includes(tab)) {
         viewEl.style.display = 'flex'; 
@@ -413,7 +764,7 @@ const App = {
         viewEl.style.overflow = 'auto';
       }
     } else {
-      viewEl.style.display = 'block';
+      viewEl.style.display = 'block'; viewEl.style.height = ''; viewEl.style.overflow = ''; viewEl.style.flexDirection = '';
     }
     
     const loaders = { 
@@ -432,7 +783,7 @@ const App = {
         const ver = App._ver;
         Promise.resolve(loaders[tab]()).then(() => {
           const v = document.getElementById('view-' + tab);
-          const failed = !v || v.innerHTML.indexOf('⚠️') !== -1 || v.innerHTML.indexOf('spinner') !== -1;
+          const failed = !v || v.innerHTML.indexOf('#i-alert') !== -1 || v.innerHTML.indexOf('spinner') !== -1;
           if (!failed && ver === App._ver) App._loaded[tab] = true;
         }).catch(() => {});
       }
@@ -580,7 +931,7 @@ const App = {
     
     let html = `
       <div style="text-align:center; margin-bottom:16px;">
-        <h3 style="color:var(--primary-light); margin-bottom:4px;">🔔 แจ้งเตือนล่าสุด</h3>
+        <h3 style="color:var(--primary-light); margin-bottom:4px;"><svg class=ic><use href=#i-bell></use></svg> แจ้งเตือนล่าสุด</h3>
         <div style="color:var(--text-light); font-size:13px;">วันที่ ${latestDateDisplay} • ${latestList.length} รายการ${unreadCount > 0 ? ` • <span style="color:var(--secondary);">ยังไม่อ่าน ${unreadCount}</span>` : ''}</div>
       </div>
     `;
@@ -589,7 +940,7 @@ const App = {
     latestList.sort((a, b) => (a.row - b.row)).forEach(e => {
       const isUnread = !seen.has(App.entrySig(e));
       const statusBadge = isUnread ? '<span class="badge badge-danger">ใหม่</span>' : '<span class="badge badge-success">อ่านแล้ว</span>';
-      const rowStyle = isUnread ? 'background:rgba(244,114,182,0.08);' : '';
+      const rowStyle = isUnread ? 'background:rgba(217,166,90,0.08);' : '';
       html += `<tr style="${rowStyle}">
         <td style="font-size:12px;">${App.esc(e.reg)}</td>
         <td>${App.esc(e.item)}</td>
@@ -600,7 +951,6 @@ const App = {
     });
     
     html += '</tbody></table></div>';
-    html += '<div style="margin-top:12px; padding:10px; background:rgba(96,165,250,0.08); border-radius:8px; border:1px solid rgba(96,165,250,0.2); font-size:12px; color:var(--text-light); text-align:center;">💡 ปุ่มนี้เป็นปุ่ม "กันเหนียว" — กดดูซ้ำได้ไม่จำกัด ไม่กระทบสถานะแจ้งเตือน</div>';
     
     App.openModal('แจ้งเตือนล่าสุด', html, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
   },
@@ -780,7 +1130,7 @@ const App = {
       App.renderDashboard(data, cashbook);
     } catch (err) { 
       if (overlay) App.hideOverlay(overlay); 
-      else el.innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><b>ไม่สามารถโหลดได้:</b> ${App.esc(err.message)}</div>`; 
+      else el.innerHTML = `<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div><b>ไม่สามารถโหลดได้:</b> ${App.esc(err.message)}</div>`; 
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); 
     }
   },
@@ -798,15 +1148,15 @@ const App = {
       html += `
         <div class="fund-badges">
           <div class="fund-badge blue">
-            <div class="badge-label"><span class="badge-icon">🏦</span> เงินงบประมาณ</div>
+            <div class="badge-label"><span class="badge-icon"><svg class=ic><use href=#i-bank></use></svg></span> เงินงบประมาณ</div>
             <div class="badge-value">฿${App.fmt(cashbook.budget)}</div>
           </div>
           <div class="fund-badge pink">
-            <div class="badge-label"><span class="badge-icon">💼</span> เงินนอกงบ</div>
+            <div class="badge-label"><span class="badge-icon"><svg class=ic><use href=#i-briefcase></use></svg></span> เงินนอกงบ</div>
             <div class="badge-value">฿${App.fmt(cashbook.nonBudget)}</div>
           </div>
           <div class="fund-badge purple">
-            <div class="badge-label"><span class="badge-icon">🏛️</span> เงินแผ่นดิน</div>
+            <div class="badge-label"><span class="badge-icon"><svg class=ic><use href=#i-building></use></svg></span> เงินแผ่นดิน</div>
             <div class="badge-value">฿${App.fmt(cashbook.stateRev)}</div>
           </div>
         </div>
@@ -856,13 +1206,13 @@ const App = {
     html += `
       <div class="card">
         <div class="card-header">
-          <div class="card-title">📊 รายงานเงินคงเหลือประจำวัน</div>
+          <div class="card-title"><svg class=ic><use href=#i-chart></use></svg> รายงานเงินคงเหลือประจำวัน</div>
           <div class="card-subtitle">${App.esc(data.dateThai)}</div>
         </div>
     `;
     
     if (!dailyLines.length) {
-      html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูล</div>';
+      html += '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-inbox></use></svg></div>ยังไม่มีข้อมูล</div>';
     } else {
       html += '<div class="table-wrap" style="border:none; background:transparent; padding:0; overflow-y:auto;"><div class="bank-card-grid">';
       dailyLines.forEach(l => {
@@ -876,7 +1226,7 @@ const App = {
           bankName = l.name; 
         }
         const logoPath = App.getBankLogo(l.name); 
-        const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">` : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
+        const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">` : `<span style="font-size:40px; margin-bottom:10px"><svg class=ic><use href=#i-bank></use></svg></span>`;
         
         html += `
           <div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}">
@@ -900,7 +1250,7 @@ const App = {
       <div class="card">
         <div class="card-header">
           <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
-            <div class="card-title">💰 สรุปยอดคงเหลือทุกทะเบียน</div>
+            <div class="card-title"><svg class=ic><use href=#i-wallet></use></svg> สรุปยอดคงเหลือทุกทะเบียน</div>
             <div class="card-subtitle">ณ วันที่ ${App.esc(data.date)}</div>
           </div>
           <div class="card-title" style="color: var(--pos); font-size: 18px; margin: 0;">รวมทั้งสิ้น: ฿${App.fmt(data.summaryTotal)}</div>
@@ -908,7 +1258,7 @@ const App = {
     `;
     
     if (!summaryRows.length) {
-      html += '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีทะเบียน</div>';
+      html += '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-inbox></use></svg></div>ยังไม่มีทะเบียน</div>';
     } else {
       html += `<div class="table-wrap dash-table-wrap" style="border:none; background:transparent; overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse; min-width:500px;">
@@ -984,10 +1334,10 @@ const App = {
     
     let html = `
       <div style="text-align:center; margin-bottom:16px;">
-        ${App.getBankLogo(bankName) ? `<img src="${App.getBankLogo(bankName)}" onerror="this.style.display='none'" style="height:60px; border-radius:8px; background:#fff; padding:4px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">` : '<span style="font-size:40px">🏦</span>'}
+        ${App.getBankLogo(bankName) ? `<img src="${App.getBankLogo(bankName)}" onerror="this.style.display='none'" style="height:60px; border-radius:8px; background:#fff; padding:4px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">` : '<span style="font-size:40px"><svg class=ic><use href=#i-bank></use></svg></span>'}
         <h3 style="margin-top:8px; color:var(--primary-light);">${App.esc(bankName)}</h3>
       </div>
-      <div class="section-title">📚 ทะเบียนที่ผูกกับบัญชีนี้</div>
+      <div class="section-title"><svg class=ic><use href=#i-layers></use></svg> ทะเบียนที่ผูกกับบัญชีนี้</div>
     `;
     
     if (linkedRegs.length === 0) {
@@ -1003,7 +1353,7 @@ const App = {
     }
     
     html += `
-      <div class="section-title" style="margin-top:16px;">💰 ข้อมูลดอกเบี้ย</div>
+      <div class="section-title" style="margin-top:16px;"><svg class=ic><use href=#i-wallet></use></svg> ข้อมูลดอกเบี้ย</div>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
         <div style="background:rgba(52,211,153,0.1); padding:10px; border-radius:8px; text-align:center; border:1px solid rgba(52,211,153,0.3);">
           <div style="font-size:11px; color:var(--text-light);">รับดอกเบี้ย</div>
@@ -1044,7 +1394,7 @@ const App = {
     const latestDateDisplay = latestDate ? latestDate.split('-').reverse().join('/') : '';
     
     let latestMovementsHtml = `
-      <div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(244,114,182,0.3);">🔔 รายการใหม่ (${latestList.length}) วันที่ ${latestDateDisplay}</div>
+      <div class="section-title" style="margin-top:16px; color:var(--secondary); border-color:rgba(217,166,90,0.3);"><svg class=ic><use href=#i-bell></use></svg> รายการใหม่ (${latestList.length}) วันที่ ${latestDateDisplay}</div>
       <table style="width:100%; margin-bottom:16px; font-size:13px;">
         <thead><tr><th>วันที่</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead>
         <tbody>${App._movementRows(latestList, cleanRegName)}</tbody>
@@ -1089,11 +1439,11 @@ const App = {
       const pending = b - r; 
       if (pending > 0.01) { 
         hasBorrow = true; 
-        borrowHtml += `<li style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.05);"><span>ยืมจาก <b>${App.esc(lender)}</b></span><span class="neg">ค้างคืน ฿${App.fmt(pending)}</span></li>`; 
+        borrowHtml += `<li style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid var(--glass-border);"><span>ยืมจาก <b>${App.esc(lender)}</b></span><span class="neg">ค้างคืน ฿${App.fmt(pending)}</span></li>`; 
       } 
     });
     borrowHtml += '</ul>'; 
-    if (hasBorrow) html += `<div class="section-title" style="margin-top:16px;">📥 ยืมเงินจากทะเบียนอื่น (ต้องคืน)</div>` + borrowHtml;
+    if (hasBorrow) html += `<div class="section-title" style="margin-top:16px;"><svg class=ic><use href=#i-download></use></svg> ยืมเงินจากทะเบียนอื่น (ต้องคืน)</div>` + borrowHtml;
     
     let hasLend = false; 
     let lendHtml = '<ul style="list-style:none; padding:0; margin:0;">';
@@ -1103,11 +1453,11 @@ const App = {
       const pending = l - r; 
       if (pending > 0.01) { 
         hasLend = true; 
-        lendHtml += `<li style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid rgba(255,255,255,0.05);"><span>ให้ <b>${App.esc(person)}</b> ยืม</span><span class="pos">ค้างรับ ฿${App.fmt(pending)}</span></li>`; 
+        lendHtml += `<li style="display:flex; justify-content:space-between; padding:8px; border-bottom:1px solid var(--glass-border);"><span>ให้ <b>${App.esc(person)}</b> ยืม</span><span class="pos">ค้างรับ ฿${App.fmt(pending)}</span></li>`; 
       } 
     });
     lendHtml += '</ul>'; 
-    if (hasLend) html += `<div class="section-title" style="margin-top:16px;">📤 ให้บุคคล/ทะเบียนอื่นยืม (ต้องรับคืน)</div>` + lendHtml;
+    if (hasLend) html += `<div class="section-title" style="margin-top:16px;"><svg class=ic><use href=#i-upload></use></svg> ให้บุคคล/ทะเบียนอื่นยืม (ต้องรับคืน)</div>` + lendHtml;
     
     App.openModal('รายละเอียดทะเบียน', html, '<button class="btn btn-primary" onclick="App.closeModal()">ปิด</button>');
   },
@@ -1122,7 +1472,7 @@ const App = {
       let dates = App.dailyDates; 
       if (!dates) { dates = await App.call('getDailyDates'); App.dailyDates = dates; }
       if (dates.length === 0) { 
-        el.innerHTML = '<div class="empty-state"><div class="icon">📭</div>ยังไม่มีข้อมูลการบันทึก</div>'; 
+        el.innerHTML = '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-inbox></use></svg></div>ยังไม่มีข้อมูลการบันทึก</div>'; 
         return; 
       }
       
@@ -1142,7 +1492,7 @@ const App = {
       App.updateBellBadge();
     } catch (err) { 
       if (overlay) App.hideOverlay(overlay); 
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; 
+      else el.innerHTML = '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>' + App.esc(err.message) + '</div>'; 
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); 
     }
   },
@@ -1172,16 +1522,14 @@ const App = {
           </div>
           <div class="top-control-right">
             <div class="inline-kpi">
-              <span class="inline-kpi-label">💰 ยอดเงินคงเหลือรวม</span>
+              <span class="inline-kpi-label"><svg class=ic><use href=#i-wallet></use></svg> ยอดเงินคงเหลือรวม</span>
               <span class="inline-kpi-value" style="color:var(--primary-light)">฿${App.fmt(r.total)}</span>
             </div>
             <div class="inline-kpi">
-              <span class="inline-kpi-label">📁 จำนวนบัญชี</span>
+              <span class="inline-kpi-label"><svg class=ic><use href=#i-folder></use></svg> จำนวนบัญชี</span>
               <span class="inline-kpi-value" style="color:var(--secondary)">${r.lines.length}</span>
             </div>
-            <div style="flex:1; display:flex; align-items:center;">
-              <button class="btn btn-success" onclick="App.downloadPdf('${r.date}')" id="btn-download-pdf" style="height:100%; padding: 10px 20px; width:100%; justify-content:center;">📄 ดาวน์โหลด PDF</button>
-            </div>
+            <button class="btn btn-success btn-pdf" onclick="App.downloadPdf('${r.date}')" id="btn-download-pdf" title="ดาวน์โหลด PDF" aria-label="ดาวน์โหลด PDF"><svg class=ic><use href=#i-pdf></use></svg></button>
           </div>
         </div>
         <div class="card" style="padding:0; flex:1; min-height:0; display:flex; flex-direction:column; background:transparent; border:none; box-shadow:none;">
@@ -1189,7 +1537,7 @@ const App = {
       `;
       
       if (r.lines.length === 0) {
-        html += '<div class="empty-state"><div class="icon">📭</div>ไม่มีข้อมูลบัญชี</div>';
+        html += '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-inbox></use></svg></div>ไม่มีข้อมูลบัญชี</div>';
       } else {
         html += '<div class="bank-card-grid">';
         r.lines.forEach(l => {
@@ -1198,7 +1546,7 @@ const App = {
           let accNo = ''; 
           if (parts.length > 1) { accNo = parts.pop(); bankName = parts.join(' '); } else { bankName = l.name; }
           const logoPath = App.getBankLogo(l.name); 
-          const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">` : `<span style="font-size:40px; margin-bottom:10px">🏦</span>`;
+          const logoHtml = logoPath ? `<img src="${logoPath}" class="bank-card-logo" onerror="this.style.display='none'">` : `<span style="font-size:40px; margin-bottom:10px"><svg class=ic><use href=#i-bank></use></svg></span>`;
           
           html += `
             <div class="bank-card" onclick="App.showBankModal(this.dataset.name)" data-name="${App.esc(l.name)}">
@@ -1217,7 +1565,7 @@ const App = {
       }
       html += '</div></div>';
     } else {
-      html += `<div class="empty-state"><div class="icon">⚠️</div>ไม่สามารถดึงข้อมูลของวันนี้ได้</div>`;
+      html += `<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>ไม่สามารถดึงข้อมูลของวันนี้ได้</div>`;
     }
     el.innerHTML = html;
   },
@@ -1249,7 +1597,7 @@ const App = {
 
   async downloadPdf(dateStr) {
     const btn = document.getElementById('btn-download-pdf'); 
-    if (btn) { btn.innerHTML = '⏳ กำลังสร้าง PDF...'; btn.disabled = true; }
+    if (btn) { btn.innerHTML = '<svg class=ic-spin><use href=#i-loader></use></svg>'; btn.title = 'กำลังสร้าง PDF...'; btn.disabled = true; }
     const win = window.open('', '_blank');
     
     try {
@@ -1265,7 +1613,7 @@ const App = {
       if (win) win.close(); 
       App.toast('ไม่สามารถสร้าง PDF ได้: ' + err.message, 'error'); 
     } finally { 
-      if (btn) { btn.innerHTML = '📄 ดาวน์โหลด PDF'; btn.disabled = false; } 
+      if (btn) { btn.innerHTML = '<svg class=ic><use href=#i-pdf></use></svg>'; btn.title = 'ดาวน์โหลด PDF'; btn.disabled = false; } 
     }
   },
 
@@ -1281,7 +1629,7 @@ const App = {
       App.renderSettings(data);
     } catch (err) { 
       if (overlay) App.hideOverlay(overlay); 
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; 
+      else el.innerHTML = '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>' + App.esc(err.message) + '</div>'; 
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); 
     }
   },
@@ -1291,9 +1639,11 @@ const App = {
     const b = data.basics;
     let html = '<div class="view-header"><h1>ตั้งค่าระบบ</h1><p class="view-desc">แก้ไขข้อมูลพื้นฐาน ทะเบียน และสมุดบัญชีธนาคาร</p></div>';
     
+    const subTabs = [['basics', 'i-clipboard', 'ข้อมูลพื้นฐาน'], ['registers', 'i-layers', 'ทะเบียนคุมเงิน'], ['banks', 'i-bank', 'สมุดบัญชีธนาคาร']];
+    html += '<div class="sub-tabs" role="tablist">' + subTabs.map(([key, icon, label]) => `<button type="button" role="tab" data-subtab="${key}" onclick="App.showSettingsTab('${key}')"><svg class=ic><use href=#${icon}></use></svg>${label}</button>`).join('') + '</div>';
+    
     html += `
-      <div class="card section">
-        <div class="section-title">📋 ข้อมูลพื้นฐาน</div>
+      <div class="card section settings-panel" role="tabpanel" data-panel="basics">
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">ชื่อส่วนราชการ</label>
@@ -1335,7 +1685,7 @@ const App = {
       </div>
     `;
     
-    html += '<div class="card section"><div class="section-title">📚 ทะเบียนคุมเงิน</div><div class="table-wrap table-sticky"><table><thead><tr><th>#</th><th>ชื่อทะเบียน</th><th>สมุดเล่ม</th><th>ประเภทเงิน</th><th class="num">ยอดยกมา</th></tr></thead><tbody>';
+    html += '<div class="card section settings-panel" role="tabpanel" data-panel="registers"><div class="table-wrap table-sticky"><table><thead><tr><th>#</th><th>ชื่อทะเบียน</th><th>สมุดเล่ม</th><th>ประเภทเงิน</th><th class="num">ยอดยกมา</th></tr></thead><tbody>';
     data.registers.forEach(r => { 
       const inUse = r.book > 0; 
       const style = inUse ? '' : 'opacity:0.5'; 
@@ -1349,7 +1699,7 @@ const App = {
     });
     html += '</tbody></table></div></div>';
     
-    html += '<div class="card section"><div class="section-title">🏦 สมุดบัญชีธนาคาร</div><div class="table-wrap table-sticky"><table><thead><tr><th>เล่มที่</th><th>ชื่อบัญชี</th><th>สถานะ</th></tr></thead><tbody>';
+    html += '<div class="card section settings-panel" role="tabpanel" data-panel="banks"><div class="table-wrap table-sticky"><table><thead><tr><th>เล่มที่</th><th>ชื่อบัญชี</th><th>สถานะ</th></tr></thead><tbody>';
     data.banks.forEach(bk => { 
       html += `<tr><td>${bk.num}</td><td><input class="form-control" data-bank="name" data-row="${bk.row}" value="${App.esc(bk.name)}"></td><td><select class="form-control" data-bank="status" data-row="${bk.row}">`; 
       ['ใช้งาน','ไม่ใช้งาน'].forEach(s => html += `<option ${bk.status===s?'selected':''}>${s}</option>`); 
@@ -1357,8 +1707,20 @@ const App = {
     });
     html += '</tbody></table></div></div>';
     
-    html += '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px; margin-bottom: 50px; flex-wrap:wrap;"><button class="btn btn-secondary" onclick="App.backupData()">📥 สำรองข้อมูลลง Drive</button><button class="btn btn-primary" onclick="App.saveSettings()">💾 บันทึกทั้งหมด</button></div>';
+    html += '<div class="settings-actions"><button class="btn btn-secondary" onclick="App.backupData()"><svg class=ic><use href=#i-download></use></svg> สำรองข้อมูลลง Drive</button><button class="btn btn-primary" onclick="App.saveSettings()"><svg class=ic><use href=#i-save></use></svg> บันทึกทั้งหมด</button></div>';
     el.innerHTML = html;
+    App.showSettingsTab(App.settingsTab || 'basics');
+  },
+
+  // สลับแท็บย่อย: ซ่อน/แสดงเท่านั้น ข้อมูลที่พิมพ์ค้างไว้ทุกแท็บยังอยู่ และ "บันทึกทั้งหมด" ยังบันทึกครบ
+  showSettingsTab(key) {
+    App.settingsTab = key;
+    document.querySelectorAll('#view-settings [data-panel]').forEach(p => { p.hidden = p.dataset.panel !== key; });
+    document.querySelectorAll('#view-settings [data-subtab]').forEach(b => {
+      const on = b.dataset.subtab === key;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on);
+    });
   },
 
   async backupData() {
@@ -1424,7 +1786,7 @@ const App = {
     }
     catch (err) { 
       if (overlay) App.hideOverlay(overlay); 
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; 
+      else el.innerHTML = '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>' + App.esc(err.message) + '</div>'; 
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); 
     }
   },
@@ -1437,8 +1799,8 @@ const App = {
         <div class="search-box">
           <input id="payee-search" placeholder="ค้นหาชื่อ/ที่อยู่/เบอร์..." oninput="App.filterTable('payee-search', 'view-payee')">
         </div>
-        <button class="btn btn-secondary" onclick="App.exportCSV(App.tabData['payee'], ['name','shop','address','phone','taxId'], 'payees')">📥 ส่งออก CSV</button>
-        <button class="btn btn-success" onclick="App.editPayee(null)">➕ เพิ่มคู่จ่าย</button>
+        <button class="btn btn-secondary" onclick="App.exportCSV(App.tabData['payee'], ['name','shop','address','phone','taxId'], 'payees')"><svg class=ic><use href=#i-download></use></svg> ส่งออก CSV</button>
+        <button class="btn btn-success" onclick="App.editPayee(null)"><svg class=ic><use href=#i-plus></use></svg> เพิ่มคู่จ่าย</button>
       </div>
     `;
     
@@ -1448,13 +1810,13 @@ const App = {
     const pageData = list.slice(start, end);
 
     if (!list.length) {
-      html += '<div class="card empty-state"><div class="icon">👥</div>ยังไม่มีข้อมูลคู่จ่าย</div>';
+      html += '<div class="card empty-state"><div class="icon"><svg class=ic><use href=#i-users></use></svg></div>ยังไม่มีข้อมูลคู่จ่าย</div>';
     } else {
       html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>ชื่อ-นามสกุล</th><th>ชื่อร้าน</th><th>เลขผู้เสียภาษี</th><th>ที่อยู่</th><th>โทร</th><th></th></tr></thead><tbody>';
       pageData.forEach(p => { 
         html += `<tr data-search="${App.esc((p.name + ' ' + p.shop + ' ' + p.address + ' ' + p.phone).toLowerCase())}">`; 
         html += `<td>${App.esc(p.name) || '—'}</td><td>${App.esc(p.shop) || '—'}</td><td>${App.esc(p.taxId) || '—'}</td><td>${App.esc(p.address) || '—'}</td><td>${App.esc(p.phone) || '—'}</td>`; 
-        html += `<td class="actions-cell"><button class="btn btn-sm btn-secondary" onclick='App.editPayee(${JSON.stringify(p).replace(/'/g,"&#39;")})'>✏️</button><button class="btn btn-sm btn-danger" onclick="App.deletePayee(${p.row}, this)">🗑</button></td></tr>`; 
+        html += `<td class="actions-cell"><button class="btn btn-sm btn-secondary" onclick='App.editPayee(${JSON.stringify(p).replace(/'/g,"&#39;")})'><svg class=ic><use href=#i-pencil></use></svg></button><button class="btn btn-sm btn-danger" onclick="App.deletePayee(${p.row}, this)"><svg class=ic><use href=#i-trash></use></svg></button></td></tr>`; 
       });
       html += '</tbody></table></div></div>';
       html += '<div id="payee-pagination"></div>';
@@ -1473,7 +1835,7 @@ const App = {
     html += `<div class="form-group"><label class="form-label">ที่อยู่</label><textarea class="form-control" name="address" rows="2">${App.esc(p.address)}</textarea></div>`;
     html += `<div class="form-group"><label class="form-label">เบอร์โทรศัพท์</label><input class="form-control" name="phone" value="${App.esc(p.phone)}"></div></form>`;
     
-    App.openModal(p.row ? 'แก้ไขคู่จ่าย' : 'เพิ่มคู่จ่ายใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ยกเลิก</button><button id="btn-save-payee" class="btn btn-primary" onclick="App.savePayee()">💾 บันทึก</button>`);
+    App.openModal(p.row ? 'แก้ไขคู่จ่าย' : 'เพิ่มคู่จ่ายใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ยกเลิก</button><button id="btn-save-payee" class="btn btn-primary" onclick="App.savePayee()"><svg class=ic><use href=#i-save></use></svg> บันทึก</button>`);
     App._payeeReqId = p.row ? null : App.newReqId();
   },
 
@@ -1492,7 +1854,7 @@ const App = {
     
     const btn = document.getElementById('btn-save-payee'); 
     App._savingPayee = true; 
-    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก...'; }
+    if (btn) { btn.disabled = true; btn.innerHTML = '<svg class=ic-spin><use href=#i-loader></use></svg> กำลังบันทึก...'; }
     
     try { 
       await App.call('savePayee', data); 
@@ -1507,7 +1869,7 @@ const App = {
     }
     finally { 
       App._savingPayee = false; 
-      if (btn) { btn.disabled = false; btn.innerHTML = '💾 บันทึก'; } 
+      if (btn) { btn.disabled = false; btn.innerHTML = '<svg class=ic><use href=#i-save></use></svg> บันทึก'; } 
     }
   },
 
@@ -1517,7 +1879,7 @@ const App = {
     tr.style.opacity = '0.3'; 
     tr.style.pointerEvents = 'none';
     
-    App.toast('ลบคู่จ่ายแล้ว', 'success', `<button class="toast-btn" onclick="App.undoDeletePayee(${row}, this)">↩ เลิกทำ</button>`);
+    App.toast('ลบคู่จ่ายแล้ว', 'success', `<button class="toast-btn" onclick="App.undoDeletePayee(${row}, this)"><svg class=ic><use href=#i-undo></use></svg> เลิกทำ</button>`);
     
     App._pendingDeletePayee = { 
       row, 
@@ -1563,7 +1925,7 @@ const App = {
       App.renderEntry(entries);
     } catch (err) { 
       if (overlay) App.hideOverlay(overlay); 
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; 
+      else el.innerHTML = '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>' + App.esc(err.message) + '</div>'; 
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); 
     }
   },
@@ -1574,10 +1936,10 @@ const App = {
     html += `
       <div class="toolbar">
         <div class="search-box">
-          <input id="entry-search" placeholder="ค้นหารายการ/ทะเบียน/คู่จ่าย..." oninput="App.filterTable('entry-search', 'view-entry')">
+          <input id="entry-search" placeholder="ค้นหารายการ/เลขที่เอกสาร/ทะเบียน/คู่จ่าย..." oninput="App.filterTable('entry-search', 'view-entry')">
         </div>
-        <button class="btn btn-secondary" onclick="App.exportCSV(App.tabData['entry'], ['dateDisplay','reg','type','no','item','inAmt','outAmt','payee'], 'entries')">📥 ส่งออก CSV</button>
-        <button class="btn btn-success" onclick="App.editEntry(null)">➕ เพิ่มรายการ</button>
+        <button class="btn btn-secondary" onclick="App.exportCSV(App.tabData['entry'], ['dateDisplay','reg','type','no','item','inAmt','outAmt','lendTo','lendAmt','retTo','retAmt','payee'], 'entries')"><svg class=ic><use href=#i-download></use></svg> ส่งออก CSV</button>
+        <button class="btn btn-success" onclick="App.editEntry(null)"><svg class=ic><use href=#i-plus></use></svg> เพิ่มรายการ</button>
       </div>
     `;
     
@@ -1587,24 +1949,32 @@ const App = {
     const pageData = entries.slice(start, end);
 
     if (!entries.length) {
-      html += '<div class="card empty-state"><div class="icon">📒</div>ยังไม่มีรายการ</div>';
+      html += '<div class="card empty-state"><div class="icon"><svg class=ic><use href=#i-notebook></use></svg></div>ยังไม่มีรายการ</div>';
     } else {
-      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน / บัญชี</th><th>ประเภท</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th><th>คู่จ่าย</th><th></th></tr></thead><tbody>';
+      html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน / บัญชี</th><th>ประเภท</th><th>เลขที่เอกสาร</th><th>รายการ</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">ให้ยืม</th><th class="num">คืนเงิน</th><th>คู่จ่าย</th><th></th></tr></thead><tbody>';
+      
+      // ช่องให้ยืม/คืนเงิน: จำนวนเงิน และชื่อผู้ยืม/ผู้รับคืนอยู่บรรทัดล่าง
+      const loanCell = (amt, who, label) => Number(amt) > 0
+        ? `<div style="color:var(--secondary)">${App.fmt(amt)}</div><div style="font-size:11.5px; font-weight:400; color:var(--text-light); white-space:nowrap">${label} ${App.esc(who) || 'ไม่ระบุ'}</div>`
+        : '';
       
       pageData.forEach(e => {
-        const s = (e.reg + ' ' + e.item + ' ' + e.payee + ' ' + e.note + ' ' + e.lendTo + ' ' + e.retTo).toLowerCase();
+        const s = (e.reg + ' ' + e.item + ' ' + e.payee + ' ' + e.note + ' ' + e.lendTo + ' ' + e.retTo + ' ' + (e.no ?? '')).toLowerCase();
         html += `<tr data-search="${App.esc(s)}">
           <td style="white-space:nowrap">${App.esc(e.dateDisplay) || '—'}</td>
           <td>${App.esc(e.reg) || '—'}</td>
           <td>${App.esc(e.type) || '—'}</td>
+          <td>${App.esc(e.no) || '—'}</td>
           <td>${App.esc(e.item) || '—'}</td>
           <td class="num pos">${e.inAmt ? App.fmt(e.inAmt) : ''}</td>
           <td class="num neg">${e.outAmt ? App.fmt(e.outAmt) : ''}</td>
+          <td class="num">${loanCell(e.lendAmt, e.lendTo, 'ให้')}</td>
+          <td class="num">${loanCell(e.retAmt, e.retTo, 'คืนให้')}</td>
           <td>${App.esc(e.payee) || '—'}</td>
           <td class="actions-cell">
-            <button class="btn btn-sm btn-primary" onclick='App.printVoucher(${JSON.stringify(e).replace(/'/g,"&#39;")})' title="พิมพ์ใบสำคัญ">🖨️</button>
-            <button class="btn btn-sm btn-secondary" onclick='App.editEntry(${JSON.stringify(e).replace(/'/g,"&#39;")})'>✏️</button>
-            <button class="btn btn-sm btn-danger" onclick="App.deleteEntry(${e.row}, this)">🗑</button>
+            <button class="btn btn-sm btn-primary" onclick='App.printVoucher(${JSON.stringify(e).replace(/'/g,"&#39;")})' title="พิมพ์ใบสำคัญ"><svg class=ic><use href=#i-printer></use></svg></button>
+            <button class="btn btn-sm btn-secondary" onclick='App.editEntry(${JSON.stringify(e).replace(/'/g,"&#39;")})'><svg class=ic><use href=#i-pencil></use></svg></button>
+            <button class="btn btn-sm btn-danger" onclick="App.deleteEntry(${e.row}, this)"><svg class=ic><use href=#i-trash></use></svg></button>
           </td>
         </tr>`;
       });
@@ -1647,7 +2017,8 @@ const App = {
       </div>
     `;
     const printWin = window.open('', '_blank');
-    printWin.document.write('<html><head><title>พิมพ์ใบสำคัญ</title><style>@media print { @page { margin: 0; } body { margin: 1cm; } }</style></head><body>' + html + '</body></html>');
+    if (!printWin) { App.toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัปแล้วลองใหม่', 'error'); return; }
+    printWin.document.write('<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>พิมพ์ใบสำคัญ</title><style>@media print { @page { margin: 0; } body { margin: 1cm; } }</style></head><body>' + html + '</body></html>');
     printWin.document.close();
     printWin.focus();
     setTimeout(() => { printWin.print(); }, 500);
@@ -1680,7 +2051,7 @@ const App = {
     
     const activeRegs = (opts.registers || []).filter(r => r.label && r.label.indexOf('(สำรอง)') === -1); 
     activeRegs.forEach(r => html += `<option value="${App.esc(r.label)}" ${e.reg===r.label?'selected':''}>${App.esc(r.label)}</option>`);
-    opts.banks.forEach(b => html += `<option value="${App.esc(b.label)}" ${e.reg===b.label?'selected':''}>🏦 ${App.esc(b.label)}</option>`);
+    opts.banks.forEach(b => html += `<option value="${App.esc(b.label)}" ${e.reg===b.label?'selected':''}>${App.esc(b.label)}</option>`);
     
     html += `
           </select>
@@ -1742,8 +2113,8 @@ const App = {
     html += `
         </select>
       </div>
-      <div style="background:rgba(244,114,182,0.08);padding:14px;border-radius:12px;margin-bottom:14px;border:1px solid rgba(244,114,182,0.25)">
-        <div style="font-size:12px;font-weight:700;color:#f9a8d4;margin-bottom:12px">💸 ให้ยืม / คืนเงิน <span style="font-weight:400;opacity:0.7">(ถ้าใช้ส่วนนี้ ไม่ต้องกรอก รับ-จ่าย ด้านบน)</span></div>
+      <div style="background:rgba(217,166,90,0.08);padding:14px;border-radius:12px;margin-bottom:14px;border:1px solid rgba(217,166,90,0.25)">
+        <div style="font-size:12px;font-weight:700;color:var(--secondary);margin-bottom:12px"><svg class=ic><use href=#i-swap></use></svg> ให้ยืม / คืนเงิน <span style="font-weight:400;opacity:0.7">(ถ้าใช้ส่วนนี้ ไม่ต้องกรอก รับ-จ่าย ด้านบน)</span></div>
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">ให้...ยืม</label>
@@ -1784,7 +2155,7 @@ const App = {
     </form>
     `;
     
-    App.openModal(isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ปิด</button><button id="btn-save-entry" class="btn btn-primary" onclick="App.saveEntry()">💾 บันทึก</button>`);
+    App.openModal(isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่', html, `<button class="btn btn-secondary" onclick="App.closeModal()">ปิด</button><button id="btn-save-entry" class="btn btn-primary" onclick="App.saveEntry()"><svg class=ic><use href=#i-save></use></svg> บันทึก</button>`);
     
     const form = document.getElementById('entry-form'); 
     if (form) { 
@@ -1792,7 +2163,7 @@ const App = {
         if (App._entrySaved) { 
           App._entrySaved = false; 
           const btn = document.getElementById('btn-save-entry'); 
-          if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '💾 บันทึก'; } 
+          if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '<svg class=ic><use href=#i-save></use></svg> บันทึก'; } 
         } 
       }; 
       form.addEventListener('input', unlock); 
@@ -1832,19 +2203,19 @@ const App = {
     
     App._savingEntry = true; 
     const btn = document.getElementById('btn-save-entry'); 
-    if (btn) { btn.disabled = true; btn.innerHTML = '⏳ กำลังบันทึก'; }
+    if (btn) { btn.disabled = true; btn.innerHTML = '<svg class=ic-spin><use href=#i-loader></use></svg> กำลังบันทึก'; }
     
     try {
       const res = await App.call('saveEntry', data); 
       App._entrySaved = true; 
       if (res && res.row) App._entrySavedRow = Number(res.row); 
-      if (btn) { btn.innerHTML = '✅ บันทึกแล้ว'; btn.classList.add('btn-saved'); }
+      if (btn) { btn.innerHTML = '<svg class=ic><use href=#i-check></use></svg> บันทึกแล้ว'; btn.classList.add('btn-saved'); }
       App.toast((res && res.mode === 'update') ? 'อัปเดตข้อมูลสำเร็จ' : (res && res.mode === 'dedup-update') ? 'อัปเดตข้อมูลสำเร็จ (กันซ้ำ)' : 'บันทึกข้อมูลสำเร็จ', 'success'); 
       App.markDirty(); 
       try { await App.loadEntry(); } catch (e) {}
     } catch (err) { 
       App._entrySaved = false; 
-      if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '💾 บันทึก'; } 
+      if (btn) { btn.disabled = false; btn.classList.remove('btn-saved'); btn.innerHTML = '<svg class=ic><use href=#i-save></use></svg> บันทึก'; } 
       App.toast('ไม่สามารถบันทึก: ' + err.message, 'error'); 
     }
     finally { 
@@ -1858,7 +2229,7 @@ const App = {
     tr.style.opacity = '0.3'; 
     tr.style.pointerEvents = 'none';
     
-    App.toast('ลบรายการแล้ว', 'success', `<button class="toast-btn" onclick="App.undoDeleteEntry(${row}, this)">↩ เลิกทำ</button>`);
+    App.toast('ลบรายการแล้ว', 'success', `<button class="toast-btn" onclick="App.undoDeleteEntry(${row}, this)"><svg class=ic><use href=#i-undo></use></svg> เลิกทำ</button>`);
     
     App._pendingDeleteEntry = { 
       row, 
@@ -1906,7 +2277,7 @@ const App = {
       App.renderLedger(opts, data, entries);
     } catch (err) { 
       if (overlay) App.hideOverlay(overlay); 
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; 
+      else el.innerHTML = '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>' + App.esc(err.message) + '</div>'; 
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); 
     }
   },
@@ -1977,7 +2348,7 @@ const App = {
         stickyNoteHtml = `
           <div class="sticky-note-container">
             <div class="sticky-note">
-              <h4>📌 โน้ตกันลืม: ยอดค้างชำระ</h4>
+              <h4><svg class=ic><use href=#i-pin></use></svg> โน้ตกันลืม: ยอดค้างชำระ</h4>
               <ul>${noteItems.join('')}</ul>
             </div>
           </div>
@@ -2002,9 +2373,9 @@ const App = {
     const pageData = data.rows.slice(start, end);
 
     if (!data.rows.length) {
-      html += '<div class="card empty-state"><div class="icon">📘</div>ไม่พบรายการตามเงื่อนไข</div>';
+      html += '<div class="card empty-state"><div class="icon"><svg class=ic><use href=#i-book></use></svg></div>ไม่พบรายการตามเงื่อนไข</div>';
     } else {
-      html += '<div class="toolbar" style="justify-content:flex-end; margin-bottom:10px;"><button class="btn btn-secondary" onclick="App.exportCSV(App.tabData[\'ledger\'].data.rows, [\'dateDisplay\',\'register\',\'type\',\'docNo\',\'item\',\'inAmt\',\'outAmt\',\'balance\'], \'ledger\')">📥 ส่งออก CSV</button></div>';
+      html += '<div class="toolbar" style="justify-content:flex-end; margin-bottom:10px;"><button class="btn btn-secondary" onclick="App.exportCSV(App.tabData[\'ledger\'].data.rows, [\'dateDisplay\',\'register\',\'type\',\'docNo\',\'item\',\'inAmt\',\'outAmt\',\'balance\'], \'ledger\')"><svg class=ic><use href=#i-download></use></svg> ส่งออก CSV</button></div>';
       html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">คงเหลือ</th></tr></thead><tbody>';
       
       pageData.forEach(r => { 
@@ -2050,7 +2421,7 @@ const App = {
     }
     catch (err) { 
       if (overlay) App.hideOverlay(overlay); 
-      else el.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>' + App.esc(err.message) + '</div>'; 
+      else el.innerHTML = '<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>' + App.esc(err.message) + '</div>'; 
       App.toast('ไม่สามารถโหลดข้อมูลได้: ' + err.message, 'error'); 
     }
   },
@@ -2097,9 +2468,9 @@ const App = {
     const pageData = filteredRows.slice(start, end);
 
     if (!filteredRows.length) {
-      html += '<div class="card empty-state"><div class="icon">📗</div>ไม่พบรายการตามเงื่อนไข</div>';
+      html += '<div class="card empty-state"><div class="icon"><svg class=ic><use href=#i-book-open></use></svg></div>ไม่พบรายการตามเงื่อนไข</div>';
     } else {
-      html += '<div class="toolbar" style="justify-content:flex-end; margin-bottom:10px;"><button class="btn btn-secondary" onclick="App.exportCSV(App.tabData[\'cashbook\'].rows, [\'dateDisplay\',\'register\',\'type\',\'docNo\',\'item\',\'inAmt\',\'outAmt\',\'fundType\'], \'cashbook\')">📥 ส่งออก CSV</button></div>';
+      html += '<div class="toolbar" style="justify-content:flex-end; margin-bottom:10px;"><button class="btn btn-secondary" onclick="App.exportCSV(App.tabData[\'cashbook\'].rows, [\'dateDisplay\',\'register\',\'type\',\'docNo\',\'item\',\'inAmt\',\'outAmt\',\'fundType\'], \'cashbook\')"><svg class=ic><use href=#i-download></use></svg> ส่งออก CSV</button></div>';
       html += '<div class="card" style="padding:0"><div class="table-wrap table-sticky"><table><thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ประเภท</th><th>เลขที่</th><th>รายการ</th><th>คู่จ่าย</th><th class="num">รับ</th><th class="num">จ่าย</th><th>ประเภทเงิน</th></tr></thead><tbody>';
       
       pageData.forEach(r => {
