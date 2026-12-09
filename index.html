@@ -4044,5 +4044,314 @@ const App = {
 
 window.addEventListener('DOMContentLoaded', App.init);
 </script>
+
+<script>
+(function(){
+if(typeof App==='undefined'||document.getElementById('view-pool'))return;
+const num=v=>Number(v)||0,esc=s=>App.esc(s),fmt=n=>Math.round(n).toLocaleString('th-TH');
+const COL=['#557d00','#7d7d06','#a67d0e','#bf7d12','#bc5530','#bb3d3c','#b8214d','#960858','#4e0447'],BND=[500,2000,5000,10000,30000,50000,100000,500000];
+const LAB=['< 500','500 – 2k','2k – 5k','5k – 10k','10k – 30k','30k – 50k','50k – 100k','100k – 500k','> 500k'],CH=40;
+const tier=a=>{let i=0;while(i<BND.length&&a>=BND[i])i++;return i},amt=e=>num(e.inAmt)+num(e.outAmt)+num(e.lendAmt)+num(e.retAmt);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const dt=d=>{const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.getDate()+' '+TM[x.getMonth()]+' '+(x.getFullYear()+543)};
+const ago=d=>{const n=Math.round((new Date(ymd(new Date())+'T00:00:00')-new Date(d+'T00:00:00'))/864e5);return n<=0?'วันนี้':n+' วันที่แล้ว'};
+const hx=e=>{const h=App.entrySig(e)||'0';let a=7,o='';for(let i=0;i<64;i++){a=(Math.imul(a^h.charCodeAt(i%h.length),16777619)+i*31)>>>0;o+=(a>>>9&15).toString(16)}return o};
+const PAL=COL.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
+const pos=a=>Math.max(0,Math.min(8,(Math.log10(Math.max(a,1))-2.5)/3.2*8)),colAt=q=>{const i=Math.min(7,Math.floor(q)),f=q-i,A=PAL[i],C=PAL[i+1];return'rgb('+A.map((v,k)=>Math.round(v+(C[k]-v)*f)).join(',')+')'};
+const grad=l=>{if(!l.length)return'';const a=l.map(amt).sort((x,y)=>x-y),q=f=>a[Math.min(a.length-1,Math.floor(f*a.length))],p1=pos(q(.3)),p2=pos(q(.7));const c=[];for(let i=0;i<5;i++)c.push(colAt(p1+(p2-p1)*i/4));return'linear-gradient(rgba(255,255,255,.08),rgba(0,0,0,.1)),linear-gradient(to top,'+c.join(',')+')'};
+const rg=e=>App.regKey(e.reg)||'ไม่ระบุทะเบียน',sum=l=>l.reduce((s,e)=>s+amt(e),0);
+const topReg=l=>{const m={};l.forEach(e=>{const k=rg(e);m[k]=(m[k]||0)+amt(e)});return Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||'-'};
+const st=document.createElement('style');st.textContent="\n.nav-tabs button[data-tab=\"pool\"]{--tc:#8b5cf6}\n@media (max-width: 1024px) {.nav-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}\n#view-pool{--pb:#1d1f31;--pc:#24273e;--pm:#8f98b3;--pl:#1bd8f4;--pk:#2d3348;background:var(--pb);color:#fff;margin:-16px;padding:16px;min-height:calc(100% + 32px);font-family:Sarabun,'Noto Sans Thai',sans-serif}\n#view-pool .pl-wrap{position:relative}\n#view-pool .pl-blocks{display:flex;align-items:flex-start;overflow-x:auto;padding:34px 24px 14px;scrollbar-width:thin}\n#view-pool .pl-side{display:flex;flex:none;gap:40px}\n#view-pool .pl-pend{flex-direction:row-reverse;margin-left:auto}\n#view-pool .pl-div{flex:none;width:2px;align-self:stretch;margin:0 34px 0 22px;background:repeating-linear-gradient(#fff6 0 6px,transparent 6px 12px);position:relative}\n#view-pool .pl-div::after{content:'Pool tip';position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--pm);white-space:nowrap}\n#view-pool .mb{position:relative;flex:none;width:136px;height:136px;background:var(--g,var(--pk));cursor:pointer;text-align:center;transition:transform .15s}\n#view-pool .mb:hover{transform:translateY(-4px)}\n#view-pool .mb::before,#view-pool .mb::after{content:'';position:absolute;background:var(--g,var(--pk));filter:brightness(.62)}\n#view-pool .mb::before{left:0;top:-22px;width:100%;height:22px;transform-origin:bottom left;transform:skewX(-45deg);filter:brightness(1.25)}\n#view-pool .mb::after{left:100%;top:0;width:22px;height:100%;transform-origin:top left;transform:skewY(-45deg)}\n#view-pool .mb .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-shadow:0 1px 2px #000a;padding:4px}\n#view-pool .mb .h{font-size:13px;font-weight:600;position:absolute;top:-20px;left:6px;z-index:2}\n#view-pool .mb .a{font-size:17px;font-weight:700}#view-pool .mb .r{font-size:11.5px;opacity:.85}#view-pool .mb .n{font-size:13px;font-weight:600}#view-pool .mb .t{font-size:12px;opacity:.9}\n#view-pool .mb .pn{font-size:12px;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#view-pool .pl-ln{position:relative;height:16px;border-top:3px solid #fff;margin:0 10px}\n#view-pool .pl-tri{position:absolute;top:-30px;width:0;height:0;border:14px solid transparent;border-bottom:16px solid #fff;border-top:0}\n#view-pool .pl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}\n#view-pool .pc{background:var(--pc);border-radius:10px;padding:16px;min-width:0;margin-top:14px}#view-pool .pl-grid .pc{margin:0}\n#view-pool .pc h3{font-size:15px;font-weight:600;margin-bottom:12px}\n#view-pool .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}#view-pool .ph h2{font-size:24px;font-weight:600}\n#view-pool .px,#view-pool .pbtn{border:1px solid var(--pl);background:transparent;color:var(--pl);border-radius:6px;padding:6px 14px;cursor:pointer;font:inherit;font-size:13px}\n#view-pool .w3{grid-column:1/-1}\n#view-pool .big{font-size:30px;font-weight:700;color:#3bcc49}\n#view-pool .mut{color:var(--pm);font-size:12.5px}\n#view-pool .dr,#view-pool .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;font-size:14px}\n#view-pool .dr:nth-child(odd){background:#ffffff08;border-radius:6px}#view-pool .row{padding:6px 0;border-bottom:1px solid #ffffff0d}\n#view-pool .dr b,#view-pool .row b{font-weight:600;text-align:right;min-width:0;word-break:break-word}#view-pool .dr>span{color:#fff;opacity:.85}\n#view-pool .szb{position:relative;flex:1;max-width:360px;height:22px;border-radius:5px;background:#ffffff14;overflow:hidden;text-align:center;font-size:13px;line-height:22px}\n#view-pool .szb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2f6bff,#8b3be0)}#view-pool .szb span{position:relative}\n#view-pool .seg{display:flex;gap:2px;margin:12px 0}#view-pool .seg i{flex:1;height:22px;background:#3a3f5c;border-radius:2px}#view-pool .seg i.on{background:#7d4bd4}#view-pool .seg i.cur{background:#a47cf0;animation:plp 1.4s infinite}\n@keyframes plp{50%{opacity:.45}}\n#view-pool table{width:100%;border-collapse:collapse;font-size:13.5px}\n#view-pool th{background:#1d2033;color:#c9cfe6;font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid #ffffff1a;white-space:nowrap}\n#view-pool td{color:#fff;padding:9px 8px;border-bottom:1px solid #ffffff0d;white-space:nowrap}\n#view-pool tr.lk{cursor:pointer}#view-pool tr.lk:hover td{background:#ffffff08}\n#view-pool .hs{color:var(--pl);font-family:'JetBrains Mono',monospace;font-size:12.5px}#view-pool .hl{color:var(--pl);cursor:pointer}\n#view-pool .sz{display:inline-block;width:90px;height:12px;background:#ffffff14;border-radius:2px;vertical-align:middle;margin-right:6px;overflow:hidden}#view-pool .sz i{display:block;height:100%;background:var(--g)}\n#view-pool .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--pm)}#view-pool .lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}\n#view-pool .scr{overflow-x:auto}\n#view-pool .txh{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--pl);word-break:break-all;line-height:1.5}\n#view-pool .bd{display:inline-block;padding:3px 12px;border-radius:5px;font-size:13px;font-weight:600}#view-pool .ok{background:#1a8a2f}#view-pool .wt{background:#c0392b}\n#view-pool .flow{background:#0c1015;border-radius:8px;padding:8px;max-width:960px;margin:0 auto}#view-pool .flow svg{width:100%;height:auto;display:block}\n#view-pool .io{display:grid;grid-template-columns:1fr 1fr;gap:18px}\n#view-pool .ior{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;font-size:14px;min-width:0}\n#view-pool .ior.f{background:#3b2a73}#view-pool .ior span{flex:1;color:var(--pl);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#view-pool .ior b{font-weight:500;white-space:nowrap}\n#view-pool .ar{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;color:#fff;background:#e5532d}#view-pool .ar.o{background:#6fcf2a}\n#view-pool .dt{display:none;margin-top:12px}#view-pool .dt.on{display:block}\n@media(max-width:1024px){#view-pool{margin:-10px}#view-pool .pl-grid{grid-template-columns:1fr}#view-pool .mb{width:116px;height:116px}#view-pool .io{grid-template-columns:1fr}}\n";document.head.appendChild(st);
+const st2=document.createElement('style');st2.textContent=`
+#view-pool .pt-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:12.5px;color:var(--pm)}
+#view-pool .pt{position:relative}
+#view-pool .pt-sc{overflow:auto;max-height:82vh;max-height:82dvh;position:relative;scrollbar-width:thin}
+#view-pool .pt-in{position:relative}
+#view-pool .pt-bands,#view-pool .pt-nodes,#view-pool .pt-rows{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#view-pool .pt-bd{position:absolute;left:0;width:100%;overflow:hidden}
+#view-pool .pt-bd svg{display:block;pointer-events:none}
+#view-pool .pt-bd path{pointer-events:auto}
+#view-pool .pt-bd path[data-i]{cursor:pointer}
+#view-pool .pt-bd .pd path{fill-opacity:.55;transition:fill-opacity .15s}
+#view-pool .pt-bd .pd path.on{fill-opacity:1}
+#view-pool .pt-bd .sp{fill:#3b4468;fill-opacity:.8}
+#view-pool .pt-n,#view-pool .pt-r{position:absolute;box-sizing:border-box;pointer-events:auto;color:#fff}
+#view-pool .pt-n .bg,#view-pool .pt-r .bg{position:absolute;left:0;top:0;display:block}
+#view-pool .pt-n .tx{position:absolute;left:26px;right:12px;top:6px;bottom:6px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+#view-pool .pt-n .hd{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:700;color:#ffffffc7;line-height:15px;white-space:nowrap}
+#view-pool .pt-n .hd span{overflow:hidden;text-overflow:ellipsis}#view-pool .pt-n .ct{font-weight:500;flex:none}
+#view-pool .pt-n .lb{font-size:13.5px;font-weight:700;line-height:17px;margin:1px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#view-pool .pt-n .sb{font-size:11.5px;color:#ffffffcc;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-pool .pt-n .kvs{margin-top:4px}
+#view-pool .pt-n .kv{display:flex;justify-content:space-between;gap:6px;font-size:11px;line-height:15px;color:#ffffffc7;white-space:nowrap}
+#view-pool .pt-n .kv b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#fff}
+#view-pool .pt-r{cursor:pointer;transition:filter .15s,opacity .15s}
+#view-pool .pt-r.dim{opacity:.72}
+#view-pool .pt-r.hv,#view-pool .pt-r:hover{filter:brightness(1.2);opacity:1}
+#view-pool .pt-r .tx{position:absolute;left:26px;right:12px;top:4px;bottom:4px;display:flex;flex-direction:column;justify-content:center;gap:1px;overflow:hidden}
+#view-pool .pt-r .a{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:15px;white-space:nowrap;color:#ffffffcc}
+#view-pool .pt-r .a b{color:#fff;flex:none}
+#view-pool .pt-r .a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#view-pool .pt-r .a u{flex:none;text-decoration:none;font-size:10px;line-height:16px;padding:0 9px;border-radius:9px;background:#ffffff33;color:#fff;cursor:pointer}
+#view-pool .pt-r.hi .a u{background:#fff;color:#10131f;font-weight:700}
+#view-pool .pt-r .b{display:flex;align-items:baseline;gap:8px;line-height:21px;white-space:nowrap}
+#view-pool .pt-r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:700}
+#view-pool .pt-r em{flex:none;font-style:normal;font-weight:700;font-size:13.5px}
+#view-pool .pt-r .c{font-size:10.5px;line-height:14px;color:#ffffffc7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-pool .pt-n.t-s .lb{-webkit-line-clamp:3}
+#view-pool .pt-n .lg2{display:flex;margin:2px 0 3px}
+#view-pool .pt-n .bdg{display:inline-flex;height:38px;max-width:100%}
+#view-pool .pt-n .bdg img{height:38px;max-width:100%;object-fit:contain;display:block;border-radius:8px}
+#view-pool .pt-r .bn{position:absolute;bottom:100%;margin-bottom:4px;right:0;text-align:center;line-height:22px;white-space:nowrap;overflow:hidden}
+#view-pool .pt-r .bn u{text-decoration:none;font-size:17px;font-weight:400;color:#1bd8f4;cursor:pointer}
+#view-pool .pt-r .bn u:hover{color:#fff}
+#view-pool .pt-r .un{position:absolute;top:100%;margin-top:4px;text-align:center;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfd6f5;font-weight:600}
+#view-pool .pt-r .b{justify-content:flex-end}
+#view-pool .pt-r em{font-size:15px}
+`;document.head.appendChild(st2);
+const sv=document.createElement('div');sv.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pool" viewBox="0 0 24 24"><path d="M12 2l8 4v8l-8 4-8-4V6zM4 6l8 4 8-4M12 10v8M4 18l8 4 8-4"/></symbol><symbol id="i-pool-f" viewBox="0 0 24 24"><path d="M12 2l8 4v8l-8 4-8-4V6z" fill="currentColor"/><path d="M4 18l8 4 8-4"/></symbol></defs></svg>';document.body.appendChild(sv.firstChild);
+const sec=document.createElement('section');sec.id='view-pool';sec.className='view';sec.style.display='none';document.querySelector('main.container').appendChild(sec);
+const bt=document.createElement('button');bt.dataset.tab='pool';bt.title='Pool';bt.innerHTML='<svg class=ic><use href=#i-pool></use></svg><svg class="ic icf"><use href=#i-pool-f></use></svg><span class="tl-full">Pool</span><span class="tl-short">Pool</span>';bt.onclick=()=>App.go('pool');document.querySelector('.nav-tabs').appendChild(bt);
+const og=App.go;App.go=function(t){const r=og.apply(this,arguments);if(t==='pool')App.loadPool();return r};
+sec.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+let MV=[],MVR={},ALL=[],REG=new Set(),B=[],P=[],PB=[],TX=new Map(),S={v:'home'},PREV=null;
+App.loadPool=async function(){
+ if(!sec.innerHTML.trim())sec.innerHTML='<div style="text-align:center;padding:60px"><div class="spinner"></div><br>กำลังโหลด...</div>';
+ try{
+  const [en,stg,opt]=await Promise.all([App.tabData['entries']||App.call('getEntries'),App.tabData['settings']||App.call('getSettings').catch(()=>null),App.entryOptions||App.call('getEntryFormOptions').catch(()=>null)]);App.tabData['entries']=en;if(stg)App.tabData['settings']=stg;if(opt)App.entryOptions=opt;
+  const T=ymd(new Date()),m={};P=[];
+  en.filter(e=>e.date&&amt(e)>0).forEach(e=>{if(e.date>=T||!String(e.no||'').trim())P.push(e);else(m[e.date]=m[e.date]||[]).push(e)});
+  B=Object.keys(m).sort().map((d,i)=>({d,h:i+1,l:m[d],tot:sum(m[d])}));
+  const pm={};P.forEach(e=>(pm[e.date]=pm[e.date]||[]).push(e));PB=Object.keys(pm).sort().map(d=>pm[d]);if(!PB.length)PB.push([]);
+  TX=new Map();B.forEach((b,i)=>b.l.forEach(e=>TX.set(hx(e),{e,k:'c'+i})));PB.forEach((l,i)=>l.forEach(e=>TX.set(hx(e),{e,k:'p'+i})));ALL=B.flatMap(b=>b.l).concat(P).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:num(a.row)-num(b.row));REG=new Set(ALL.map(rg));MV=[];MVR={};
+  ALL.forEach(e=>{const id=hx(e),k=rg(e),ad=(r,d,lb,v,sg)=>{if(v>0){const m={reg:r,dir:d,label:lb,v,e,id,sg};MV.push(m);(MVR[r]=MVR[r]||[]).push(m)}},lt=App.regKey(e.lendTo),rt=App.regKey(e.retTo);
+   ad(k,'in',e.item||e.kind||'รับเข้า',num(e.inAmt),1);ad(k,'out',e.item||e.kind||'จ่ายออก',num(e.outAmt),-1);
+   if(lt){ad(k,'loan','ให้ยืม → '+lt,num(e.lendAmt),-1);ad(lt,'loan','ยืมจาก '+k,num(e.lendAmt),1)}
+   if(rt){ad(k,'loan','คืนเงินให้ '+rt,num(e.retAmt),-1);ad(rt,'loan','รับคืนจาก '+k,num(e.retAmt),1)}});
+  S={v:'home'};PREV=null;R();
+ }catch(err){sec.innerHTML='<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>'+esc(err.message)+'</div>'}
+};
+App.poolGo=function(v,x){PREV=S.v==='home'?null:S;S={v,x};R();sec.scrollIntoView();window.scrollTo(0,0);const c=document.querySelector('.container');if(c)c.scrollTop=0;sec.scrollTop=0};
+App.poolBack=function(){if(S.v==='tx'&&PREV&&PREV.v==='blk')S=PREV;else S={v:'home'};PREV=null;R()};
+App.poolCopy=function(t){try{navigator.clipboard.writeText(t);App.toast('คัดลอกแล้ว','success')}catch(e){}};
+App.poolDet=function(){const d=document.getElementById('pl-dt');if(d)d.classList.toggle('on')};
+const BLK=k=>{const p=k[0]==='p',i=+k.slice(1);if(p){const l=PB[i]||[];return{p,i,l,t:'บล็อก mempool '+(i+1),d:l[0]?l[0].date:'',tm:l[0]?dt(l[0].date):'ว่าง'}}return{p,i,l:B[i].l,d:B[i].d,h:B[i].h,t:'บล็อก #'+B[i].h}};
+const tag=k=>{const b=BLK(k),sd=b.d?dt(b.d).split(' ').slice(0,2).join(' '):'';return b.p?'mempool '+(b.i+1)+' · '+sd:'บล็อก #'+b.h+' · '+sd};
+const mb=(k,sel,h,l,inner)=>'<div class="mb'+(sel===k?' sel':'')+'" data-k="'+k+'" style="--g:'+grad(l)+'" onclick="App.poolGo(\'blk\',\''+k+'\')"><span class="h">'+h+'</span><div class="in">'+inner+'</div></div>';
+const blocksHtml=sel=>{
+ const si=sel&&sel[0]==='c'?+sel.slice(1):-1,N=150;let st=Math.max(0,B.length-N);if(si>=0&&si<st)st=Math.max(0,si-20);
+ let h='<div class="pl-wrap"><div class="pl-blocks" onscroll="App.poolPtr()"><div class="pl-side pl-pend">';
+ PB.forEach((l,i)=>h+=mb('p'+i,sel,'',l,'<div class="a">'+fmt(sum(l))+' ฿</div><div class="n">'+l.length+' รายการ</div><div class="r">รอยืนยัน</div><div class="t">'+(l[0]?dt(l[0].date):'ว่าง')+'</div>'));
+ h+='</div><div class="pl-div"></div><div class="pl-side">';
+ B.slice(st,st+N).reverse().forEach(b=>{const kk='c'+B.indexOf(b);h+=mb(kk,sel,'#'+b.h,b.l,'<div class="a">'+fmt(b.tot)+' ฿</div><div class="n">'+b.l.length+' รายการ</div><div class="pn">'+esc(topReg(b.l))+'</div><div class="t">'+dt(b.d)+'</div>')});
+ if(!B.length)h+='<div class="mut" style="align-self:center">ยังไม่มีบล็อกที่ยืนยันแล้ว</div>';
+ return h+'</div></div>'+(sel?'<div class="pl-ln"><i class="pl-tri" id="pl-tri"></i></div>':'')+'</div>';
+};
+App.poolPtr=function(){const t=document.getElementById('pl-tri'),b=sec.querySelector('.mb.sel');if(!t||!b)return;const w=t.parentNode.parentNode.getBoundingClientRect();t.style.left=(b.getBoundingClientRect().left-w.left+b.offsetWidth/2-14-10)+'px'};
+const dr=(a,b)=>'<div class="dr"><span>'+a+'</span><b>'+b+'</b></div>';
+const link=(e,id)=>'<tr class="lk" onclick="App.poolGo(\'tx\',\''+id+'\')"><td class="hs">'+id.slice(0,10)+'…'+id.slice(-6)+'</td><td>'+esc(e.item||'-')+'</td><td>'+esc(rg(e))+'</td><td style="text-align:right">'+fmt(amt(e))+' ฿</td></tr>';
+const cut2=(t,m)=>{t=String(t);return t.length>m?t.slice(0,m-1)+'…':t};
+const colArr=q=>{const i=Math.min(7,Math.floor(q)),f=q-i,A=PAL[i],C=PAL[i+1];return A.map((v,k)=>Math.round(v+(C[k]-v)*f))};
+const accOf=l=>{const a=l.map(amt).sort((x,y)=>x-y),m=a.length?a[Math.floor(a.length/2)]:1000;return'rgb('+colArr(pos(m)).map(v=>Math.round(v+(255-v)*.5)).join(',')+')'};
+const shortTag=k=>{const b=BLK(k);return b.p?'mempool '+(b.i+1):'บล็อก #'+b.h};
+const SCH=['#a24bf3','#7c4df0'],GRY='#4a5580',DC={in:'#12a672',out:'#e5484d',loan:'#2b8fd1'},DL={in:'รับเข้า',out:'จ่ายออก',loan:'ยืม/คืน'};
+/* ไล่สีตามแนวไหล: โรงเรียน→ประเภทเงิน→ธนาคาร→ทะเบียน→รายการ (รับ=เขียว จ่าย=แดง ยืม/คืน=ฟ้า) */
+const FPAL={b:{f:['#6d5bf0','#4f6ef2'],b:['#4f6ef2','#3b86f4'],r:['#3b86f4','#22a6e6']},n:{f:['#b04fe8','#d443b8'],b:['#d443b8','#ef4b8c'],r:['#ef4b8c','#f7685f']},o:{f:['#7a7fa0','#6a7390'],b:['#6a7390','#5d6a88'],r:['#5d6a88','#53627f']}};
+const ROWC={in:['#33d69a','#0f9f6b'],out:['#ff7a7f','#d63a52'],loan:['#52c0f5','#2886cc'],dim:['#4d5883','#38426a']};
+const legend=(acc,own)=>'<div class="lg" style="margin:0 0 10px"><span><i style="background:linear-gradient(90deg,'+DC.in+','+DC.out+')"></i>'+own+' (สีสด)</span><span><i style="background:'+GRY+'"></i>ช่วงเวลาอื่น — กดไปได้</span><span><i style="background:#4f6ef2"></i>เงินงบประมาณ</span><span><i style="background:#d443b8"></i>เงินนอกงบประมาณ</span><span><i style="background:'+DC.in+'"></i>รับเข้า (หัวลูกศรชี้เข้าทะเบียน)</span><span><i style="background:'+DC.out+'"></i>จ่ายออก (ชี้ไปทางขวา)</span><span><i style="background:'+DC.loan+'"></i>ยืม/คืน</span><span>เส้นหนา = เงินไหลมาก</span></div>';
+/* ===== รากเงินไหลแบบ mempool: ริบบิ้นสีทึบไล่สี ต่อเนื่องไม่มีเหลี่ยม ข้อมูลอยู่ในเส้น แสดงรายการไม่จำกัด (เรนเดอร์เฉพาะส่วนที่มองเห็น) ===== */
+const BH=2400,MINW=1420,PADV=24,NOT=20,GAP=6,MINH={s:134,f:106,b:140},FR=[.17,.15,.18,.18,.32];
+let TID=0;const PEND=[],INST={};
+const lbd=(L,y)=>{let a=0,b=L.length;while(a<b){const m=(a+b)>>1;if(L[m].cy<y)a=m+1;else b=m}return a};
+const r1=v=>Math.round(v*10)/10;
+const prep=hi=>{
+ const set=App.tabData['settings']||{},RG=set.registers||[],BK=(App.entryOptions&&App.entryOptions.banks)||[];
+ const FD={'งบประมาณ':['เงินงบประมาณ','b'],'นอกงบประมาณ':['เงินนอกงบประมาณ','n']};
+ const root={t:'s',id:'s',hdr:'โรงเรียน',label:(set.basics&&set.basics.schoolName)||'โรงเรียน',c0:SCH[0],c1:SCH[1],ch:[]};
+ const get=(q,o)=>q.ch.find(c=>c.id===o.id)||(q.ch.push(o),o);
+ const regs=[];MV.forEach(m=>{if(hi(m)&&regs.indexOf(m.reg)<0)regs.push(m.reg)});
+ if(!regs.length)return null;
+ const ds=(a,b)=>a.e.date<b.e.date?-1:a.e.date>b.e.date?1:num(a.e.row)-num(b.e.row);
+ regs.forEach(k=>{
+  const r=RG.find(x=>App.regKey(x.name)===k)||null,fk=r&&FD[r.fund]?r.fund:'อื่นๆ',F=FD[fk]||['ไม่ระบุประเภทเงิน','o'],P=FPAL[F[1]];
+  const fn=get(root,{t:'f',id:'f:'+fk,hdr:'ประเภทเงิน',label:F[0],c0:P.f[0],c1:P.f[1],ch:[]});
+  const bk=r?BK.find(x=>num(x.num)===num(r.book)):null,nm=String(bk?(bk.name||bk.label||''):'ไม่ผูกบัญชีธนาคาร'),pt=nm.split(' '),ac=bk&&pt.length>1?pt.pop():'';
+  const bn=get(fn,{t:'b',id:'b:'+fk+':'+(bk?bk.num:'-'),hdr:'บัญชีธนาคาร',label:bk?pt.join(' '):nm,sub:ac,logo:bk?(App.getBankLogo(nm)||''):'',c0:P.b[0],c1:P.b[1],ch:[]});
+  const all=MVR[k]||[];let si=0,so=0,sl=0;all.forEach(m=>{if(m.dir==='in')si+=m.v;else if(m.dir==='out')so+=m.v;else sl+=m.sg*m.v});
+  const rn=get(bn,{t:'r',id:'r:'+k,hdr:'ทะเบียน'+(r&&r.code?' #'+r.code:''),label:r?String(r.name).trim():k,si,so,bal:num(r&&r.opening)+si-so+sl,c0:P.r[0],c1:P.r[1],ch:[]});
+  all.slice().sort(ds).forEach((m,i)=>{const h=hi(m),rc=h?ROWC[m.dir]:ROWC.dim;rn.ch.push({t:'l',id:'l:'+k+i,m,hi:h,c0:rc[0],c1:rc[1],inb:m.dir==='in'||(m.dir==='loan'&&m.sg>0),ch:[]})});
+ });
+ let vL=1;const fl=n=>{if(n.t==='l'){n.flow=n.m.v;n.n=1;if(n.m.v>vL)vL=n.m.v;return}n.flow=0;n.n=0;n.ch.forEach(c=>{fl(c);n.flow+=c.flow;n.n+=c.n})};fl(root);
+ const vT=Math.max(1,root.flow),nodes=[],leaves=[];let cur=12;
+ /* ความหนา: รายการตามยอดเงิน, ทะเบียนตามยอดรวม, ชั้นบนรวมความหนาของลูก (เส้นแยกออกมาเท่าเดิมพอดี ขอบเรียบ) */
+ const lay=(n,d)=>{n.d=d;
+  if(n.t==='l'){n.h=60+24*Math.sqrt(n.m.v/vL);n.cy=cur+5+PADV+n.h/2;n.idx=leaves.length;leaves.push(n);cur+=n.h+2*PADV+10;n.hs=n.hi?n.cy:0;n.hn=n.hi?1:0;return}
+  const s0=cur;n.hs=0;n.hn=0;let si=0,so=0,bal=0,sh=0;
+  n.ch.forEach(c=>{lay(c,d+1);n.hs+=c.hs;n.hn+=c.hn;sh+=c.h;if(n.t!=='r'){si+=c.si;so+=c.so;bal+=c.bal}});
+  if(n.t!=='r'){n.si=si;n.so=so;n.bal=bal;n.h=Math.max(MINH[n.t],sh)}else n.h=106+20*Math.sqrt(n.flow/vT);
+  n.hi=n.hn>0;
+  if(cur-s0<n.h+10)cur=s0+n.h+10;if(n.t==='r')cur+=8;
+  const fc=n.hn?n.hs/n.hn:(s0+cur)/2;n.cy=Math.min(cur-n.h/2-5,Math.max(s0+n.h/2+5,fc));nodes.push(n)};
+ root.hi=true;lay(root,0);root.hi=true;
+ return{root,nodes,leaves,vT,vL,H:cur+12,nReg:regs.length,nHi:leaves.filter(l=>l.hi).length};
+};
+const kv=(a,b)=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>';
+const ngid=(I,a,b)=>{const k=a+'|'+b;let g=I.NG.get(k);if(!g){g=I.uid+'n'+I.NG.size;I.NG.set(k,g)}return g};
+/* รูปแถบ: concave = รอยบากด้านซ้าย (ไหลไปทางขวา) / convex = หัวลูกศรชี้ซ้าย (เงินรับ ชี้เข้าหาทะเบียน) */
+const shp=(I,w,h,n,rr)=>{
+ const g=ngid(I,n.c0,n.c1),N=NOT,hh=r1(h),m=r1(h/2),r=rr?5:0,R=r?'H'+(w-r)+'Q'+w+',0 '+w+','+r+'V'+r1(h-r)+'Q'+w+','+hh+' '+(w-r)+','+hh:'H'+w+'V'+hh+'H'+(w-r);
+ const d=n.inb?'M'+N+',0'+R+'H'+N+'L0,'+m+'Z':'M0,0'+R+'H0L'+N+','+m+'Z';
+ return'<svg class="bg" width="'+w+'" height="'+hh+'" viewBox="0 0 '+w+' '+hh+'"><path d="'+d+'" fill="url(#'+g+')"/></svg>'};
+const nodeHtml=(n,I)=>{
+ const w=I.CW[n.d];
+ return'<div class="pt-n t-'+n.t+'" style="left:'+r1(I.X[n.d])+'px;top:'+r1(n.cy-n.h/2)+'px;width:'+w+'px;height:'+r1(n.h)+'px" title="'+esc(n.hdr+': '+n.label+(n.sub?' '+n.sub:''))+'">'+shp(I,w,n.h,n,0)
+  +'<div class="tx"><div class="hd"><span>'+esc(n.hdr)+'</span>'+(n.t==='r'?'<span class="ct">'+fmt(n.n)+' รายการ</span>':'')+'</div>'
+  +(n.logo?'<div class="lg2"><span class="bdg"><img src="'+esc(n.logo)+'" alt="'+esc(n.label)+'" onerror="this.parentNode.parentNode.outerHTML=\'<div class=lb>'+esc(n.label).replace(/'/g,'')+'</div>\'"></span></div>':'<div class="lb">'+esc(n.label)+'</div>')+(n.sub?'<div class="sb">'+esc(n.sub)+'</div>':'')
+  +'<div class="kvs">'+kv('รับ',fmt(n.si)+' ฿')+kv('จ่าย',fmt(n.so)+' ฿')+kv('คงเหลือ',fmt(n.bal)+' ฿')+'</div></div></div>'};
+const rowHtml=(n,I)=>{
+ const m=n.m,e=m.e,k=(TX.get(m.id)||{}).k,sg=(m.dir==='in'||m.sg>0?'+':'−'),am=sg+fmt(m.v)+' ฿',w=I.CW[4];
+ const sub=[e.kind&&e.kind!==m.label?e.kind:'',e.type,e.no?'เลขที่ '+e.no:'',e.payee].filter(Boolean).join(' · ');
+ const b0=k?BLK(k):null,bn=b0?(b0.p?'mempool '+(b0.i+1):String(b0.h)):'',nm=String(e.item||e.kind||m.label||'').trim()||m.label,aw=Math.max(40,w-NOT-8),fs=r1(Math.min(13,Math.max(8,aw/(Math.max(1,nm.length)*.62))));
+ const full=[DL[m.dir],dt(e.date),m.label,am,sub,e.note].filter(Boolean).join(' · ');
+ return'<div class="pt-r '+(n.hi?'hi':'dim')+'" data-i="'+n.idx+'" style="left:'+r1(I.X[4])+'px;top:'+r1(n.cy-n.h/2)+'px;width:'+w+'px;height:'+r1(n.h)+'px" onclick="App.poolGo(\'tx\',\''+m.id+'\')" title="'+esc(full)+'">'+shp(I,w,n.h,n,1)
+  +'<div class="tx"><div class="a"><b>'+DL[m.dir]+'</b><span>'+dt(e.date)+'</span>'+(k?'<u onclick="event.stopPropagation();App.poolGo(\'blk\',\''+k+'\')" title="ไปที่บล็อกนี้">'+esc(shortTag(k))+'</u>':'')+'</div>'
+  +'<div class="b"><em>'+am+'</em></div>'+(sub?'<div class="c">'+esc(sub)+'</div>':'')+'</div>'
+  +(bn?'<div class="bn" style="left:'+(n.inb?NOT:0)+'px"><u onclick="event.stopPropagation();App.poolGo(\'blk\',\''+k+'\')" title="ไปที่บล็อกนี้">'+esc(bn)+'</u></div>':'')
+  +'<div class="un" style="left:'+(n.inb?NOT:0)+'px;right:0;font-size:'+fs+'px">'+esc(nm)+'</div></div>'};
+/* ริบบิ้นเชื่อม: ขอบบน-ล่างต่อเนื่องกับแถบพอดี (แบ่งความหนาแม่ให้ลูกครบ) ปลายเป็นหัวลูกศร/รอยบากขนานกัน */
+const FAR=700;
+const buildR=(M,I)=>{
+ const R=[],GR=new Map();
+ const gid=(st,a,b)=>{const k=st+'|'+a+'|'+b;let g=GR.get(k);if(!g){g={id:I.uid+'g'+GR.size,st,a,b};GR.set(k,g)}return g.id};
+ const add=(n,c,xs,xd,s0,s1,extra)=>R.push(Object.assign({st:n.d,xs,xd,s0,s1,d0:c.cy-c.h/2,d1:c.cy+c.h/2,hi:c.hi,i:c.t==='l'?c.idx:-1,e:c.inb?2:1,g:gid(n.d,n.c1,c.hi||c.t!=='l'?c.c0:ROWC.dim[0])},c.t==='l'?{gc:gid(n.d,n.c1,ROWC[c.m.dir][0])}:{},extra||{}));
+ (function w(n){if(n.t==='l')return;
+  const st=n.d,xs=I.X[st]+I.CW[st]-1,xd=I.X[st+1]-GAP;
+  if(n.ch[0].t==='l'){
+   /* ทะเบียน → รายการ: ใกล้ = ริบบิ้นไหลจากทะเบียนตรงๆ ไกล = แตกกิ่งจากแกนกลาง (รายการเยอะแค่ไหนก็ไม่ติดขัด) */
+   const up=[],dn=[],far=[];n.ch.forEach(c=>{if(Math.abs(c.cy-n.cy)>FAR)far.push(c);else(c.cy<n.cy?up:dn).push(c)});
+   const spx=xs+Math.min(34,(xd-xs)*.4);let ff=0,y0=n.cy,y1=n.cy;
+   far.forEach(c=>{ff+=c.m.v;if(c.cy<y0)y0=c.cy;if(c.cy>y1)y1=c.cy});
+   const fm=far.length?Math.max(10,Math.min(n.h*.6,16+n.h*.5*Math.sqrt(ff/n.flow))):0,items=up.map(c=>({c,t:c.h}));
+   if(far.length)items.push({f:1,t:fm});dn.forEach(c=>items.push({c,t:c.h}));
+   const tot=items.reduce((a,b)=>a+b.t,0),k=n.h/tot;let y=n.cy-n.h/2;
+   items.forEach(it=>{const s=it.t*k;
+    if(it.f)R.push({st,xs,xd:spx,s0:y,s1:y+s,d0:n.cy-fm/2,d1:n.cy+fm/2,hi:true,i:-1,e:0,g:gid(st,n.c1,ROWC.dim[0])});
+    else add(n,it.c,xs,xd,y,y+s);
+    y+=s});
+   if(far.length){
+    R.push({sp:1,x:spx-4,w:8,s0:y0,d0:y0,s1:y1,d1:y1,hi:false,i:-1});
+    far.forEach(c=>{const t=c.h,yc=c.cy;add(n,c,spx+3,xd,yc-t*.3,yc+t*.3)})}
+   return}
+  let y=n.cy-n.h/2;const tot=n.ch.reduce((a,c)=>a+c.h,0),k=n.h/tot;
+  n.ch.forEach(c=>{const s=c.h*k;add(n,c,xs,xd,y,y+s);y+=s;w(c)})})(M.root);
+ return{R,GR};
+};
+const pth=r=>{const xs=r.xs,xe=r.xd,xm=(xs+xe)/2,T=NOT,t=(r.d1-r.d0)/2,yc=(r.d0+r.d1)/2;
+ const A=r1,head=(r.e===1)?'L'+A(xe+T)+','+A(yc)+'L'+A(xe)+','+A(r.d1):(r.e===2)?'L'+A(xe-T)+','+A(yc)+'L'+A(xe)+','+A(r.d1):'L'+A(xe)+','+A(r.d1);
+ const xe2=r.e===2?xe+T:xe;
+ return'M'+A(xs)+','+A(r.s0)+'C'+A(xm)+','+A(r.s0)+' '+A(xm)+','+A(r.d0)+' '+A(xe2)+','+A(r.d0)+(r.e===2?'L'+A(xe2-T)+','+A(yc)+'L'+A(xe2)+','+A(r.d1):head)+'C'+A(xm)+','+A(r.d1)+' '+A(xm)+','+A(r.s1)+' '+A(xs)+','+A(r.s1)+'Z'};
+const mountTree=(id,M,acc)=>{
+ const box=document.getElementById(id);if(!box)return;
+ box.innerHTML='<div class="pt-sc"><div class="pt-in"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div class="pt-bands"></div><div class="pt-nodes"></div><div class="pt-rows"></div></div></div>';
+ const sc=box.firstChild,inn=sc.firstChild,defs=inn.querySelector('defs'),bw=inn.querySelector('.pt-bands'),nd=inn.querySelector('.pt-nodes'),rw=inn.querySelector('.pt-rows');
+ const I=INST[id]={uid:id,sc,M,mb:new Map(),mr:new Map(),W:0,bw:0,nb:Math.max(1,Math.ceil(M.H/BH)),R:[],bl:[],X:[],CW:[],NG:new Map()};
+ const bandHtml=k=>{const y0=k*BH,h=Math.min(BH,M.H-y0);let d='',g='';
+  (I.bl[k]||[]).forEach(j=>{const r=I.R[j];if(r.sp){d+='<rect class="sp" x="'+r1(r.x)+'" y="'+r1(r.s0)+'" width="'+r.w+'" height="'+r1(r.s1-r.s0)+'" rx="3"/>';return}
+   const p=r.d||(r.d=pth(r)),di=r.i>=0?' data-i="'+r.i+'"':'';
+   if(r.hi)g+='<path d="'+p+'" fill="url(#'+r.g+')"'+di+'/>';else d+='<path d="'+p+'" fill="url(#'+r.g+')"'+di+' data-f="url(#'+r.g+')" data-c="url(#'+r.gc+')"/>'});
+  return'<div class="pt-bd" style="top:'+y0+'px;height:'+h+'px"><svg width="'+I.W+'" height="'+h+'" viewBox="0 '+y0+' '+I.W+' '+h+'"><g class="pd">'+d+'</g><g class="ph">'+g+'</g></svg></div>'};
+ const build=W=>{
+  const gap=Math.max(84,Math.min(140,Math.round(W*.075))),PAD=14,av=W-2*PAD-4*gap;
+  I.W=W;I.CW=FR.map(f=>Math.floor(av*f));I.X=[];I.CW.reduce((a,w,i)=>(I.X[i]=a,a+w+gap),PAD);I.NG=new Map();
+  const G=buildR(M,I);I.R=G.R;
+  nd.innerHTML=M.nodes.map(n=>nodeHtml(n,I)).join('');
+  M.leaves.forEach(l=>ngid(I,l.c0,l.c1));
+  let dh='';G.GR.forEach(g=>{dh+='<linearGradient id="'+g.id+'" gradientUnits="userSpaceOnUse" x1="'+(I.X[g.st]+I.CW[g.st])+'" y1="0" x2="'+I.X[g.st+1]+'" y2="0"><stop offset="0" stop-color="'+g.a+'"/><stop offset="1" stop-color="'+g.b+'"/></linearGradient>'});
+  I.NG.forEach((id,k)=>{const c=k.split('|');dh+='<linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient>'});
+  defs.innerHTML=dh;
+  I.bl=[];for(let k=0;k<I.nb;k++)I.bl.push([]);
+  I.R.forEach((r,j)=>{const a=Math.floor(Math.min(r.s0,r.d0)/BH),b=Math.floor(Math.max(r.s1,r.d1)/BH);for(let k=Math.max(0,a);k<=Math.min(I.nb-1,b);k++)I.bl[k].push(j)});
+  inn.style.width=W+'px';inn.style.height=M.H+'px';
+  bw.innerHTML='';rw.innerHTML='';I.mb.clear();I.mr.clear();
+ };
+ const refresh=()=>{
+  const top=sc.scrollTop,vh=sc.clientHeight||800,k0=Math.max(0,Math.floor((top-BH*.4)/BH)),k1=Math.min(I.nb-1,Math.floor((top+vh+BH*.4)/BH));
+  I.mb.forEach((el,k)=>{if(k<k0||k>k1){el.remove();I.mb.delete(k)}});
+  for(let k=k0;k<=k1;k++)if(!I.mb.has(k)){const t=document.createElement('div');t.innerHTML=bandHtml(k);bw.appendChild(t.firstChild);I.mb.set(k,bw.lastChild)}
+  const L=M.leaves,a=lbd(L,top-820),b=lbd(L,top+vh+700);
+  I.mr.forEach((el,i)=>{if(i<a||i>=b){el.remove();I.mr.delete(i)}});
+  let h='';for(let i=a;i<b;i++)if(!I.mr.has(i))h+=rowHtml(L[i],I);
+  if(h){const t=document.createElement('div');t.innerHTML=h;Array.from(t.children).forEach(el=>{I.mr.set(+el.dataset.i,el);rw.appendChild(el)})}
+ };
+ const want=()=>Math.max(MINW,sc.clientWidth);
+ const go=()=>{let W=want();build(W);const W2=want();if(W2!==W)build(W2);refresh()};
+ const hov=(i,on)=>{inn.querySelectorAll('.pt-bands path[data-i="'+i+'"]').forEach(p=>{if(p.dataset.c)p.setAttribute('fill',on?p.dataset.c:p.dataset.f);p.classList.toggle('on',on)});const r=I.mr.get(+i);if(r)r.classList.toggle('hv',on)};
+ const tgt=e=>{const r=e.target.closest&&e.target.closest('.pt-r'),p=!r&&e.target.closest&&e.target.closest('path[data-i]');return r?r.dataset.i:p?p.dataset.i:null};
+ inn.addEventListener('mouseover',e=>{const i=tgt(e);if(i!=null)hov(i,1)});
+ inn.addEventListener('mouseout',e=>{const i=tgt(e);if(i!=null)hov(i,0)});
+ inn.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('path[data-i]');if(p){const l=M.leaves[+p.dataset.i];if(l)App.poolGo('tx',l.m.id)}});
+ let tk=0;sc.addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(()=>{tk=0;refresh()})}},{passive:true});
+ go();I.bw=box.clientWidth;
+ sc.scrollTop=Math.max(0,M.root.cy-sc.clientHeight/2);if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=sc.scrollWidth;refresh();
+ if(window.ResizeObserver){I.ro=new ResizeObserver(()=>{const w=box.clientWidth;if(Math.abs(w-I.bw)>3){I.bw=w;go()}});I.ro.observe(box)}
+};
+App.poolFocus=function(id){const I=INST[id];if(I)I.sc.scrollTo({top:Math.max(0,I.M.root.cy-I.sc.clientHeight/2),behavior:'smooth'})};
+const tree=(hi,anchor,acc)=>{
+ const M=prep(hi);if(!M)return'<div class="mut" style="padding:16px">ไม่มีเส้นทางเงินให้แสดง</div>';
+ const id='pt'+(++TID);PEND.push(()=>mountTree(id,M,acc));
+ return'<div class="pt-bar"><span>'+fmt(M.nReg)+' ทะเบียน · แสดงครบทุกรายการ '+fmt(M.leaves.length)+' รายการ (สีสด '+fmt(M.nHi)+') — เลื่อนดูได้ไม่จำกัด</span><button class="pbtn" onclick="App.poolFocus(\''+id+'\')">ไปที่รายการสีสด</button></div><div class="pt" id="'+id+'" style="--acc:'+acc+'"></div>'};
+const blockPage=k=>{
+ const b=BLK(k),l=b.l,a=l.map(amt).sort((x,y)=>x-y),med=a.length?a[Math.floor(a.length/2)]:0,tot=sum(l),acc=accOf(l);
+ return '<div class="pc"><div class="ph"><h2>'+b.t+'</h2><button class="px" onclick="App.poolBack()">✕</button></div>'
+ +dr('วันที่ของบล็อก',b.d?dt(b.d)+(b.p?'':' ('+ago(b.d)+')'):'-')+(b.p?'':dr('Pool',esc(topReg(l))))
+ +dr('ยอดกลาง','~'+fmt(med)+' ฿')+dr('ช่วงของยอด',a.length?fmt(a[0])+' – '+fmt(a[a.length-1])+' ฿':'-')+dr('ยอดรวม',fmt(tot)+' ฿')+dr('ธุรกรรม',l.length)
+ +'<div class="dr"><span>ขนาด</span><div class="szb"><i style="width:'+Math.min(100,l.length/CH*100)+'%"></i><span>'+l.length+' / '+CH+' รายการ</span></div></div></div>'
+ +'<div class="pc"><h3>เส้นทางเงินจากต้นขั้ว — เฉพาะของ'+b.t+(b.d?' ('+dt(b.d)+')':'')+'</h3>'+legend(acc,'ของบล็อกนี้')+tree(m=>(TX.get(m.id)||{}).k===k,b.d||(l[0]&&l[0].date)||'2000-01-01',acc)+'<div class="mut" style="margin-top:8px">ความหนาของเส้น = ยอดเงินที่ไหล (เส้นหนา = เงินมาก) · แถบสีสดคือรายการของบล็อกนี้ · แถบสีเทาคือรายการช่วงเวลาอื่นของทะเบียนเดียวกัน แสดงครบทุกรายการ · กดรายการหรือป้ายบล็อกเพื่อไปยังรายการ/บล็อกจริง</div></div>';
+};
+const flows=e=>{const I={},O={},ad=(m,k,v)=>{if(v>0)m[k]=(m[k]||0)+v},r=rg(e),who=e.payee||e.item||'ไม่ระบุ';
+ ad(I,who,num(e.inAmt));ad(O,r,num(e.inAmt));ad(I,r,num(e.outAmt));ad(O,who,num(e.outAmt));
+ ad(I,r,num(e.lendAmt));ad(O,App.regKey(e.lendTo)||'ให้ยืม',num(e.lendAmt));ad(I,r,num(e.retAmt));ad(O,App.regKey(e.retTo)||'คืนเงิน',num(e.retAmt));
+ return[Object.entries(I),Object.entries(O)]};
+const treeCard=id=>{const t=TX.get(id);if(!t)return'';const acc=accOf(BLK(t.k).l);return'<div class="pc"><h3>เส้นทางเงินจากต้นขั้ว — '+tag(t.k)+'</h3>'+legend(acc,'ธุรกรรมนี้')+tree(m=>m.id===id,t.e.date,acc)+'<div class="mut" style="margin-top:8px">ความหนาของเส้น = ยอดเงินที่ไหล (เส้นหนา = เงินมาก) · แถบสีสดคือธุรกรรมนี้ · สีเทาคือรายการอื่นของทะเบียนเดียวกัน (รวมที่นำเงินไปใช้ต่อ) แสดงครบทุกรายการ · กดรายการหรือป้ายบล็อกเพื่อไปยังรายการ/บล็อกจริง</div></div>'};
+const txPage=id=>{
+ const t=TX.get(id);if(!t)return'<div class="pc">ไม่พบธุรกรรม</div>';
+ const e=t.e,b=BLK(t.k),[I,O]=flows(e),ok=!b.p,conf=ok?B.length-b.h:0;
+ const io=(L,c,ic)=>L.map((x,i)=>'<div class="ior'+(c&&i==0?' f':'')+'"><i class="ar'+(c?'':' o')+'">'+ic+'</i><span>'+esc(x[0])+'</span><b>'+fmt(x[1])+' ฿</b></div>').join('');
+ const det=[['วันที่',dt(e.date)],['ประเภทเอกสาร',e.type],['เลขที่เอกสาร',e.no],['ชนิดรายการ',e.kind],['รายการ',e.item],['คู่จ่าย',e.payee],['หมายเหตุ',e.note]].filter(x=>x[1]).map(x=>dr(x[0],esc(x[1]))).join('');
+ return '<div class="ph" style="margin-top:14px"><h2>ธุรกรรม</h2><button class="px" onclick="App.poolBack()">← กลับ</button></div>'
+ +'<div class="txh">'+id+' <button class="pbtn" onclick="App.poolCopy(\''+id+'\')">คัดลอก</button></div>'
+ +'<div class="pc"><h3>รายละเอียด</h3>'+dr('สถานะ','<span class="bd '+(ok?'ok':'wt')+'">'+(ok?'ยืนยันแล้ว · '+conf+' บล็อกทับ':'รอยืนยัน')+'</span>')
+ +dr('บล็อก','<a class="hl" onclick="App.poolGo(\'blk\',\''+t.k+'\')">'+b.t+'</a>')+dr('ทะเบียน',esc(rg(e)))+dr('ยอดรวม','<span style="color:#3bcc49">'+fmt(amt(e))+' ฿</span>')+'</div>'
+ +treeCard(id)
+ +'<div class="pc"><div class="ph"><h3 style="margin:0;font-size:22px">อินพุตและเอาต์พุต</h3><button class="px" onclick="App.poolDet()">รายละเอียด</button></div><div class="io"><div>'+io(I,1,'➜')+'</div><div>'+io(O,0,'➜')+'</div></div><div class="dt" id="pl-dt">'+det+'</div></div>';
+};
+const home=()=>{
+ const pt=sum(P),last=B.slice(-30),avg=last.length?last.reduce((s,b)=>s+b.l.length,0)/last.length:0;
+ let h='<div class="pl-grid"><div class="pc"><h3>พูลรอยืนยัน</h3><div class="row"><span class="mut">รายการรอ</span><b>'+fmt(P.length)+'</b></div><div class="row"><span class="mut">ยอดรวมในพูล</span><b>'+fmt(pt)+' ฿</b></div><div class="row"><span class="mut">รายการเฉลี่ย/วัน (30 วัน)</span><b>'+avg.toFixed(1)+'</b></div><div class="row"><span class="mut">บล็อกที่ยืนยันแล้ว</span><b>'+fmt(B.length)+'</b></div></div>';
+ const n=new Date(),y=n.getMonth()>=9?n.getFullYear():n.getFullYear()-1,s0=new Date(y,9,1),e0=new Date(y+1,8,30),pr=Math.min(1,Math.max(0,(n-s0)/(e0-s0))),mo=Math.min(11,Math.floor(pr*12));
+ h+='<div class="pc"><h3>ปีงบประมาณ</h3><div class="big">'+(pr*100).toFixed(1)+'%</div><div class="seg">'+Array.from({length:12},(_,i)=>'<i class="'+(i<mo?'on':i==mo?'cur':'')+'"></i>').join('')+'</div><div class="row"><span class="mut">เหลืออีก</span><b>'+Math.max(0,Math.ceil((e0-n)/864e5))+' วัน</b></div><div class="row"><span class="mut">สิ้นสุด</span><b>'+dt(ymd(e0))+'</b></div></div>';
+ const rec=(P.length?P:B.length?B[B.length-1].l:[]).slice(0,8);
+ h+='<div class="pc"><h3>รายการล่าสุด</h3><div class="scr"><table><tr><th>TXID</th><th>รายการ</th><th style="text-align:right">ยอด</th></tr>'+rec.map(e=>{const i=hx(e);return'<tr class="lk" onclick="App.poolGo(\'tx\',\''+i+'\')"><td class="hs">'+i.slice(0,6)+'…'+i.slice(-4)+'</td><td>'+esc(String(e.item||'-').slice(0,18))+'</td><td style="text-align:right">'+fmt(amt(e))+'</td></tr>'}).join('')+'</table></div></div>';
+ const D=B.slice(-30),W=640,H=200,pl=44,mx=Math.max(1,...D.map(b=>b.tot)),X=i=>pl+(D.length>1?i*(W-pl-8)/(D.length-1):0),Y=v=>H-22-v/mx*(H-34);
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">';
+ for(let g=0;g<=4;g++){const v=mx*g/4;svg+='<line x1="'+pl+'" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#fff2"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" fill="#8f98b3" font-size="10" text-anchor="end">'+(v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':Math.round(v))+'</text>'}
+ const acc=D.map(()=>0);
+ COL.forEach((c,t)=>{const lo=acc.slice(),hi=D.map((b,i)=>acc[i]+=sum(b.l.filter(e=>tier(amt(e))==t)));if(D.length>1)svg+='<path fill="'+c+'" d="M'+D.map((_,i)=>X(i)+','+Y(hi[i])).join('L')+'L'+D.map((_,i)=>X(D.length-1-i)+','+Y(lo[D.length-1-i])).join('L')+'Z"/>'});
+ h+='<div class="pc w3"><h3>ยอดรายการตามช่วงจำนวนเงิน (30 บล็อกล่าสุด)</h3>'+(D.length>1?svg+'</svg>':'<div class="mut">ข้อมูลยังไม่พอสำหรับกราฟ</div>')+'<div class="lg">'+COL.map((c,i)=>'<span><i style="background:'+c+'"></i>'+LAB[i]+' ฿</span>').join('')+'</div></div>';
+ const Rw=B.slice(-10).reverse(),mt=Math.max(1,...Rw.map(b=>b.tot));
+ h+='<div class="pc w3"><h3>บล็อกล่าสุด</h3><div class="scr"><table><tr><th>Height</th><th>Pool</th><th>Timestamp</th><th>Mined</th><th>Txs</th><th>ยอดรวม</th></tr>'+Rw.map(b=>'<tr class="lk" onclick="App.poolGo(\'blk\',\'c'+B.indexOf(b)+'\')"><td class="hl">'+b.h+'</td><td>'+esc(topReg(b.l))+'</td><td>'+dt(b.d)+'</td><td>'+ago(b.d)+'</td><td>'+b.l.length+'</td><td><span class="sz"><i style="width:'+(b.tot/mt*100)+'%;--g:'+COL[tier(b.tot/Math.max(1,b.l.length))]+'"></i></span>'+fmt(b.tot)+' ฿</td></tr>').join('')+'</table></div></div></div>';
+ return h};
+function R(){
+ Object.keys(INST).forEach(k=>{if(INST[k].ro)INST[k].ro.disconnect();delete INST[k]});PEND.length=0;
+ const t=S.v==='tx'?TX.get(S.x):null,sel=S.v==='blk'?S.x:t?t.k:null;
+ sec.innerHTML=blocksHtml(sel)+(S.v==='home'?home():S.v==='blk'?blockPage(S.x):txPage(S.x));
+ PEND.splice(0).forEach(f=>f());
+ const row=sec.querySelector('.pl-blocks'),b=sec.querySelector('.mb.sel');
+ if(row&&b)row.scrollLeft=b.getBoundingClientRect().left-row.getBoundingClientRect().left+row.scrollLeft-row.clientWidth/2+b.offsetWidth/2;
+ App.poolPtr();
+}
+})();
+</script>
 </body>
 </html>
