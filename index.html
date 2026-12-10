@@ -4103,12 +4103,20 @@ const st2=document.createElement('style');st2.textContent=`
 #view-pool .pt-n .lg2{display:flex;margin:2px 0 3px}
 #view-pool .pt-n .bdg{display:inline-flex;height:38px;max-width:100%}
 #view-pool .pt-n .bdg img{height:38px;max-width:100%;object-fit:contain;display:block;border-radius:8px}
-#view-pool .pt-r .bn{position:absolute;bottom:100%;margin-bottom:4px;right:0;text-align:center;line-height:22px;white-space:nowrap;overflow:hidden}
-#view-pool .pt-r .bn u{text-decoration:none;font-size:17px;font-weight:400;color:#1bd8f4;cursor:pointer}
-#view-pool .pt-r .bn u:hover{color:#fff}
-#view-pool .pt-r .un{position:absolute;top:100%;margin-top:4px;text-align:center;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfd6f5;font-weight:600}
-#view-pool .pt-r .b{justify-content:flex-end}
+#view-pool .pt-r .b{justify-content:space-between;align-items:center;gap:10px}
+#view-pool .pt-r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#fff}
 #view-pool .pt-r em{font-size:15px}
+#view-pool .pl-blocks{padding-top:58px;padding-bottom:62px}
+#view-pool .mb .h{top:-52px;left:0;width:100%;text-align:center;font-size:19px;font-weight:400;color:#1bd8f4;text-shadow:none;line-height:24px}
+#view-pool .mb .mbn{position:absolute;top:100%;left:0;width:138px;margin-top:10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#e6e9fb;line-height:20px;text-shadow:none}
+#view-pool .pl-div::after{top:-44px}
+#view-pool .pt-trail{position:sticky;top:0;left:0;z-index:5;display:none;height:0;overflow:visible;pointer-events:none}
+#view-pool .pt-trail{flex-wrap:nowrap;align-items:flex-start;gap:6px;padding:8px 10px;width:max-content;max-width:100%}
+#view-pool .pt-trail .tc{display:inline-flex;align-items:center;gap:6px;max-width:240px;height:30px;padding:0 12px;border-radius:15px;color:#fff;box-shadow:0 3px 12px #0008;pointer-events:auto;cursor:pointer;white-space:nowrap;overflow:hidden}
+#view-pool .pt-trail .tc small{font-size:10px;opacity:.8;flex:none}
+#view-pool .pt-trail .tc b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+#view-pool .pt-trail .tc img{height:20px;border-radius:4px;flex:none}
+#view-pool .pt-trail i{line-height:30px;font-style:normal;color:#fff9;font-size:16px}
 `;document.head.appendChild(st2);
 const sv=document.createElement('div');sv.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pool" viewBox="0 0 24 24"><path d="M12 2l8 4v8l-8 4-8-4V6zM4 6l8 4 8-4M12 10v8M4 18l8 4 8-4"/></symbol><symbol id="i-pool-f" viewBox="0 0 24 24"><path d="M12 2l8 4v8l-8 4-8-4V6z" fill="currentColor"/><path d="M4 18l8 4 8-4"/></symbol></defs></svg>';document.body.appendChild(sv.firstChild);
 const sec=document.createElement('section');sec.id='view-pool';sec.className='view';sec.style.display='none';document.querySelector('main.container').appendChild(sec);
@@ -4138,13 +4146,13 @@ App.poolCopy=function(t){try{navigator.clipboard.writeText(t);App.toast('คั�
 App.poolDet=function(){const d=document.getElementById('pl-dt');if(d)d.classList.toggle('on')};
 const BLK=k=>{const p=k[0]==='p',i=+k.slice(1);if(p){const l=PB[i]||[];return{p,i,l,t:'บล็อก mempool '+(i+1),d:l[0]?l[0].date:'',tm:l[0]?dt(l[0].date):'ว่าง'}}return{p,i,l:B[i].l,d:B[i].d,h:B[i].h,t:'บล็อก #'+B[i].h}};
 const tag=k=>{const b=BLK(k),sd=b.d?dt(b.d).split(' ').slice(0,2).join(' '):'';return b.p?'mempool '+(b.i+1)+' · '+sd:'บล็อก #'+b.h+' · '+sd};
-const mb=(k,sel,h,l,inner)=>'<div class="mb'+(sel===k?' sel':'')+'" data-k="'+k+'" style="--g:'+grad(l)+'" onclick="App.poolGo(\'blk\',\''+k+'\')"><span class="h">'+h+'</span><div class="in">'+inner+'</div></div>';
+const mb=(k,sel,h,l,inner)=>'<div class="mb'+(sel===k?' sel':'')+'" data-k="'+k+'" style="--g:'+grad(l)+'" onclick="App.poolGo(\'blk\',\''+k+'\')"><span class="h">'+h+'</span><div class="in">'+inner+'</div>'+cubeLbl(l)+'</div>';
 const blocksHtml=sel=>{
  const si=sel&&sel[0]==='c'?+sel.slice(1):-1,N=150;let st=Math.max(0,B.length-N);if(si>=0&&si<st)st=Math.max(0,si-20);
  let h='<div class="pl-wrap"><div class="pl-blocks" onscroll="App.poolPtr()"><div class="pl-side pl-pend">';
  PB.forEach((l,i)=>h+=mb('p'+i,sel,'',l,'<div class="a">'+fmt(sum(l))+' ฿</div><div class="n">'+l.length+' รายการ</div><div class="r">รอยืนยัน</div><div class="t">'+(l[0]?dt(l[0].date):'ว่าง')+'</div>'));
  h+='</div><div class="pl-div"></div><div class="pl-side">';
- B.slice(st,st+N).reverse().forEach(b=>{const kk='c'+B.indexOf(b);h+=mb(kk,sel,'#'+b.h,b.l,'<div class="a">'+fmt(b.tot)+' ฿</div><div class="n">'+b.l.length+' รายการ</div><div class="pn">'+esc(topReg(b.l))+'</div><div class="t">'+dt(b.d)+'</div>')});
+ B.slice(st,st+N).reverse().forEach(b=>{const kk='c'+B.indexOf(b);h+=mb(kk,sel,String(b.h),b.l,'<div class="a">'+fmt(b.tot)+' ฿</div><div class="n">'+b.l.length+' รายการ</div><div class="pn">'+esc(topReg(b.l))+'</div><div class="t">'+dt(b.d)+'</div>')});
  if(!B.length)h+='<div class="mut" style="align-self:center">ยังไม่มีบล็อกที่ยืนยันแล้ว</div>';
  return h+'</div></div>'+(sel?'<div class="pl-ln"><i class="pl-tri" id="pl-tri"></i></div>':'')+'</div>';
 };
@@ -4157,11 +4165,11 @@ const accOf=l=>{const a=l.map(amt).sort((x,y)=>x-y),m=a.length?a[Math.floor(a.le
 const shortTag=k=>{const b=BLK(k);return b.p?'mempool '+(b.i+1):'บล็อก #'+b.h};
 const SCH=['#a24bf3','#7c4df0'],GRY='#4a5580',DC={in:'#12a672',out:'#e5484d',loan:'#2b8fd1'},DL={in:'รับเข้า',out:'จ่ายออก',loan:'ยืม/คืน'};
 /* ไล่สีตามแนวไหล: โรงเรียน→ประเภทเงิน→ธนาคาร→ทะเบียน→รายการ (รับ=เขียว จ่าย=แดง ยืม/คืน=ฟ้า) */
-const FPAL={b:{f:['#6d5bf0','#4f6ef2'],b:['#4f6ef2','#3b86f4'],r:['#3b86f4','#22a6e6']},n:{f:['#b04fe8','#d443b8'],b:['#d443b8','#ef4b8c'],r:['#ef4b8c','#f7685f']},o:{f:['#7a7fa0','#6a7390'],b:['#6a7390','#5d6a88'],r:['#5d6a88','#53627f']}};
+const FPAL={u:{f:['#14b8a6','#0ea5e9'],b:['#14b8a6','#0ea5e9'],r:['#0ea5e9','#38a3f5']},b:{f:['#6d5bf0','#4f6ef2'],b:['#4f6ef2','#3b86f4'],r:['#3b86f4','#22a6e6']},n:{f:['#b04fe8','#d443b8'],b:['#d443b8','#ef4b8c'],r:['#ef4b8c','#f7685f']},o:{f:['#7a7fa0','#6a7390'],b:['#6a7390','#5d6a88'],r:['#5d6a88','#53627f']}};
 const ROWC={in:['#33d69a','#0f9f6b'],out:['#ff7a7f','#d63a52'],loan:['#52c0f5','#2886cc'],dim:['#4d5883','#38426a']};
 const legend=(acc,own)=>'<div class="lg" style="margin:0 0 10px"><span><i style="background:linear-gradient(90deg,'+DC.in+','+DC.out+')"></i>'+own+' (สีสด)</span><span><i style="background:'+GRY+'"></i>ช่วงเวลาอื่น — กดไปได้</span><span><i style="background:#4f6ef2"></i>เงินงบประมาณ</span><span><i style="background:#d443b8"></i>เงินนอกงบประมาณ</span><span><i style="background:'+DC.in+'"></i>รับเข้า (หัวลูกศรชี้เข้าทะเบียน)</span><span><i style="background:'+DC.out+'"></i>จ่ายออก (ชี้ไปทางขวา)</span><span><i style="background:'+DC.loan+'"></i>ยืม/คืน</span><span>เส้นหนา = เงินไหลมาก</span></div>';
 /* ===== รากเงินไหลแบบ mempool: ริบบิ้นสีทึบไล่สี ต่อเนื่องไม่มีเหลี่ยม ข้อมูลอยู่ในเส้น แสดงรายการไม่จำกัด (เรนเดอร์เฉพาะส่วนที่มองเห็น) ===== */
-const BH=2400,MINW=1420,PADV=24,NOT=20,GAP=6,MINH={s:134,f:106,b:140},FR=[.17,.15,.18,.18,.32];
+const BH=2400,MINW=1420,PADV=0,NOT=20,GAP=6,MINH={s:134,f:106,b:140},FR=[.17,.15,.18,.18,.32];
 let TID=0;const PEND=[],INST={};
 const lbd=(L,y)=>{let a=0,b=L.length;while(a<b){const m=(a+b)>>1;if(L[m].cy<y)a=m+1;else b=m}return a};
 const r1=v=>Math.round(v*10)/10;
@@ -4172,24 +4180,27 @@ const prep=hi=>{
  const get=(q,o)=>q.ch.find(c=>c.id===o.id)||(q.ch.push(o),o);
  const regs=[];MV.forEach(m=>{if(hi(m)&&regs.indexOf(m.reg)<0)regs.push(m.reg)});
  if(!regs.length)return null;
- const ds=(a,b)=>a.e.date<b.e.date?-1:a.e.date>b.e.date?1:num(a.e.row)-num(b.e.row);
+ const ds=(a,b)=>a.e.date<b.e.date?1:a.e.date>b.e.date?-1:num(b.e.row)-num(a.e.row);
  regs.forEach(k=>{
   const r=RG.find(x=>App.regKey(x.name)===k)||null,fk=r&&FD[r.fund]?r.fund:'อื่นๆ',F=FD[fk]||['ไม่ระบุประเภทเงิน','o'],P=FPAL[F[1]];
-  const fn=get(root,{t:'f',id:'f:'+fk,hdr:'ประเภทเงิน',label:F[0],c0:P.f[0],c1:P.f[1],ch:[]});
-  const bk=r?BK.find(x=>num(x.num)===num(r.book)):null,nm=String(bk?(bk.name||bk.label||''):'ไม่ผูกบัญชีธนาคาร'),pt=nm.split(' '),ac=bk&&pt.length>1?pt.pop():'';
-  const bn=get(fn,{t:'b',id:'b:'+fk+':'+(bk?bk.num:'-'),hdr:'บัญชีธนาคาร',label:bk?pt.join(' '):nm,sub:ac,logo:bk?(App.getBankLogo(nm)||''):'',c0:P.b[0],c1:P.b[1],ch:[]});
+  const hasF=fk!=='อื่นๆ',U=FPAL.u,PP=hasF?P:U;
+  const fn=hasF?get(root,{t:'f',id:'f:'+fk,hdr:'ประเภทเงิน',label:F[0],c0:P.f[0],c1:P.f[1],ch:[]}):root;
+  const bk=r?BK.find(x=>num(x.num)===num(r.book)):null,nm=String(bk?(bk.name||bk.label||''):''),pt=nm.split(' '),ac=bk&&pt.length>1?pt.pop():'';
+  const bn=bk?get(fn,{t:'b',id:'b:'+fk+':'+bk.num,hdr:'บัญชีธนาคาร',label:pt.join(' '),sub:ac,logo:App.getBankLogo(nm)||'',c0:PP.b[0],c1:PP.b[1],ch:[]}):fn;
   const all=MVR[k]||[];let si=0,so=0,sl=0;all.forEach(m=>{if(m.dir==='in')si+=m.v;else if(m.dir==='out')so+=m.v;else sl+=m.sg*m.v});
-  const rn=get(bn,{t:'r',id:'r:'+k,hdr:'ทะเบียน'+(r&&r.code?' #'+r.code:''),label:r?String(r.name).trim():k,si,so,bal:num(r&&r.opening)+si-so+sl,c0:P.r[0],c1:P.r[1],ch:[]});
-  all.slice().sort(ds).forEach((m,i)=>{const h=hi(m),rc=h?ROWC[m.dir]:ROWC.dim;rn.ch.push({t:'l',id:'l:'+k+i,m,hi:h,c0:rc[0],c1:rc[1],inb:m.dir==='in'||(m.dir==='loan'&&m.sg>0),ch:[]})});
+  const rn=get(bn,{t:'r',id:'r:'+k,hdr:'ทะเบียน'+(r&&r.code?' #'+r.code:''),label:r?String(r.name).trim():k,logo:bk?'':(App.getBankLogo(r?String(r.name):String(k))||''),si,so,bal:num(r&&r.opening)+si-so+sl,c0:PP.r[0],c1:PP.r[1],ch:[]});
+  all.slice().sort((a,b)=>(hi(b)?1:0)-(hi(a)?1:0)||ds(a,b)).forEach((m,i)=>{const h=hi(m),rc=h?ROWC[m.dir]:ROWC.dim;rn.ch.push({t:'l',id:'l:'+k+i,m,hi:h,c0:rc[0],c1:rc[1],inb:m.dir==='in'||(m.dir==='loan'&&m.sg>0),ch:[]})});
  });
+ const lt=n=>{if(n.t==='l'){n.lt=n.m.e.date||'';n.hh=hi(n.m)?1:0;return n.lt}let x='';n.hh=0;n.ch.forEach(c=>{const v=lt(c);if(v>x)x=v;if(c.hh)n.hh=1});n.lt=x;if(n.t!=='r')n.ch.sort((a,b)=>(b.hh-a.hh)||(a.lt<b.lt?1:a.lt>b.lt?-1:0));return x};lt(root);
  let vL=1;const fl=n=>{if(n.t==='l'){n.flow=n.m.v;n.n=1;if(n.m.v>vL)vL=n.m.v;return}n.flow=0;n.n=0;n.ch.forEach(c=>{fl(c);n.flow+=c.flow;n.n+=c.n})};fl(root);
  const vT=Math.max(1,root.flow),nodes=[],leaves=[];let cur=12;
  /* ความหนา: รายการตามยอดเงิน, ทะเบียนตามยอดรวม, ชั้นบนรวมความหนาของลูก (เส้นแยกออกมาเท่าเดิมพอดี ขอบเรียบ) */
- const lay=(n,d)=>{n.d=d;
+ const COL={s:0,f:1,b:2,r:3,l:4};
+ const lay=(n,d)=>{n.d=COL[n.t];
   if(n.t==='l'){n.h=60+24*Math.sqrt(n.m.v/vL);n.cy=cur+5+PADV+n.h/2;n.idx=leaves.length;leaves.push(n);cur+=n.h+2*PADV+10;n.hs=n.hi?n.cy:0;n.hn=n.hi?1:0;return}
   const s0=cur;n.hs=0;n.hn=0;let si=0,so=0,bal=0,sh=0;
   n.ch.forEach(c=>{lay(c,d+1);n.hs+=c.hs;n.hn+=c.hn;sh+=c.h;if(n.t!=='r'){si+=c.si;so+=c.so;bal+=c.bal}});
-  if(n.t!=='r'){n.si=si;n.so=so;n.bal=bal;n.h=Math.max(MINH[n.t],sh)}else n.h=106+20*Math.sqrt(n.flow/vT);
+  if(n.t!=='r'){n.si=si;n.so=so;n.bal=bal;n.h=Math.max(MINH[n.t],sh)}else {n.h=106+20*Math.sqrt(n.flow/vT);if(n.logo)n.h=Math.max(n.h,150)}
   n.hi=n.hn>0;
   if(cur-s0<n.h+10)cur=s0+n.h+10;if(n.t==='r')cur+=8;
   const fc=n.hn?n.hs/n.hn:(s0+cur)/2;n.cy=Math.min(cur-n.h/2-5,Math.max(s0+n.h/2+5,fc));nodes.push(n)};
@@ -4207,26 +4218,29 @@ const nodeHtml=(n,I)=>{
  const w=I.CW[n.d];
  return'<div class="pt-n t-'+n.t+'" style="left:'+r1(I.X[n.d])+'px;top:'+r1(n.cy-n.h/2)+'px;width:'+w+'px;height:'+r1(n.h)+'px" title="'+esc(n.hdr+': '+n.label+(n.sub?' '+n.sub:''))+'">'+shp(I,w,n.h,n,0)
   +'<div class="tx"><div class="hd"><span>'+esc(n.hdr)+'</span>'+(n.t==='r'?'<span class="ct">'+fmt(n.n)+' รายการ</span>':'')+'</div>'
-  +(n.logo?'<div class="lg2"><span class="bdg"><img src="'+esc(n.logo)+'" alt="'+esc(n.label)+'" onerror="this.parentNode.parentNode.outerHTML=\'<div class=lb>'+esc(n.label).replace(/'/g,'')+'</div>\'"></span></div>':'<div class="lb">'+esc(n.label)+'</div>')+(n.sub?'<div class="sb">'+esc(n.sub)+'</div>':'')
+  +(n.logo&&n.t==='r'?'<div class="lg2"><span class="bdg"><img src="'+esc(n.logo)+'" alt="" onerror="this.parentNode.parentNode.remove()"></span></div><div class="lb">'+esc(n.label)+'</div>':n.logo?'<div class="lg2"><span class="bdg"><img src="'+esc(n.logo)+'" alt="'+esc(n.label)+'" onerror="this.parentNode.parentNode.outerHTML=\'<div class=lb>'+esc(n.label).replace(/'/g,'')+'</div>\'"></span></div>':'<div class="lb">'+esc(n.label)+'</div>')+(n.sub?'<div class="sb">'+esc(n.sub)+'</div>':'')
   +'<div class="kvs">'+kv('รับ',fmt(n.si)+' ฿')+kv('จ่าย',fmt(n.so)+' ฿')+kv('คงเหลือ',fmt(n.bal)+' ฿')+'</div></div></div>'};
 const rowHtml=(n,I)=>{
  const m=n.m,e=m.e,k=(TX.get(m.id)||{}).k,sg=(m.dir==='in'||m.sg>0?'+':'−'),am=sg+fmt(m.v)+' ฿',w=I.CW[4];
  const sub=[e.kind&&e.kind!==m.label?e.kind:'',e.type,e.no?'เลขที่ '+e.no:'',e.payee].filter(Boolean).join(' · ');
- const b0=k?BLK(k):null,bn=b0?(b0.p?'mempool '+(b0.i+1):String(b0.h)):'',nm=String(e.item||e.kind||m.label||'').trim()||m.label,aw=Math.max(40,w-NOT-8),fs=r1(Math.min(13,Math.max(8,aw/(Math.max(1,nm.length)*.62))));
+ const nm=String(e.item||e.kind||m.label||'').trim()||m.label,fs=r1(Math.min(14,Math.max(9,(w*.5)/(Math.max(1,nm.length)*.5))));
  const full=[DL[m.dir],dt(e.date),m.label,am,sub,e.note].filter(Boolean).join(' · ');
  return'<div class="pt-r '+(n.hi?'hi':'dim')+'" data-i="'+n.idx+'" style="left:'+r1(I.X[4])+'px;top:'+r1(n.cy-n.h/2)+'px;width:'+w+'px;height:'+r1(n.h)+'px" onclick="App.poolGo(\'tx\',\''+m.id+'\')" title="'+esc(full)+'">'+shp(I,w,n.h,n,1)
   +'<div class="tx"><div class="a"><b>'+DL[m.dir]+'</b><span>'+dt(e.date)+'</span>'+(k?'<u onclick="event.stopPropagation();App.poolGo(\'blk\',\''+k+'\')" title="ไปที่บล็อกนี้">'+esc(shortTag(k))+'</u>':'')+'</div>'
-  +'<div class="b"><em>'+am+'</em></div>'+(sub?'<div class="c">'+esc(sub)+'</div>':'')+'</div>'
-  +(bn?'<div class="bn" style="left:'+(n.inb?NOT:0)+'px"><u onclick="event.stopPropagation();App.poolGo(\'blk\',\''+k+'\')" title="ไปที่บล็อกนี้">'+esc(bn)+'</u></div>':'')
-  +'<div class="un" style="left:'+(n.inb?NOT:0)+'px;right:0;font-size:'+fs+'px">'+esc(nm)+'</div></div>'};
+  +'<div class="b"><span class="nm" style="font-size:'+fs+'px">'+esc(nm)+'</span><em>'+am+'</em></div>'+(sub?'<div class="c">'+esc(sub)+'</div>':'')+'</div></div>'};
 /* ริบบิ้นเชื่อม: ขอบบน-ล่างต่อเนื่องกับแถบพอดี (แบ่งความหนาแม่ให้ลูกครบ) ปลายเป็นหัวลูกศร/รอยบากขนานกัน */
+/* ป้ายใต้ก้อนบล็อก (แบบชื่อผู้ขุดใน mempool): ชื่อรายการที่ยอดสูงสุดในบล็อก ลดขนาดตัวอักษรตามความยาว */
+const cubeLbl=l=>{const m={};(l||[]).forEach(e=>{const k=String(e.item||e.kind||'').trim();if(k)m[k]=(m[k]||0)+amt(e)});
+ const nm=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];if(!nm)return'';
+ const fs=Math.round(Math.min(14,Math.max(9,126/(nm.length*.5)))*10)/10;
+ return'<div class="mbn" style="font-size:'+fs+'px" title="'+esc(nm)+'">'+esc(nm)+'</div>'};
 const FAR=700;
 const buildR=(M,I)=>{
- const R=[],GR=new Map();
- const gid=(st,a,b)=>{const k=st+'|'+a+'|'+b;let g=GR.get(k);if(!g){g={id:I.uid+'g'+GR.size,st,a,b};GR.set(k,g)}return g.id};
- const add=(n,c,xs,xd,s0,s1,extra)=>R.push(Object.assign({st:n.d,xs,xd,s0,s1,d0:c.cy-c.h/2,d1:c.cy+c.h/2,hi:c.hi,i:c.t==='l'?c.idx:-1,e:c.inb?2:1,g:gid(n.d,n.c1,c.hi||c.t!=='l'?c.c0:ROWC.dim[0])},c.t==='l'?{gc:gid(n.d,n.c1,ROWC[c.m.dir][0])}:{},extra||{}));
+ const R=[],GR=new Map();let EN=0;
+ const gid=(st,a,b)=>{const k=st+'>'+EN+'|'+a+'|'+b;let g=GR.get(k);if(!g){g={id:I.uid+'g'+GR.size,st,en:EN,a,b};GR.set(k,g)}return g.id};
+ const add=(n,c,xs,xd,s0,s1,extra)=>{EN=c.d;return R.push(Object.assign({st:n.d,xs,xd,s0,s1,d0:c.cy-c.h/2,d1:c.cy+c.h/2,hi:c.hi,i:c.t==='l'?c.idx:-1,e:c.inb?2:1,g:gid(n.d,n.c1,c.hi||c.t!=='l'?c.c0:ROWC.dim[0])},c.t==='l'?{gc:gid(n.d,n.c1,ROWC[c.m.dir][0])}:{},extra||{}))};
  (function w(n){if(n.t==='l')return;
-  const st=n.d,xs=I.X[st]+I.CW[st]-1,xd=I.X[st+1]-GAP;
+  const st=n.d,xs=I.X[st]+I.CW[st]-1,xd=I.X[n.ch[0].d]-GAP;EN=n.ch[0].d;
   if(n.ch[0].t==='l'){
    /* ทะเบียน → รายการ: ใกล้ = ริบบิ้นไหลจากทะเบียนตรงๆ ไกล = แตกกิ่งจากแกนกลาง (รายการเยอะแค่ไหนก็ไม่ติดขัด) */
    const up=[],dn=[],far=[];n.ch.forEach(c=>{if(Math.abs(c.cy-n.cy)>FAR)far.push(c);else(c.cy<n.cy?up:dn).push(c)});
@@ -4244,7 +4258,7 @@ const buildR=(M,I)=>{
     far.forEach(c=>{const t=c.h,yc=c.cy;add(n,c,spx+3,xd,yc-t*.3,yc+t*.3)})}
    return}
   let y=n.cy-n.h/2;const tot=n.ch.reduce((a,c)=>a+c.h,0),k=n.h/tot;
-  n.ch.forEach(c=>{const s=c.h*k;add(n,c,xs,xd,y,y+s);y+=s;w(c)})})(M.root);
+  n.ch.forEach(c=>{const s=c.h*k;add(n,c,xs,I.X[c.d]-GAP,y,y+s);y+=s;w(c)})})(M.root);
  return{R,GR};
 };
 const pth=r=>{const xs=r.xs,xe=r.xd,xm=(xs+xe)/2,T=NOT,t=(r.d1-r.d0)/2,yc=(r.d0+r.d1)/2;
@@ -4267,7 +4281,7 @@ const mountTree=(id,M,acc)=>{
   const G=buildR(M,I);I.R=G.R;
   nd.innerHTML=M.nodes.map(n=>nodeHtml(n,I)).join('');
   M.leaves.forEach(l=>ngid(I,l.c0,l.c1));
-  let dh='';G.GR.forEach(g=>{dh+='<linearGradient id="'+g.id+'" gradientUnits="userSpaceOnUse" x1="'+(I.X[g.st]+I.CW[g.st])+'" y1="0" x2="'+I.X[g.st+1]+'" y2="0"><stop offset="0" stop-color="'+g.a+'"/><stop offset="1" stop-color="'+g.b+'"/></linearGradient>'});
+  let dh='';G.GR.forEach(g=>{dh+='<linearGradient id="'+g.id+'" gradientUnits="userSpaceOnUse" x1="'+(I.X[g.st]+I.CW[g.st])+'" y1="0" x2="'+I.X[g.en]+'" y2="0"><stop offset="0" stop-color="'+g.a+'"/><stop offset="1" stop-color="'+g.b+'"/></linearGradient>'});
   I.NG.forEach((id,k)=>{const c=k.split('|');dh+='<linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient>'});
   defs.innerHTML=dh;
   I.bl=[];for(let k=0;k<I.nb;k++)I.bl.push([]);
@@ -4279,13 +4293,21 @@ const mountTree=(id,M,acc)=>{
   const top=sc.scrollTop,vh=sc.clientHeight||800,k0=Math.max(0,Math.floor((top-BH*.4)/BH)),k1=Math.min(I.nb-1,Math.floor((top+vh+BH*.4)/BH));
   I.mb.forEach((el,k)=>{if(k<k0||k>k1){el.remove();I.mb.delete(k)}});
   for(let k=k0;k<=k1;k++)if(!I.mb.has(k)){const t=document.createElement('div');t.innerHTML=bandHtml(k);bw.appendChild(t.firstChild);I.mb.set(k,bw.lastChild)}
-  const L=M.leaves,a=lbd(L,top-820),b=lbd(L,top+vh+700);
+  upTrail();const L=M.leaves,a=lbd(L,top-820),b=lbd(L,top+vh+700);
   I.mr.forEach((el,i)=>{if(i<a||i>=b){el.remove();I.mr.delete(i)}});
   let h='';for(let i=a;i<b;i++)if(!I.mr.has(i))h+=rowHtml(L[i],I);
   if(h){const t=document.createElement('div');t.innerHTML=h;Array.from(t.children).forEach(el=>{I.mr.set(+el.dataset.i,el);rw.appendChild(el)})}
  };
  const want=()=>Math.max(MINW,sc.clientWidth);
  const go=()=>{let W=want();build(W);const W2=want();if(W2!==W)build(W2);refresh()};
+ const par=new Map();(function w(n){n.ch.forEach(c=>{par.set(c,n);if(c.t!=='l')w(c)})})(M.root);
+ const trail=document.createElement('div');trail.className='pt-trail';sc.insertBefore(trail,inn);let tcur=null;
+ const regSpan=M.nodes.filter(n=>n.t==='r').map(n=>({n,a:n.ch[0].cy-n.ch[0].h/2,b:n.ch[n.ch.length-1].cy+n.ch[n.ch.length-1].h/2}));
+ const upTrail=()=>{const top=sc.scrollTop,vh=sc.clientHeight||800,y=top+Math.min(90,vh/3);let g=null;for(const r of regSpan)if(y>=r.a-20&&y<=r.b+20){g=r;break}
+  if(!g||(g.n.cy>top+40&&g.n.cy<top+vh-40)){if(tcur!==null){tcur=null;trail.innerHTML='';trail.style.display='none'}return}
+  if(tcur===g.n)return;tcur=g.n;const ch=[];for(let q=g.n;q;q=par.get(q))ch.unshift(q);
+  trail.innerHTML=ch.map(q=>'<span class="tc" style="background:linear-gradient(90deg,'+q.c0+','+q.c1+')"><small>'+esc(q.hdr)+'</small>'+(q.t==='b'&&q.logo?'<img src="'+esc(q.logo)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<b>'+esc(q.t==='b'&&q.logo?q.sub:(q.label+(q.t==='b'&&q.sub?' '+q.sub:'')))+'</b></span>').join('<i>›</i>');
+  trail.style.display='flex';trail.onclick=()=>sc.scrollTo({top:Math.max(0,g.n.cy-vh/2),behavior:'smooth'})};
  const hov=(i,on)=>{inn.querySelectorAll('.pt-bands path[data-i="'+i+'"]').forEach(p=>{if(p.dataset.c)p.setAttribute('fill',on?p.dataset.c:p.dataset.f);p.classList.toggle('on',on)});const r=I.mr.get(+i);if(r)r.classList.toggle('hv',on)};
  const tgt=e=>{const r=e.target.closest&&e.target.closest('.pt-r'),p=!r&&e.target.closest&&e.target.closest('path[data-i]');return r?r.dataset.i:p?p.dataset.i:null};
  inn.addEventListener('mouseover',e=>{const i=tgt(e);if(i!=null)hov(i,1)});
