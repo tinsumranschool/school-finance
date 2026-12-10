@@ -2419,7 +2419,7 @@ const App = {
           <select name="type" class="form-control">
             <option value="">-</option>
     `;
-    opts.types.forEach(t => html += `<option ${e.type===t?'selected':''}>${t}</option>`);
+    (opts.types.includes('บก') ? opts.types : opts.types.concat('บก')).forEach(t => html += `<option ${e.type===t?'selected':''}>${t}</option>`);
     
     html += `
           </select>
@@ -2665,7 +2665,7 @@ const App = {
     html += `</select></div>`;
     
     html += `<div class="form-group"><label>ประเภทเอกสาร</label><select class="form-control" id="l-doc" onchange="App.applyLedgerFilter()">`; 
-    opts.docTypes.forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`); 
+    (opts.docTypes.includes('บก') ? opts.docTypes : opts.docTypes.concat('บก')).forEach(d => html += `<option ${f.docType===d?'selected':''}>${d}</option>`); 
     html += `</select></div></div>`;
     
     let stickyNoteHtml = '';
@@ -2913,7 +2913,7 @@ const App = {
 
   App.bc = {
     bank: 'ALL', group: 'item', fund: 'ทั้งหมด', from: '', to: '',
-    collapsed: new Set(), more: new Set(), sel: null, touched: false, preset: 'latest',
+    collapsed: new Set(), more: new Set(), sel: null, touched: false, preset: 'latest', split: true,
     view: { x: 0, y: 0, k: 1 }, map: {}, graph: null
   };
 
@@ -3139,13 +3139,14 @@ const App = {
         list.forEach(e => {
           const a = num(dir === 'in' ? e.inAmt : e.outAmt);
           if (a <= 0) return;
-          const k = gkey(e), f = S.focusRow != null && Number(e.row) === Number(S.focusRow);
-          const o = g[f ? k + SEP : k] || (g[f ? k + SEP : k] = { label: k, amount: 0, entries: [], focus: f });
+          const f = S.focusRow != null && Number(e.row) === Number(S.focusRow);
+          const sp = !!S.split && filt, k = sp ? (String(e.dateDisplay || e.date).slice(0, 5) + ' ' + gkey(e)) : gkey(e), gk = sp ? k + SEP + e.row : f ? k + SEP : k;
+          const o = g[gk] || (g[gk] = { label: k, amount: 0, entries: [], focus: f, rid: sp ? '#' + e.row : '', bal: sp ? runAfter.get(e) : null });
           o.amount += a; o.entries.push(e);
         });
         const arr = Object.values(g).sort((a, b) => (b.focus - a.focus) || (b.amount - a.amount));
         const mkey = parent.id + '#' + dir, open = S.more.has(mkey), cut = !open && arr.length > LIM + 1;
-        (cut ? arr.slice(0, LIM) : arr).forEach(o => out[dir].push(mk({ id: parent.id + '|' + dir + '|' + o.label + (o.focus ? '|focus' : ''), focus: o.focus, type: dir, label: o.label, amount: o.amount, entries: o.entries, parent, w: NW.leaf, h: NH.leaf })));
+        (cut ? arr.slice(0, LIM) : arr).forEach(o => out[dir].push(mk({ id: parent.id + '|' + dir + '|' + o.label + (o.rid || '') + (o.focus ? '|focus' : ''), focus: o.focus, bal: o.bal, type: dir, label: o.label, amount: o.amount, entries: o.entries, parent, w: NW.leaf, h: NH.leaf })));
         if (cut) {
           const rest = arr.slice(LIM);
           out[dir].push(mk({ id: mkey + ':more', type: 'more', dir, mkey, label: 'อื่นๆ ' + rest.length + ' รายการ', amount: rest.reduce((s, o) => s + o.amount, 0), entries: [].concat(...rest.map(o => o.entries)), parent, w: NW.leaf, h: NH.leaf }));
@@ -3158,6 +3159,24 @@ const App = {
 
     // ทะเบียน
     const regNodes = {};
+    // โหมดแยกราก (หน้า Chain เมื่อเลือกช่วงวันที่): ทะเบียนเดียวมีรากเดียว รายการเคลื่อนไหวแต่ละรายการงอกออกจากทะเบียนนั้น
+    // และยอดคงเหลือ = ยอด ณ รายการนั้นจริง ไม่ใช่ยอดล่าสุด
+    const split = !!S.split && filt;
+    const chrono = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : num(a.row) - num(b.row));
+    const mvd = e => e.date && (num(e.inAmt) || num(e.outAmt) || num(e.lendAmt) || num(e.retAmt));
+    const runAfter = new Map(), endBal = {};
+    if (split) {
+      const run = {};
+      regsAll.forEach(r => { const k = rk(r.name); if (k) { run[k] = num(r.opening); endBal[k] = run[k]; } });
+      all.slice().sort(chrono).forEach(e => {
+        const k = rk(e.reg), lt = rk(e.lendTo), rt = rk(e.retTo), lend = lt ? num(e.lendAmt) : 0, ret = rt ? num(e.retAmt) : 0;
+        if (k in run) run[k] += num(e.inAmt) - num(e.outAmt) - lend - ret;
+        if (lt && lt in run) run[lt] += lend;
+        if (rt && rt in run) run[rt] += ret;
+        if (k in run) runAfter.set(e, run[k]);
+        if (!S.to || e.date <= S.to) [k, lt, rt].forEach(x => { if (x && x in run) endBal[x] = run[x]; });
+      });
+    }
     regsAll.forEach(r => {
       const k = rk(r.name);
       if (!k) return;
@@ -3165,15 +3184,18 @@ const App = {
       if (filt ? !touched.has(k) : !(book > 0 || list.length)) return;
       if (S.fund !== 'ทั้งหมด' && r.fund !== S.fund) return;
       if (S.bank !== 'ALL' && book !== num(S.bank)) return;
-      const n = mk({ id: 'r:' + k, type: 'reg', key: k, label: String(r.name).trim(), code: r.code, fund: r.fund, book, w: NW.reg, h: NH.reg, entries: list, inAmt: 0, outAmt: 0, balance: bal[k] });
-      list.forEach(e => { n.inAmt += num(e.inAmt); n.outAmt += num(e.outAmt); });
-      if (n.balance == null) n.balance = ents.reduce((s, e) => {
-        const lend = rk(e.lendTo) ? num(e.lendAmt) : 0, ret = rk(e.retTo) ? num(e.retAmt) : 0;
-        return s - (rk(e.reg) === k ? lend + ret : 0) + (rk(e.lendTo) === k ? lend : 0) + (rk(e.retTo) === k ? ret : 0);
-      }, num(r.opening) + n.inAmt - n.outAmt);
-      const lv = leaves(n, list);
-      n._in = lv.in; n._out = lv.out; n._loan = [];
-      regNodes[k] = n;
+      const mkR = (id, lst, balance) => {
+        const n = mk({ id, type: 'reg', key: k, label: String(r.name).trim(), code: r.code, fund: r.fund, book, w: NW.reg, h: NH.reg, entries: lst, inAmt: 0, outAmt: 0, balance });
+        lst.forEach(e => { n.inAmt += num(e.inAmt); n.outAmt += num(e.outAmt); });
+        if (n.balance == null) n.balance = ents.reduce((s, e) => {
+          const lend = rk(e.lendTo) ? num(e.lendAmt) : 0, ret = rk(e.retTo) ? num(e.retAmt) : 0;
+          return s - (rk(e.reg) === k ? lend + ret : 0) + (rk(e.lendTo) === k ? lend : 0) + (rk(e.retTo) === k ? ret : 0);
+        }, num(r.opening) + n.inAmt - n.outAmt);
+        const lv = leaves(n, lst);
+        n._in = lv.in; n._out = lv.out; n._loan = [];
+        return n;
+      };
+      regNodes[k] = [mkR('r:' + k, list, split ? endBal[k] : bal[k])];
     });
 
     // ประเภทเงิน (รากรองจากโรงเรียน) → บัญชีธนาคาร → ทะเบียน → รายการ
@@ -3199,19 +3221,19 @@ const App = {
       n.children = [...regs, ...n._in, ...n._out];
       n.inAmt = regs.reduce((s, r) => s + r.inAmt, 0) + own.reduce((s, e) => s + num(e.inAmt), 0);
       n.outAmt = regs.reduce((s, r) => s + r.outAmt, 0) + own.reduce((s, e) => s + num(e.outAmt), 0);
-      n.balance = regs.length ? regs.reduce((s, r) => s + num(r.balance), 0) : null;
+      n.balance = regs.length ? (split ? (() => { const seen = new Set(); return regs.reduce((s, r) => { if (seen.has(r.key)) return s; seen.add(r.key); return s + num(endBal[r.key] != null ? endBal[r.key] : r.balance); }, 0); })() : regs.reduce((s, r) => s + num(r.balance), 0)) : null;
       return n;
     };
     const direct = {};
     App.reconcile(all, settings, banks, null).rows.forEach(r => { direct[r.name] = r.direct; });
     const stateOpening = S.bank === 'ALL' ? num(settings.basics && settings.basics.stateRevOpening) : 0;
     const bankList = banks.filter(b => S.bank === 'ALL' || String(b.num) === String(S.bank));
-    const allRegs = Object.values(regNodes);
+    const allRegs = [].concat(...Object.values(regNodes));
     const fundNodes = [];
     // ดอกเบี้ย: ไม่มีทะเบียน → รากย่อยล่างสุดของบัญชีธนาคารจริง (ประเภทเงินแรกที่มีทะเบียนผูกบัญชีนั้น ไม่มีเลยค่อยไว้ใต้แผ่นดิน)
     const stateOn = S.fund === 'ทั้งหมด' || S.fund === 'แผ่นดิน';
     const hasReg = b => regsAll.some(r => num(r.book) === num(b.num));
-    const intHome = {}, intRet = [];
+    const intHome = {}, intRet = [], ownHome = {};
     let retTotal = 0; const retEntries = [];
     bankList.forEach(b => {
       const list = intOf(b);
@@ -3219,6 +3241,10 @@ const App = {
       const hf = FUNDS.find(F => !F.state && regsAll.some(r => F.has(r) && num(r.book) === num(b.num)));
       intHome[num(b.num)] = hf ? hf.key : 'direct';
       if (stateOn) list.forEach(e => { if (num(e.outAmt) > 0) { retTotal += num(e.outAmt); retEntries.push(e); } });
+    });
+    bankList.forEach(b => {
+      const hf = FUNDS.find(F => !F.state && regsAll.some(r => F.has(r) && num(r.book) === num(b.num)));
+      if (hf && ownOf(b).length) ownHome[num(b.num)] = hf.key;
     });
     const attachInt = (bn, b) => {
       const list = intOf(b);
@@ -3243,7 +3269,7 @@ const App = {
         // รากแผ่นดินไม่มีบัญชีธนาคารผูก มีแค่ใบ "คืนแผ่นดิน"
       } else {
         const rs = allRegs.filter(F.has);
-        bankList.forEach(b => { const x = rs.filter(r => r.book === num(b.num)); if (x.length) bn.push(mkBank(F.key, b, x, [])); });
+        bankList.forEach(b => { const x = rs.filter(r => r.book === num(b.num)), ow = ownHome[num(b.num)] === F.key ? ownOf(b) : []; if (x.length || ow.length) bn.push(mkBank(F.key, b, x, ow)); });
         if (S.bank === 'ALL') { const x = rs.filter(r => !bankNums.has(r.book)); if (x.length) bn.push(mkBank(F.key, null, x, [])); }
       }
       if (!bn.length && !(F.state && retTotal > 0)) return;
@@ -3280,7 +3306,9 @@ const App = {
 
     // เงินยืม/คืน
     const visReg = {};
-    const walk = n => { if (n.type === 'reg') visReg[n.key] = n; n.children.forEach(walk); };
+    const regList = {};
+    const walk = n => { if (n.type === 'reg') { visReg[n.key] = n; (regList[n.key] = regList[n.key] || []).push(n); } n.children.forEach(walk); };
+    const pick = (key, ents) => { const a = regList[key]; if (!a) return null; if (a.length === 1) return a[0]; return a.slice().reverse().find(n => n.entries.some(x => ents.indexOf(x) >= 0)) || a[a.length - 1]; };
     root.children.forEach(walk);
     const pend = {}, ppl = {};
     const addTo = (o, k, v, e) => { const x = o[k] || (o[k] = { sum: 0, entries: [] }); x.sum += v; x.entries.push(e); };
@@ -3291,7 +3319,7 @@ const App = {
     });
     const loanLeaf = (n, who, dir, o, prefix) => n._loan.push(mk({ id: n.id + '|loan|' + prefix + who, type: 'loan', dir, label: prefix + who + (dir === 'out' ? ' ยืม' : ''), amount: o.sum, entries: o.entries, parent: n, w: NW.leaf, h: NH.leaf }));
     Object.keys(ppl).forEach(key => {
-      const [er, who] = key.split(SEP), n = visReg[er], o = ppl[key];
+      const [er, who] = key.split(SEP), o = ppl[key], n = pick(er, o.entries);
       if (filt && !o.entries.some(inR)) return;
       if (n && o.sum > 0.01) loanLeaf(n, who, 'out', o, 'ให้ ');
     });
@@ -3303,7 +3331,7 @@ const App = {
     Object.keys(pend).forEach(key => {
       const [L, B] = key.split(SEP), o = pend[key];
       if (o.sum <= 0.01 || (filt && !o.entries.some(inR))) return;
-      const nl = visReg[L], nb = visReg[B];
+      const nl = pick(L, o.entries), nb = pick(B, o.entries);
       if (nl && nb) arcs.push({ from: nl, to: nb, amount: o.sum, entries: o.entries });
       else {
         if (nl) loanLeaf(nl, nameOf[B] || B, 'out', o, 'ให้ ');
@@ -3312,15 +3340,16 @@ const App = {
     });
     const fe = S.focusRow != null && all.find(e => Number(e.row) === Number(S.focusRow));
     if (fe) {
-      const er = rk(fe.reg), from = visReg[er];
+      const er = rk(fe.reg), from = pick(er, [fe]);
       [[rk(fe.lendTo), num(fe.lendAmt), false], [rk(fe.retTo), num(fe.retAmt), true]].forEach(([to, amount, isRet]) => {
         if (!from || !to || amount <= 0) return;
-        if (visReg[to]) {
+        const toN = pick(to, [fe]);
+        if (toN) {
           for (let i = arcs.length - 1; i >= 0; i--) {
             const a = arcs[i];
-            if (!a.focus && ((a.from === from && a.to === visReg[to]) || (a.to === from && a.from === visReg[to]))) arcs.splice(i, 1);
+            if (!a.focus && ((a.from === from && a.to === toN) || (a.to === from && a.from === toN))) arcs.splice(i, 1);
           }
-          arcs.push({ from, to: visReg[to], amount, entries: [fe], focus: true, isRet });
+          arcs.push({ from, to: toN, amount, entries: [fe], focus: true, isRet });
         } else {
           const who = String(isRet ? fe.retTo : fe.lendTo).trim();
           loanLeaf(from, who, 'out', { sum: amount, entries: [fe] }, isRet ? 'คืนให้ ' : 'ให้ ');
@@ -3331,7 +3360,7 @@ const App = {
         }
       });
     }
-    Object.values(visReg).forEach(n => { n.children = [...n._in, ...n._loan, ...n._out]; });
+    Object.values(regList).forEach(a => a.forEach(n => { n.children = [...n._in, ...n._loan, ...n._out]; }));
 
     // จัดวาง
     const list = [];
@@ -3494,7 +3523,7 @@ const App = {
           + (amt ? '<text class="mono amt-' + k + '" x="' + (w - 12) + '" y="23" text-anchor="end">' + amt + '</text>' : '');
       }
       const tg = n.children.length ? '<g class="bc-tg" data-tg="' + esc(n.id) + '" transform="translate(' + (w + TG) + ',' + (h / 2) + ')"><circle class="hit" r="17"/><circle r="' + TG + '"/><text text-anchor="middle" dy="0.35em">' + (col ? '+' + n.children.length : '−') + '</text></g>' : '';
-      const tip = '<title>' + esc(n.label + (n.amount ? ' — ' + fmt(n.amount) : '')) + '</title>';
+      const tip = '<title>' + esc(n.label + (n.amount ? ' — ' + fmt(n.amount) : '') + (n.bal != null ? ' · คงเหลือของทะเบียน ณ รายการนี้ ฿' + fmt(n.bal) : '')) + '</title>';
       nh += '<g class="bc-n bc-n-' + n.type + '" data-id="' + esc(n.id) + '" transform="translate(' + n.x + ',' + n.y + ')">' + tip + inner + tg + '</g>';
     });
 
@@ -3920,11 +3949,17 @@ const App = {
     return [e.dateDisplay, e.reg, parts.join(' + ')].filter(Boolean).join(' · ');
   };
   const entryFocus = e => ({ kind: 'entry', row: e.row, title: e.item || 'รายการ', sub: describe(e) });
+  const ensureEntry = (D, e) => {
+    const x = (D.entries || []).find(r => Number(r.row) === Number(e.row));
+    const same = x && x.date && String(x.reg || '') === String(e.reg || '') && String(x.item || '') === String(e.item || '') && num(x.inAmt) === num(e.inAmt) && num(x.outAmt) === num(e.outAmt) && num(x.lendAmt) === num(e.lendAmt) && num(x.retAmt) === num(e.retAmt);
+    if (!same) { const c = Object.assign({}, x || {}, e); if (!c.date && x && x.date) c.date = x.date; D.entries = (D.entries || []).filter(r => Number(r.row) !== Number(e.row)).concat(c); }
+    return entryFocus(e);
+  };
 
   App.treeEntryRow = function (ev, row) {
     if (ev.target.closest('button, a, .actions-cell')) return;
     const e = (App.tabData['entry'] || App.tabData['entries'] || []).find(x => Number(x.row) === Number(row));
-    if (e) view(e.item || 'รายการ', describe(e), () => entryFocus(e));
+    if (e) view(e.item || 'รายการ', describe(e), D => ensureEntry(D, e));
   };
 
   // กดรายการในแจ้งเตือน: ถือว่าอ่านแล้ว แล้วเปิดผัง (ปิดผังแล้วกลับมาที่รายการแจ้งเตือน)
@@ -3938,7 +3973,7 @@ const App = {
     tr.style.background = '';
     const tag = tr.querySelector('.badge');
     if (tag) { tag.className = 'badge badge-success'; tag.textContent = 'อ่านแล้ว'; }
-    view(e.item || 'รายการ', describe(e), () => entryFocus(e));
+    view(e.item || 'รายการ', describe(e), D => ensureEntry(D, e));
   };
 
   // ทะเบียนคุม / สมุดเงินสด: จับคู่แถวกับรายการต้นทาง
@@ -3947,8 +3982,11 @@ const App = {
     let best = null, top = 3;
     entries.forEach(e => {
       if (![e.reg, e.lendTo, e.retTo].some(x => x && rk(x) === reg)) return;
-      if (![e.inAmt, e.outAmt, e.lendAmt, e.retAmt].some(v => amts.some(a => Math.abs(a - num(v)) < 0.005))) return;
+      const loanE = num(e.lendAmt) > 0 || num(e.retAmt) > 0;
+      if (amts.length ? ![e.inAmt, e.outAmt, e.lendAmt, e.retAmt].some(v => amts.some(a => Math.abs(a - num(v)) < 0.005)) : !loanE) return;
       let score = 0;
+      if ([e.lendTo, e.retTo].filter(Boolean).map(x => String(x).replace(/^\s*\d+\s*/, '').trim()).filter(Boolean).some(x => String(r.item || '').includes(x))) score += 2;
+      if (String(e.type ?? '') === String(r.type ?? '')) score += 1;
       if (e.dateDisplay === r.dateDisplay) score += 4;
       if (String(e.no ?? '') === String(r.docNo ?? '')) score += 2;
       if (String(e.item ?? '') === String(r.item ?? '')) score += 2;
@@ -4187,7 +4225,7 @@ const prep=hi=>{
   const fn=hasF?get(root,{t:'f',id:'f:'+fk,hdr:'ประเภทเงิน',label:F[0],c0:P.f[0],c1:P.f[1],ch:[]}):root;
   const bk=r?BK.find(x=>num(x.num)===num(r.book)):null,nm=String(bk?(bk.name||bk.label||''):''),pt=nm.split(' '),ac=bk&&pt.length>1?pt.pop():'';
   const bn=bk?get(fn,{t:'b',id:'b:'+fk+':'+bk.num,hdr:'บัญชีธนาคาร',label:pt.join(' '),sub:ac,logo:App.getBankLogo(nm)||'',c0:PP.b[0],c1:PP.b[1],ch:[]}):fn;
-  const all=MVR[k]||[];let si=0,so=0,sl=0;all.forEach(m=>{if(m.dir==='in')si+=m.v;else if(m.dir==='out')so+=m.v;else sl+=m.sg*m.v});
+  const all=MVR[k]||[];let si=0,so=0,sl=0,cut=-1;all.forEach((m,i)=>{if(hi(m))cut=i});(cut<0?all:all.slice(0,cut+1)).forEach(m=>{if(m.dir==='in')si+=m.v;else if(m.dir==='out')so+=m.v;else sl+=m.sg*m.v});
   const rn=get(bn,{t:'r',id:'r:'+k,hdr:'ทะเบียน'+(r&&r.code?' #'+r.code:''),label:r?String(r.name).trim():k,logo:bk?'':(App.getBankLogo(r?String(r.name):String(k))||''),si,so,bal:num(r&&r.opening)+si-so+sl,c0:PP.r[0],c1:PP.r[1],ch:[]});
   all.slice().sort((a,b)=>(hi(b)?1:0)-(hi(a)?1:0)||ds(a,b)).forEach((m,i)=>{const h=hi(m),rc=h?ROWC[m.dir]:ROWC.dim;rn.ch.push({t:'l',id:'l:'+k+i,m,hi:h,c0:rc[0],c1:rc[1],inb:m.dir==='in'||(m.dir==='loan'&&m.sg>0),ch:[]})});
  });
