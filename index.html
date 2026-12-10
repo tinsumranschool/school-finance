@@ -2649,6 +2649,7 @@ const App = {
       
       const [data, entries, settings] = await Promise.all(promises);
       if (settings) App.tabData['settings'] = settings; 
+      if (data && Array.isArray(data.rows)) data.rows.reverse();
       App.tabData['ledger'] = { opts, data, entries }; 
       App.tabData['entries'] = entries; 
       App.updateBellBadge(); 
@@ -2794,6 +2795,7 @@ const App = {
     
     try { 
       const data = await App.call('getCashbook'); 
+      if (data && Array.isArray(data.rows)) data.rows.reverse();
       App.tabData['cashbook'] = data; 
       App.renderCashbook(data); 
     }
