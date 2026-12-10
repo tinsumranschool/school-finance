@@ -2380,6 +2380,25 @@ const App = {
     setTimeout(() => { printWin.print(); }, 500);
   },
 
+  suggestDocNo(sel) {
+    const f = sel.form, no = f && f.elements['no'];
+    if (!no) return;
+    const t = sel.value, prev = no.dataset.auto || '';
+    if (!t) { if (no.value === prev) no.value = ''; no.dataset.auto = ''; return; }
+    if (no.value && no.value !== prev) return;   // ผู้กรอกพิมพ์เองแล้ว ไม่ทับ
+    const src = App.tabData['entries'] || App.tabData['entry'];
+    if (!src) { App.call('getEntries').then(r => { App.tabData['entries'] = r; App.suggestDocNo(sel); }).catch(() => {}); return; }
+    const row = Number(f.elements['row'] && f.elements['row'].value) || 0;
+    let best = '', bn = 0;
+    src.forEach(x => {
+      if (x.type !== t || Number(x.row) === row) return;
+      const m = String(x.no || '').trim().match(/^(.*?)(\d+)\s*$/);
+      if (m && parseInt(m[2], 10) >= bn) { bn = parseInt(m[2], 10); best = m[1]; }
+    });
+    const v = best + (bn + 1);
+    no.value = v; no.dataset.auto = v;
+  },
+
   editEntry(e) {
     const opts = App.entryOptions; 
     const isEdit = !!(e && e.row); 
@@ -2416,7 +2435,7 @@ const App = {
       <div class="form-row-3">
         <div class="form-group">
           <label class="form-label">ประเภท</label>
-          <select name="type" class="form-control">
+          <select name="type" class="form-control" onchange="App.suggestDocNo(this)">
             <option value="">-</option>
     `;
     (opts.types.includes('บก') ? opts.types : opts.types.concat('บก')).forEach(t => html += `<option ${e.type===t?'selected':''}>${t}</option>`);
