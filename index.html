@@ -1114,7 +1114,9 @@ const App = {
     App.entryOptions = null; 
     App.filterOpts = null; 
     App.ledgerFilters = { fund: 'ทั้งหมด', register: 'ทั้งหมด', docType: 'ทั้งหมด' }; 
-    App.dailyDates = null;
+    App.dailyDates = null; App.bcDash = null; App._treeDash = null;
+    clearTimeout(App._dirtyT);
+    App._dirtyT = setTimeout(() => { const t = App.current; if (['dashboard', 'ledger', 'cashbook', 'daily', 'blockchain', 'pool'].includes(t)) App.go(t); }, 50);
   },
 
   toast(msg, type, actionHtml = '') {
@@ -1292,6 +1294,12 @@ const App = {
   },
 
   async call(action, payload = {}) {
+    const v0 = App._ver, rd = /^get/.test(action);
+    const r = await App._call(action, payload);
+    return (rd && v0 !== App._ver) ? App._call(action, payload) : r;   // ข้อมูลที่ขอก่อนมีการแก้ไข ถือว่าเก่า ขอใหม่
+  },
+
+  async _call(action, payload = {}) {
     return new Promise((resolve, reject) => {
       const callbackName = 'gas_cb_' + Math.floor(Math.random() * 1000000); 
       const script = document.createElement('script');
@@ -1425,6 +1433,7 @@ const App = {
       App.tabData['settings'] = settings; 
       App.tabData['entries'] = entries; 
       App.syncSeen(entries); 
+      cashbook.stateRev = App.calcStateRev(entries, settings, opts.banks);
       App.tabData['dashboard'] = { data, cashbook }; 
       App.renderDashboard(data, cashbook);
     } catch (err) { 
@@ -1968,10 +1977,6 @@ const App = {
             <input class="form-control" id="s-com3" value="${App.esc(b.committee3)}">
           </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">ยอดยกมาเงินรายได้แผ่นดิน</label>
-          <input type="number" step="0.01" class="form-control" id="s-strev" value="${b.stateRevOpening}">
-        </div>
       </div>
     `;
     
@@ -2033,7 +2038,7 @@ const App = {
       committee1: document.getElementById('s-com1').value, 
       committee2: document.getElementById('s-com2').value, 
       committee3: document.getElementById('s-com3').value, 
-      stateRevOpening: document.getElementById('s-strev').value 
+      stateRevOpening: 0 
     };
     const registers = {}; 
     document.querySelectorAll('[data-reg]').forEach(el => { 
@@ -2295,6 +2300,8 @@ const App = {
     return (Number(value) < 0 ? 'ลบ' : '') + (baht ? read(baht, false) + 'บาท' : '') + (st ? read(st, false) + 'สตางค์' : 'ถ้วน');
   },
 
+  calcStateRev(entries, settings, banks) { return App.reconcile(entries, settings, banks, null).direct; },
+
   /* กระทบยอด: เงินในบัญชี = ยอดทะเบียนคุมที่ผูกบัญชี + เงินที่เข้าบัญชีโดยตรง */
   reconcile(entries, settings, banks, dash) {
     const num = v => Number(v) || 0, rk = v => App.regKey(v);
@@ -2315,8 +2322,6 @@ const App = {
     const nums = new Set((banks || []).map(b => num(b.num)));
     const loose = regs.filter(r => !nums.has(num(r.book))).reduce((s, r) => s + (bal[rk(r.name)] || 0), 0);
     if (Math.abs(loose) > 0.004) rows.push({ name: 'ทะเบียนที่ไม่ผูกบัญชี', reg: loose, direct: 0, total: loose, report: null });
-    const opening = num(settings && settings.basics && settings.basics.stateRevOpening);
-    if (Math.abs(opening) > 0.004) rows.push({ name: 'ยอดยกมาเงินแผ่นดิน (ไม่ระบุบัญชี)', reg: 0, direct: opening, total: opening, report: null });
     const sum = k => rows.reduce((s, r) => s + num(r[k]), 0);
     const total = sum('total'), report = dash && dash.dailyTotal != null ? num(dash.dailyTotal) : null;
     const pending = (entries || []).filter(e => e.date).reduce((s, e) => s + (regKeys.has(rk(e.lendTo)) ? num(e.lendAmt) : 0) - (regKeys.has(rk(e.retTo)) ? num(e.retAmt) : 0), 0);
@@ -2389,7 +2394,13 @@ const App = {
     const src = App.tabData['entries'] || App.tabData['entry'];
     if (!src) { App.call('getEntries').then(r => { App.tabData['entries'] = r; App.suggestDocNo(sel); }).catch(() => {}); return; }
     const row = Number(f.elements['row'] && f.elements['row'].value) || 0;
-    let best = '', bn = 0;
+    let best = '', bn = 0, fy = -1, fb = 0, fs = '';
+    src.forEach(x => {
+      if (x.type !== t || Number(x.row) === row) return;
+      const q = String(x.no || '').trim().match(/^(\d+)\s*\/\s*(\d+)$/);   // รูปแบบ ลำดับ/ปีงบ เช่น 3/70
+      if (q) { const y = parseInt(q[2], 10), n = parseInt(q[1], 10); if (y > fy || (y === fy && n > fb)) { fy = y; fb = n; fs = q[2]; } }
+    });
+    if (fy >= 0) { const v = (fb + 1) + '/' + fs; no.value = v; no.dataset.auto = v; return; }
     src.forEach(x => {
       if (x.type !== t || Number(x.row) === row) return;
       const m = String(x.no || '').trim().match(/^(.*?)(\d+)\s*$/);
@@ -2794,7 +2805,9 @@ const App = {
     else el.innerHTML = '<div class="loading" style="text-align:center; padding:50px;"><div class="spinner"></div><br>กำลังโหลด...</div>';
     
     try { 
-      const data = await App.call('getCashbook'); 
+      const [data, ens, stg, opt] = await Promise.all([App.call('getCashbook'), App.tabData['entries'] || App.call('getEntries'), App.tabData['settings'] || App.call('getSettings'), App.entryOptions || App.call('getEntryFormOptions')]);
+      App.tabData['entries'] = ens; App.tabData['settings'] = stg; App.entryOptions = opt;
+      data.stateRev = App.calcStateRev(ens, stg, opt.banks);
       if (data && Array.isArray(data.rows)) data.rows.reverse();
       App.tabData['cashbook'] = data; 
       App.renderCashbook(data); 
@@ -3247,7 +3260,7 @@ const App = {
     };
     const direct = {};
     App.reconcile(all, settings, banks, null).rows.forEach(r => { direct[r.name] = r.direct; });
-    const stateOpening = S.bank === 'ALL' ? num(settings.basics && settings.basics.stateRevOpening) : 0;
+    const stateBal = () => bankList.reduce((s, b) => s + num(direct[b.name]), 0);
     const bankList = banks.filter(b => S.bank === 'ALL' || String(b.num) === String(S.bank));
     const allRegs = [].concat(...Object.values(regNodes));
     const fundNodes = [];
@@ -3304,7 +3317,7 @@ const App = {
       }
       fn.inAmt = bn.reduce((s, b) => s + b.inAmt, 0);
       fn.outAmt = bn.reduce((s, b) => s + b.outAmt, 0);
-      fn.balance = bn.reduce((s, b) => s + num(b.balance), 0) + (F.state ? stateOpening : 0);
+      fn.balance = bn.reduce((s, b) => s + num(b.balance), 0) + (F.state ? stateBal() : 0);
       fundNodes.push(fn);
     });
     // บัญชีธนาคารที่ไม่มีทะเบียนผูกเลย: รากใหญ่ออกจากโรงเรียนโดยตรง (ถ้าภายหลังผูกทะเบียน จะไปอยู่ใต้ประเภทเงินของทะเบียนนั้นเอง)
@@ -3322,8 +3335,7 @@ const App = {
     fundNodes.concat(directBanks).forEach(f => { f.parent = root; });
     root.inAmt = fundNodes.concat(directBanks).reduce((s, f) => s + f.inAmt, 0);
     root.outAmt = fundNodes.concat(directBanks).reduce((s, f) => s + f.outAmt, 0);
-    root.balance = fundNodes.concat(directBanks).reduce((s, f) => s + num(f.balance), 0)
-      + (!map['f:แผ่นดิน'] && (S.fund === 'ทั้งหมด' || S.fund === 'แผ่นดิน') ? stateOpening : 0);
+    root.balance = fundNodes.filter(f => f.id !== 'f:แผ่นดิน').reduce((s, f) => s + num(f.balance), 0) + (stateOn ? stateBal() : 0);
 
     // เงินยืม/คืน
     const visReg = {};
