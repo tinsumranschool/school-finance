@@ -645,6 +645,14 @@
     .bc-n-out rect.bg { stroke: var(--neg); }
     .bc-n-loan rect.bg { stroke: var(--bc-loan); }
     .bc-n-more rect.bg, .bc-n-less rect.bg { stroke: var(--text-muted); stroke-dasharray: 4 3; }
+    .bc-n line.bc-lf-ln { stroke-width: 1.5; stroke-opacity: 0.75; transition: stroke-width 0.15s, stroke-opacity 0.15s; }
+    .bc-n-in line.bc-lf-ln { stroke: var(--pos); }
+    .bc-n-out line.bc-lf-ln { stroke: var(--neg); }
+    .bc-n-loan line.bc-lf-ln { stroke: var(--bc-loan); }
+    .bc-n-ip line.bc-lf-ln { stroke: var(--bc-ip); }
+    .bc-n-more line.bc-lf-ln, .bc-n-less line.bc-lf-ln { stroke: var(--text-muted); stroke-dasharray: 4 3; }
+    .bc-n.sel line.bc-lf-ln { stroke-width: 2.6; stroke-opacity: 1; }
+    @media (hover: hover) { .bc-n:hover line.bc-lf-ln { stroke-width: 2.4; stroke-opacity: 1; } }
     .bc-n .t1 { fill: var(--text-dark); font-weight: 600; font-size: 12.5px; }
     .bc-n .t2 { fill: var(--text-light); font-size: 11px; }
     .bc-n .amt-in { fill: var(--pos); } .bc-n .amt-out { fill: var(--neg); } .bc-n .amt-loan { fill: var(--bc-loan); }
@@ -707,7 +715,7 @@
     /* ===== ธีมสายโซ่บล็อก: เทอร์มินัลมืด + ฟอนต์โมโน + แฮช ===== */
     .bc-wrap {
       --bc-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --bcx-acc: #f7931a; --pos: #3ddc97; --neg: #ff5d6c; --bc-loan: #22d3ee;
+      --bcx-acc: #f7931a; --pos: #3ddc97; --neg: #ff5d6c; --bc-loan: #22d3ee; --bc-ip: #c084fc;
       --primary: #f7931a; --primary-dark: #d9790a; --primary-light: #ffb454;
       --bg-card-solid: #10151c; --bg-input: #18202a; --text-dark: #e6edf3; --text-light: #9aa7b4; --text-muted: #6b7785;
       --glass-border: rgba(255,255,255,0.10); --glass-border-light: rgba(255,255,255,0.20);
@@ -729,7 +737,7 @@
 
     .bc-n rect.bg { fill: #10151c; stroke: #2b3644; stroke-width: 1.2; }
     .bc-n-school rect.bg, .bc-n-bank rect.bg { stroke: rgba(247,147,26,0.75); stroke-width: 1.6; }
-    .bc-n-reg rect.bg { stroke: #3a4a5e; }
+    .bc-n-reg rect.bg { fill: #121c2a; stroke: #3a4a5e; stroke-width: 1.5; }
     .bc-n-in rect.bg { stroke: rgba(61,220,151,0.55); }
     .bc-n-out rect.bg { stroke: rgba(255,93,108,0.55); }
     .bc-n-loan rect.bg { stroke: rgba(34,211,238,0.6); }
@@ -793,6 +801,59 @@
     @media (prefers-reduced-motion: reduce) { .bc-hud .live { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; } }
     @media (max-width: 768px) { .bc-hud .hud-l3 { display: none; } .bc-hud { padding: 5px 9px; font-size: 10px; max-width: calc(100% - 64px); } }
 
+
+    /* ===== Chain: สีม่วงของใบรับดอกเบี้ย + โหมดสว่าง ===== */
+    .bc-e-ip { stroke: var(--bc-ip); }
+    .bc-n rect.bar-ip { fill: var(--bc-ip); }
+    .bc-n text.mono.amt-ip { fill: var(--bc-ip); font-size: 12px; font-weight: 700; }
+    .bc-n-ip rect.bg { stroke: color-mix(in srgb, var(--bc-ip) 65%, transparent) !important; }
+    .bc-zoom #bc-theme { font-size: 17px; }
+    body.bc-light .bc-wrap, body.bc-light .txf .bc-wrap.tr-wrap {
+      --bcx-acc: #c96a05; --pos: #0f9d6b; --neg: #d92d3f; --bc-loan: #0891b2; --bc-ip: #9333ea;
+      --primary: #c96a05; --primary-dark: #a85604; --primary-light: #d9790a;
+      --bg-card-solid: #ffffff; --bg-input: #eef1f5; --text-dark: #1b2430; --text-light: #556372; --text-muted: #8593a1;
+      --glass-border: rgba(0,0,0,0.12); --glass-border-light: rgba(0,0,0,0.20);
+      color: #1b2430; border-color: rgba(201,106,5,0.35);
+    }
+    body.bc-light.bc-mode .topbar { background: #fff; border-bottom: 1px solid rgba(0,0,0,0.12); }
+    body.bc-light.bc-mode .topbar { --text-dark: #1b2430; --text-light: #556372; --text-muted: #8593a1; --bg-input: #eef1f5; --bg-card: #fff; --bg-card-solid: #fff; --glass-border: rgba(0,0,0,0.12); --glass-border-light: rgba(0,0,0,0.2); color: #1b2430; }
+    body.bc-light.bc-mode .container, body.bc-light.bc-mode #view-blockchain { background: #f4f6f9; }
+    body.bc-light #view-blockchain .bc-wrap, body.bc-light .txf .bc-wrap.tr-wrap { background: #f4f6f9 !important; background-image: linear-gradient(rgba(0,0,0,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.045) 1px, transparent 1px) !important; background-size: 24px 24px !important; }
+    body.bc-light #view-blockchain .bc-svg { background: transparent; }
+    body.bc-light .txf { background: #f4f6f9; color: #1b2430; }
+    body.bc-light .txf-st { color: #556372; } body.bc-light .txf-st b { color: #1b2430; }
+    body.bc-light .txf-bar { background: #d8dee6; }
+    body.bc-light .txf-x { background: #fff; color: #1b2430; border-color: rgba(201,106,5,0.45); }
+    body.bc-light .txf-foot .txf-close.alt { background: #e3e8ee; color: #1b2430; }
+    body.bc-light .bc-fp { background: rgba(255,255,255,0.97); border-bottom: 1px solid rgba(0,0,0,0.14); box-shadow: 0 12px 30px rgba(0,0,0,0.18); }
+    body.bc-light .bc-ft { background: rgba(255,255,255,0.95); color: #1b2430; border-color: rgba(0,0,0,0.2); }
+    body.bc-light .bc-wrap .btn-secondary { background: #e3e8ee !important; color: #1b2430; }
+    body.bc-light .bc-pre { background: rgba(255,255,255,0.96); border-color: rgba(201,106,5,0.4); }
+    body.bc-light .bc-pre button { color: #556372; }
+    body.bc-light .bc-pre button.on { background: #f7931a; color: #111; }
+    body.bc-light .bc-wheel { background: rgba(255,255,255,0.98); border-color: rgba(201,106,5,0.45); box-shadow: 0 12px 34px rgba(0,0,0,0.25); }
+    body.bc-light .bw-i { color: #1b2430; } body.bc-light .bw-i small { color: #667585; }
+    body.bc-light .bc-hud { background: rgba(255,255,255,0.92); border-color: rgba(201,106,5,0.35); color: #556372; }
+    body.bc-light .bc-hud .hud-l1 { color: #1b2430; } body.bc-light .bc-hud .hud-l2 { color: #0f7a54; }
+    body.bc-light .bc-zoom button { background: #fff; color: #1b2430; border-color: rgba(0,0,0,0.2); }
+    body.bc-light .bc-info { background: #fff; border-color: rgba(201,106,5,0.45); box-shadow: 0 8px 28px rgba(0,0,0,0.18); }
+    body.bc-light .bc-hash { color: #0f7a54; } body.bc-light .bc-empty { color: #7b8794; }
+    body.bc-light .bc-n rect.bg { fill: #fff; stroke: #cdd5de; }
+    body.bc-light .bc-n-school rect.bg, body.bc-light .bc-n-bank rect.bg { stroke: rgba(201,106,5,0.8); }
+    body.bc-light .bc-n-reg rect.bg { fill: #f2f7ff; stroke: #7ea3d4; }
+    body.bc-light .bc-n-in rect.bg { stroke: rgba(15,157,107,0.6); }
+    body.bc-light .bc-n-out rect.bg { stroke: rgba(217,45,63,0.55); }
+    body.bc-light .bc-n-loan rect.bg { stroke: rgba(8,145,178,0.6); }
+    body.bc-light .bc-n-more rect.bg, body.bc-light .bc-n-less rect.bg { stroke: #9aa7b4; }
+    body.bc-light .bc-n path.hd { fill: rgba(201,106,5,0.12); }
+    body.bc-light .bc-n-reg path.hd { fill: rgba(59,110,220,0.10); }
+    body.bc-light .bc-n-reg .acc { fill: #2f64d6; }
+    body.bc-light .bc-n .t1 { fill: #1b2430; }
+    body.bc-light .bc-n .dim { fill: #7b8794; }
+    body.bc-light .bc-n .io .lbl { fill: #7b8794; }
+    body.bc-light .bc-n rect.bar-struct { fill: #b3bfcc; }
+    body.bc-light .bc-tg circle:not(.hit) { fill: #fff; }
+    body.bc-light .bc-n.sel { filter: drop-shadow(0 0 8px rgba(201,106,5,0.5)); }
 
     /* ===== แอนิเมชันโอนเงิน (หน้าตาเดียวกับหน้า Chain แสดงเฉพาะธุรกรรมนั้น ค้างจนกดปิด) ===== */
     .txf { position: fixed; inset: 0; z-index: 100000; background: #000; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 12px 12px; color: #e6edf3; opacity: 0; transition: opacity .25s ease; font-family: inherit; }
@@ -1001,6 +1062,7 @@ const App = {
     if (t === 'light') cl.add('light-mode');
     if (t === 'color') cl.add('color-mode');
     App._theme = t;
+    if (App.bcApplyTheme) App.bcApplyTheme();
     App.updateThemeButton();
   },
 
@@ -1042,6 +1104,7 @@ const App = {
   go(tab) {
     App.current = tab;
     document.body.classList.toggle('bc-mode', tab === 'blockchain');
+    if (App.bcApplyTheme) App.bcApplyTheme();
     window.scrollTo(0, 0);
     document.querySelectorAll('.nav-tabs button').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     const settingsTopBtn = document.querySelector('.btn-settings-top');
@@ -1116,7 +1179,7 @@ const App = {
     App.ledgerFilters = { fund: 'ทั้งหมด', register: 'ทั้งหมด', docType: 'ทั้งหมด' }; 
     App.dailyDates = null; App.bcDash = null; App._treeDash = null;
     clearTimeout(App._dirtyT);
-    App._dirtyT = setTimeout(() => { const t = App.current; if (['dashboard', 'ledger', 'cashbook', 'daily', 'blockchain', 'pool'].includes(t)) App.go(t); }, 50);
+    App._dirtyT = setTimeout(() => { const t = App.current; if (['dashboard', 'ledger', 'cashbook', 'daily', 'blockchain'].includes(t)) App.go(t); }, 50);
   },
 
   toast(msg, type, actionHtml = '') {
@@ -2168,36 +2231,21 @@ const App = {
     }
   },
 
-  deletePayee(row, btnEl) {
+  async deletePayee(row, btnEl) {
     if (!confirm('ต้องการลบคู่จ่ายนี้หรือไม่?')) return;
     const tr = btnEl.closest('tr'); 
     tr.style.opacity = '0.3'; 
     tr.style.pointerEvents = 'none';
-    
-    App.toast('ลบคู่จ่ายแล้ว', 'success', `<button class="toast-btn" onclick="App.undoDeletePayee(${row}, this)"><svg class=ic><use href=#i-undo></use></svg> เลิกทำ</button>`);
-    
-    App._pendingDeletePayee = { 
-      row, 
-      timer: setTimeout(async () => {
-        try { 
-          await App.call('deletePayee', { row }); 
-          App.markDirty(); 
-          App.loadPayee(); 
-        } catch (err) { 
-          App.toast('ไม่สามารถลบ: ' + err.message, 'error'); 
-        }
-        App._pendingDeletePayee = null;
-      }, 5000) 
-    };
-  },
-
-  undoDeletePayee(row, btnEl) {
-    if (!App._pendingDeletePayee) return; 
-    clearTimeout(App._pendingDeletePayee.timer); 
-    App._pendingDeletePayee = null;
-    btnEl.closest('.toast').className = 'toast'; 
-    App.toast('ยกเลิกการลบแล้ว', 'success'); 
-    App.loadPayee();
+    try { 
+      await App.call('deletePayee', { row }); 
+      App.toast('ลบคู่จ่ายแล้ว', 'success');
+      App.markDirty(); 
+      App.loadPayee(); 
+    } catch (err) { 
+      tr.style.opacity = '';
+      tr.style.pointerEvents = '';
+      App.toast('ไม่สามารถลบ: ' + err.message, 'error'); 
+    }
   },
 
   async loadEntry() {
@@ -2612,36 +2660,21 @@ const App = {
     }
   },
 
-  deleteEntry(row, btnEl) {
+  async deleteEntry(row, btnEl) {
     if (!confirm('ต้องการลบรายการนี้หรือไม่?')) return;
     const tr = btnEl.closest('tr'); 
     tr.style.opacity = '0.3'; 
     tr.style.pointerEvents = 'none';
-    
-    App.toast('ลบรายการแล้ว', 'success', `<button class="toast-btn" onclick="App.undoDeleteEntry(${row}, this)"><svg class=ic><use href=#i-undo></use></svg> เลิกทำ</button>`);
-    
-    App._pendingDeleteEntry = { 
-      row, 
-      timer: setTimeout(async () => {
-        try { 
-          await App.call('deleteEntry', { row }); 
-          App.markDirty(); 
-          App.loadEntry(); 
-        } catch (err) { 
-          App.toast('ไม่สามารถลบ: ' + err.message, 'error'); 
-        }
-        App._pendingDeleteEntry = null;
-      }, 5000) 
-    };
-  },
-
-  undoDeleteEntry(row, btnEl) {
-    if (!App._pendingDeleteEntry) return; 
-    clearTimeout(App._pendingDeleteEntry.timer); 
-    App._pendingDeleteEntry = null;
-    btnEl.closest('.toast').className = 'toast'; 
-    App.toast('ยกเลิกการลบแล้ว', 'success'); 
-    App.loadEntry();
+    try { 
+      await App.call('deleteEntry', { row }); 
+      App.toast('ลบรายการแล้ว', 'success');
+      App.markDirty(); 
+      App.loadEntry(); 
+    } catch (err) { 
+      tr.style.opacity = '';
+      tr.style.pointerEvents = '';
+      App.toast('ไม่สามารถลบ: ' + err.message, 'error'); 
+    }
   },
 
   async loadLedger() {
@@ -2911,7 +2944,7 @@ const App = {
    แท็บ Blockchain: แผนผังเส้นทางเงินแบบรากไม้ (SVG ล้วน ใช้ข้อมูลที่โหลดอยู่แล้ว)
    =================================================================== */
 (function () {
-  const LIM = 6, PAD = 28, TG = 11;
+  const LIM = 6, PAD = 28, TG = 15;
   const NW = { school: 252, fund: 236, bank: 292, reg: 270, int: 270, leaf: 274 };
   const NH = { school: 84, fund: 84, bank: 104, reg: 84, int: 84, leaf: 36 };
   const FONT1 = '600 12.5px Sarabun, "Noto Sans Thai", sans-serif';
@@ -2978,10 +3011,10 @@ const App = {
     const banks = (App.entryOptions && App.entryOptions.banks) || [];
     if (S.bank !== 'ALL' && !banks.some(b => String(b.num) === String(S.bank))) S.bank = 'ALL';
     let h = '<div class="bc-wrap" id="bc-wrap"><svg id="bc-svg" class="bc-svg" xmlns="http://www.w3.org/2000/svg"><defs>'
-      + ['in:pos', 'out:neg', 'loan:bc-loan'].map(s => { const [k, c] = s.split(':'); return '<marker id="bc-ar-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--' + c + ')"/></marker>'; }).join('')
+      + ['in:pos', 'out:neg', 'loan:bc-loan', 'ip:bc-ip'].map(s => { const [k, c] = s.split(':'); return '<marker id="bc-ar-' + k + '" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--' + c + ')"/></marker>'; }).join('')
       + '</defs><g id="bc-world"></g></svg>'
       + '<div class="bc-hud" id="bc-hud"></div>'
-      + '<div class="bc-zoom"><button onclick="App.bcZoom(1.3)" aria-label="ขยาย">+</button><button onclick="App.bcZoom(1/1.3)" aria-label="ย่อ">−</button><button onclick="App.bcFit(true, true)" aria-label="พอดีจอ"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>'
+      + '<div class="bc-zoom"><button onclick="App.bcZoom(1.3)" aria-label="ขยาย">+</button><button onclick="App.bcZoom(1/1.3)" aria-label="ย่อ">−</button><button onclick="App.bcFit(true, true)" aria-label="พอดีจอ"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="bc-theme" onclick="App.bcTheme()" aria-label="สลับโหมดสว่าง/มืด"></button></div>'
       + '<div class="bc-info" id="bc-info" hidden></div><div class="bc-empty" id="bc-empty" hidden>ไม่มีการเคลื่อนไหวในช่วงเวลาที่เลือก</div>' + App.bcPreHtml()
       + '<div class="bc-hot" id="bc-hot"></div>'
       + '<div class="bc-fp" id="bc-fp">';
@@ -3001,6 +3034,7 @@ const App = {
     h += '</div><button class="bc-ft" onclick="document.getElementById(\'bc-fp\').classList.toggle(\'open\')">⚙ ตัวกรอง</button></div>';
     el.innerHTML = h;
     App.bcBind();
+    App.bcApplyTheme();
     App.bcDraw(false);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (App.current === 'blockchain' && document.getElementById('bc-world')) App.bcDraw(true); });
   };
@@ -3008,12 +3042,33 @@ const App = {
   /* ---------- ช่วงเวลาแบบกดเลือก ---------- */
   const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-  const PRE = [['latest', 'ล่าสุด'], ['yest', 'เมื่อวาน'], ['d3', '3 วัน'], ['d7', '7 วัน'], ['d30', '30 วัน'], ['fy', 'ปีงบประมาณ'], ['pick', 'ธุรกรรม'], ['all', 'ทั้งหมด']];
+  const PRE = [['latest', 'ล่าสุด'], ['yest', 'เมื่อวาน'], ['d3', '3 วัน'], ['d7', '7 วัน'], ['d30', '30 วัน'], ['fy', 'ปีงบประมาณ'], ['pick', 'วันที่'], ['all', 'ทั้งหมด']];
   const THD = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'], THM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const RH = 38;
   const moved = e => e.date && (num(e.inAmt) || num(e.outAmt) || num(e.lendAmt) || num(e.retAmt));
   const dd = d => d.slice(8) + '/' + d.slice(5, 7);
   const dayTxt = d => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : THD[x.getDay()] + ' ' + x.getDate() + ' ' + THM[x.getMonth()] + ' ' + x.getFullYear(); };
+  App.bcFyTag = function () {
+    const t = new Date(), y = t.getMonth() >= 9 ? t.getFullYear() : t.getFullYear() - 1;
+    return 'งบ' + String((y + 544) % 100).padStart(2, '0') + 'ที่เคลื่อนไหว';
+  };
+  App.bcIsLight = function () {
+    let p = App._bcTheme;
+    if (p == null) { try { p = localStorage.getItem('bcTheme'); } catch (e) {} }
+    return p ? p === 'light' : document.body.classList.contains('light-mode');
+  };
+  App.bcApplyTheme = function () {
+    const l = App.bcIsLight();
+    document.body.classList.toggle('bc-light', l);
+    const b = document.getElementById('bc-theme');
+    if (b) { b.textContent = l ? '☾' : '☀'; b.title = l ? 'เปลี่ยนเป็นโหมดมืด' : 'เปลี่ยนเป็นโหมดสว่าง'; }
+  };
+  App.bcTheme = function () {
+    const v = App.bcIsLight() ? 'dark' : 'light';
+    App._bcTheme = v;
+    try { localStorage.setItem('bcTheme', v); } catch (e) {}
+    App.bcApplyTheme();
+  };
   App.bcLatest = function () {
     return (App.tabData['entries'] || []).filter(moved).reduce((m, e) => (e.date > m ? e.date : m), '');
   };
@@ -3042,7 +3097,7 @@ const App = {
     const S = App.bc;
     return '<div class="bc-pre">' + PRE.filter(([p]) => hasMove(p) || S.preset === p).map(([p, t]) => {
       const sm = p === 'latest' ? App.bcLatest() : (p === 'pick' && S.preset === 'pick' ? S.from : '');
-      return '<button data-p="' + p + '" class="' + (S.preset === p ? 'on' : '') + '" onclick="App.bcPreset(\'' + p + '\')">' + t + (sm ? ' <small>' + dd(sm) + '</small>' : '') + '</button>';
+      return '<button data-p="' + p + '" class="' + (S.preset === p ? 'on' : '') + '" onclick="App.bcPreset(\'' + p + '\')">' + (p === 'fy' ? App.bcFyTag() : t) + (sm ? ' <small>' + dd(sm) + '</small>' : '') + '</button>';
     }).join('') + '</div>'
       + '<div class="bc-wheel" id="bc-wheel" hidden><div class="bw-win"><div class="bw-band"></div><div class="bw-list" id="bw-list"></div></div><button class="bw-done" onclick="App.bcWheel(false)">เสร็จ</button></div>';
   };
@@ -3054,6 +3109,7 @@ const App = {
     App.bcWheel(false);
     const S = App.bc, r = App.bcRange(p);
     S.preset = p; S.from = r[0]; S.to = r[1]; S.sel = null;
+    S.collapsed.clear();
     ['bc-from', 'bc-to'].forEach((id, i) => { const x = document.getElementById(id); if (x) x.value = r[i]; });
     syncChips(p);
     if (!noDraw) App.bcDraw(false);
@@ -3064,7 +3120,7 @@ const App = {
     ['bc-from', 'bc-to'].forEach(id => { const x = document.getElementById(id); if (x) x.value = d; });
     syncChips('pick');
     const bt = document.querySelector('.bc-pre button[data-p="pick"]');
-    if (bt) bt.innerHTML = 'ธุรกรรม <small>' + dd(d) + '</small>';
+    if (bt) bt.innerHTML = 'วันที่ <small>' + dd(d) + '</small>';
     App.bcDraw(false);
   };
   /* วงล้อเลือกวันที่ (เลื่อนแล้วดีดเข้าตำแหน่งเหมือนนาฬิกาใน iPhone) */
@@ -3109,7 +3165,7 @@ const App = {
   };
   App.bcRangeTxt = function () {
     const S = App.bc;
-    const nm = { latest: 'วันที่ล่าสุดที่มีการเคลื่อนไหว', yest: 'เมื่อวาน', d3: '3 วันล่าสุด', d7: '7 วันล่าสุด', d30: '30 วันล่าสุด', fy: 'ปีงบประมาณนี้', pick: 'ธุรกรรมวันที่เลือก', all: 'ทั้งหมด', custom: 'กำหนดเอง' }[S.preset] || '';
+    const nm = { latest: 'วันที่ล่าสุดที่มีการเคลื่อนไหว', yest: 'เมื่อวาน', d3: '3 วันล่าสุด', d7: '7 วันล่าสุด', d30: '30 วันล่าสุด', fy: App.bcFyTag(), pick: 'วันที่เลือก', all: 'ทั้งหมด', custom: 'กำหนดเอง' }[S.preset] || '';
     const r = !S.from && !S.to ? '' : S.from === S.to ? S.from : (S.from || '…') + ' ถึง ' + (S.to || '…');
     return nm + (r ? ' (' + r + ')' : '');
   };
@@ -3148,6 +3204,8 @@ const App = {
     const all = (App.tabData['entries'] || []).filter(e => e.date);
     const ents = all.filter(e => (!S.from || e.date >= S.from) && (!S.to || e.date <= S.to));
     const filt = !!(S.from || S.to);
+    const daySpan = (S.from && S.to) ? Math.round((new Date(S.to + 'T00:00:00') - new Date(S.from + 'T00:00:00')) / 864e5) : 999;
+    const splitLeaf = !!S.split && filt && S.preset !== 'fy' && S.preset !== 'd30' && daySpan <= 14;
     const inR = e => (!S.from || e.date >= S.from) && (!S.to || e.date <= S.to);
     const touched = new Set();
     ents.forEach(e => { touched.add(rk(e.reg)); if (num(e.lendAmt) > 0) touched.add(rk(e.lendTo)); if (num(e.retAmt) > 0) touched.add(rk(e.retTo)); });
@@ -3174,11 +3232,13 @@ const App = {
           const a = num(dir === 'in' ? e.inAmt : e.outAmt);
           if (a <= 0) return;
           const f = S.focusRow != null && Number(e.row) === Number(S.focusRow);
-          const sp = !!S.split && filt, k = sp ? (String(e.dateDisplay || e.date).slice(0, 5) + ' ' + gkey(e)) : gkey(e), gk = sp ? k + SEP + e.row : f ? k + SEP : k;
-          const o = g[gk] || (g[gk] = { label: k, amount: 0, entries: [], focus: f, rid: sp ? '#' + e.row : '', bal: sp ? runAfter.get(e) : null });
+          const sp = splitLeaf, k = sp ? (String(e.dateDisplay || e.date).slice(0, 5) + ' ' + gkey(e)) : gkey(e), gk = sp ? k + SEP + e.row : f ? k + SEP : k;
+          const o = g[gk] || (g[gk] = { label: k, amount: 0, entries: [], focus: f, rid: sp ? '#' + e.row : '', bal: sp ? runAfter.get(e) : null, date: e.date || '', row: num(e.row) });
+          if (e.date && (!o.date || e.date < o.date)) o.date = e.date;
+          if (num(e.row) < o.row) o.row = num(e.row);
           o.amount += a; o.entries.push(e);
         });
-        const arr = Object.values(g).sort((a, b) => (b.focus - a.focus) || (b.amount - a.amount));
+        const arr = Object.values(g).sort((a, b) => (b.focus - a.focus) || (a.date < b.date ? -1 : a.date > b.date ? 1 : a.row - b.row));
         const mkey = parent.id + '#' + dir, open = S.more.has(mkey), cut = !open && arr.length > LIM + 1;
         (cut ? arr.slice(0, LIM) : arr).forEach(o => out[dir].push(mk({ id: parent.id + '|' + dir + '|' + o.label + (o.rid || '') + (o.focus ? '|focus' : ''), focus: o.focus, bal: o.bal, type: dir, label: o.label, amount: o.amount, entries: o.entries, parent, w: NW.leaf, h: NH.leaf })));
         if (cut) {
@@ -3215,7 +3275,7 @@ const App = {
       const k = rk(r.name);
       if (!k) return;
       const book = num(r.book), list = byKey[k] || [];
-      if (filt ? !touched.has(k) : !(book > 0 || list.length)) return;
+      if (filt ? !touched.has(k) : !(touched.has(k) || num(r.opening) !== 0)) return;
       if (S.fund !== 'ทั้งหมด' && r.fund !== S.fund) return;
       if (S.bank !== 'ALL' && book !== num(S.bank)) return;
       const mkR = (id, lst, balance) => {
@@ -3284,16 +3344,16 @@ const App = {
       const list = intOf(b);
       if (!list.length) return;
       const net = intNetAll(b);
-      const n = mk({ id: 'i:' + bn.id, type: 'int', label: 'ดอกเบี้ย ' + bn.label, w: NW.int, h: NH.int, entries: list, inAmt: 0, outAmt: 0, balance: net, parent: bn });
-      list.forEach(e => { n.inAmt += num(e.inAmt); n.outAmt += num(e.outAmt); });
-      const lv = leaves(n, list), toState = stateOn && n.outAmt > 0;
+      const iIn = list.reduce((x, e) => x + num(e.inAmt), 0), iOut = list.reduce((x, e) => x + num(e.outAmt), 0);
+      const px = Object.assign(Object.create(bn), { id: bn.id + '~int' });
+      const lv = leaves(px, list), toState = stateOn && iOut > 0;
       if (toState) lv.out.forEach(o => { delete map[o.id]; });
-      n._in = lv.in; n._out = toState ? [] : lv.out;
-      n.children = [...n._in, ...n._out];
-      bn.children.push(n);
-      bn.inAmt += n.inAmt; bn.outAmt += n.outAmt;
+      const kids = [...lv.in, ...(toState ? [] : lv.out)];
+      kids.forEach(o => { o.parent = bn; if (lv.in.indexOf(o) >= 0) o.ip = true; });
+      bn.children.push(...kids);
+      bn.inAmt += iIn; bn.outAmt += iOut;
       bn.balance = (bn.balance == null ? 0 : bn.balance) + net;
-      if (toState) intRet.push({ node: n, amount: n.outAmt, entries: list.filter(e => num(e.outAmt) > 0) });
+      if (toState) intRet.push({ node: bn, amount: iOut, entries: list.filter(e => num(e.outAmt) > 0) });
     };
     FUNDS.forEach(F => {
       if (S.fund !== 'ทั้งหมด' && S.fund !== F.key) return;
@@ -3303,7 +3363,7 @@ const App = {
         // รากแผ่นดินไม่มีบัญชีธนาคารผูก มีแค่ใบ "คืนแผ่นดิน"
       } else {
         const rs = allRegs.filter(F.has);
-        bankList.forEach(b => { const x = rs.filter(r => r.book === num(b.num)), ow = ownHome[num(b.num)] === F.key ? ownOf(b) : []; if (x.length || ow.length) bn.push(mkBank(F.key, b, x, ow)); });
+        bankList.forEach(b => { const x = rs.filter(r => r.book === num(b.num)), ow = ownHome[num(b.num)] === F.key ? ownOf(b) : []; if (x.length || ow.length || intHome[num(b.num)] === F.key) bn.push(mkBank(F.key, b, x, ow)); });
         if (S.bank === 'ALL') { const x = rs.filter(r => !bankNums.has(r.book)); if (x.length) bn.push(mkBank(F.key, null, x, [])); }
       }
       if (!bn.length && !(F.state && retTotal > 0)) return;
@@ -3396,8 +3456,14 @@ const App = {
     Object.values(regList).forEach(a => a.forEach(n => { n.children = [...n._in, ...n._loan, ...n._out]; }));
 
     // จัดวาง
+    const leafCount = Object.values(map).filter(n => kindOf(n) !== 'struct').length;
+    const leafCfg = leafCount <= 14 ? { h: 30, gap: 5, fs: 13, afs: 12.5 }
+      : leafCount <= 32 ? { h: 24, gap: 3, fs: 11.5, afs: 11 }
+      : leafCount <= 60 ? { h: 20, gap: 2, fs: 10.5, afs: 10 }
+      : { h: 17, gap: 1.5, fs: 9.5, afs: 9 };
+    Object.values(map).forEach(n => { if (kindOf(n) !== 'struct') n.h = leafCfg.h; });
     const list = [];
-    const gapFor = c => c.type === 'fund' ? 40 : c.type === 'bank' ? 26 : (c.type === 'reg' || c.type === 'int') ? 14 : 6;
+    const gapFor = c => c.type === 'fund' ? 20 : c.type === 'bank' ? 14 : (c.type === 'reg' || c.type === 'int') ? 8 : leafCfg.gap;
     const place = (n, y, d) => {
       n.depth = d; list.push(n);
       const kids = S.collapsed.has(n.id) ? [] : n.children;
@@ -3424,7 +3490,7 @@ const App = {
         const at = list.filter(n => n.depth === d);
         colW[d] = Math.max(...at.map(n => n.w));
         const t = at[0].type;
-        colGap[d] = d === 0 ? 0 : (t === 'fund' ? 84 : t === 'bank' ? 92 : 124);
+        colGap[d] = d === 0 ? 0 : (t === 'fund' ? 38 : t === 'bank' ? 42 : 56);
       }
       const colX = [PAD];
       for (let d = 1; d <= maxD; d++) {
@@ -3433,7 +3499,7 @@ const App = {
       }
       const minY = Math.min(...list.map(n => n.y)), maxY = Math.max(...list.map(n => n.y + n.h));
       list.forEach(n => { n.x = colX[n.depth]; n.y = n.y - minY + PAD; n.cy = n.y + n.h / 2; });
-      W = colX[maxD] + colW[maxD] + TG * 2 + PAD;
+      W = colX[maxD] + colW[maxD] + TG * 2 + PAD + 80;
       H = maxY - minY + PAD * 2;
     }
     const edges = [];
@@ -3442,7 +3508,7 @@ const App = {
     const stamp = n => { let m = lastOf(n); n.children.forEach(c => { const x = stamp(c); if (x > m) m = x; }); n.last = m; return m; };
     stamp(root);
     S.map = map;
-    S.graph = { root, list, all: Object.values(map), edges, arcs, W, H };
+    S.graph = { root, list, all: Object.values(map), edges, arcs, W, H, leafCfg };
     return S.graph;
   };
 
@@ -3462,7 +3528,7 @@ const App = {
     if (hud) {
       const pending = g.arcs.filter(a => !a.cross).reduce((s, a) => s + a.amount, 0) + g.list.filter(n => n.type === 'loan').reduce((s, n) => s + n.amount, 0);
       hud.innerHTML = '<div class="hud-l1"><span class="t-in">รับ ฿' + fmt(g.root.inAmt) + '</span><span class="t-out">จ่าย ฿' + fmt(g.root.outAmt) + '</span>' + (pending > 0.01 ? '<span class="t-loan">ยืมค้าง ฿' + fmt(pending) + '</span>' : '') + '</div>'
-        + '<div class="hud-rng">แสดงช่วง: ' + esc(App.bcRangeTxt()) + '</div><div class="hud-l3"><span><i style="background:var(--pos)"></i>รับเข้า</span><span><i style="background:var(--neg)"></i>จ่ายออก</span><span><i style="background:var(--bc-loan)"></i>ยืม/คืน</span><span><i style="background:var(--bcx-acc)"></i>สายงาน</span></div>';
+        + '<div class="hud-rng">แสดงช่วง: ' + esc(App.bcRangeTxt()) + '</div><div class="hud-l3"><span><i style="background:var(--pos)"></i>รับเข้า</span><span><i style="background:var(--bc-ip)"></i>ดอกเบี้ย</span><span><i style="background:var(--neg)"></i>จ่ายออก</span><span><i style="background:var(--bc-loan)"></i>ยืม/คืน</span><span><i style="background:var(--bcx-acc)"></i>สายงาน</span></div>';
     }
     if (!keepView) { S.touched = false; App.bcFit(false); } else App.bcApplyView();
     App.bcSelect(S.sel);
@@ -3479,23 +3545,35 @@ const App = {
       const sy = dy > 0 ? 1 : -1, sx = xb > xa ? 1 : -1, rr = Math.min(9, Math.abs(dy) / 2, Math.abs(xb - xa) / 4);
       return 'M' + xa + ',' + ya + ' H' + (xm - sx * rr) + ' Q' + xm + ',' + ya + ' ' + xm + ',' + (ya + sy * rr) + ' V' + (yb - sy * rr) + ' Q' + xm + ',' + yb + ' ' + (xm + sx * rr) + ',' + yb + ' H' + xb;
     };
-    const bySrc = {}, tOf = new Map();
+    const bySrc = {}, tOf = new Map(), y1Of = new Map();
     g.edges.forEach(e => (bySrc[e.a.id] = bySrc[e.a.id] || []).push(e));
     Object.values(bySrc).forEach(list => {
       const m = list.length;
       list.slice().sort((p, q) => Math.abs(q.b.cy - q.a.cy) - Math.abs(p.b.cy - p.a.cy)).forEach((e, i) => tOf.set(e, m > 1 ? 0.2 + 0.6 * (i / (m - 1)) : 0.5));
+      const hasIn = list.some(e => kindOf(e.b) !== 'struct' && reversed(e.b));
+      const hasOut = list.some(e => kindOf(e.b) !== 'struct' && !reversed(e.b));
+      if (hasIn && hasOut) list.forEach(e => { if (kindOf(e.b) !== 'struct') y1Of.set(e, e.a.cy + (reversed(e.b) ? -7 : 7)); });
     });
     let eh = '';
+    const seenInAr = new Set();
     g.edges.forEach(e => {
       const { a, b } = e;
       const hasTg = a.children.length > 0;
-      const x1 = a.x + a.w + (hasTg ? TG * 2 : 0), y1 = a.cy, x2 = b.x, y2 = b.cy;
-      const xm = x1 + (x2 - x1) * tOf.get(e);
-      const k = kindOf(b), d = reversed(b) ? stepP(x2, y2, x1, y1, xm) : stepP(x1, y1, x2, y2, xm);
+      const y1 = y1Of.has(e) ? y1Of.get(e) : a.cy, dy = y1 - a.cy;
+      const x1 = a.x + a.w + (hasTg ? TG + Math.sqrt(Math.max(0, TG * TG - dy * dy)) : 0);
+      const k = kindOf(b), x2 = b.x, y2 = k === 'struct' ? b.cy : (b.y + b.h - 2);
+      const kc = b.ip ? 'ip' : k;
+      const rev = reversed(b);
+      const arKey = a.id + ':' + kc;
+      const showAr = ar_ === 'bc-ar-' && k !== 'struct' && b.type !== 'less' && (!rev || !seenInAr.has(arKey));
+      if (rev && showAr) seenInAr.add(arKey);
+      let xm = x1 + (x2 - x1) * tOf.get(e);
+      if (x2 - x1 > 44) xm = Math.max(x1 + 22, Math.min(x2 - 22, xm));
+      const d = rev ? stepP(x2, y2, showAr ? x1 + 8 : x1, y1, xm) : stepP(x1, y1, showAr ? x2 - 8 : x2, y2, xm);
       const w = k === 'struct' ? sw(b.inAmt + b.outAmt, volMax) : sw(b.amount || 0, leafMax);
-      const mk = (k !== 'struct' && b.type !== 'less') ? ' marker-end="url(#' + ar_ + k + ')"' : '';
-      eh += '<g class="bc-eg" data-a="' + esc(a.id) + '" data-b="' + esc(b.id) + '"><path class="bc-e base bc-e-' + k + '" d="' + d + '" stroke-width="' + w + '"' + mk + '/>';
-      if (k !== 'struct' && b.type !== 'less') eh += '<path class="bc-e bc-flow bc-e-' + k + '" d="' + d + '" stroke-width="' + Math.min(5, Math.max(1.8, w * 0.6)).toFixed(2) + '"/>';
+      const mk = showAr ? ' marker-end="url(#' + ar_ + kc + ')"' : '';
+      eh += '<g class="bc-eg" data-a="' + esc(a.id) + '" data-b="' + esc(b.id) + '"><path class="bc-e base bc-e-' + kc + '" d="' + d + '" stroke-width="' + w + '"' + mk + '/>';
+      if (k !== 'struct' && b.type !== 'less') eh += '<path class="bc-e bc-flow bc-e-' + kc + '" d="' + d + '" stroke-width="' + Math.min(5, Math.max(1.8, w * 0.6)).toFixed(2) + '"/>';
       eh += '</g>';
     });
 
@@ -3520,15 +3598,26 @@ const App = {
         + '<text class="bc-arc-t" x="' + (x - d * 0.75 - 8) + '" y="' + ((y1 + y2) / 2 + 4) + '" text-anchor="end">' + fmt(ar.amount) + '</text></g>';
     });
 
+    const lc = g.leafCfg || { h: NH.leaf, fs: 12.5, afs: 12 };
+    const fLeaf = '600 ' + lc.fs + 'px Sarabun, "Noto Sans Thai", sans-serif';
+    const fLeafM = '600 ' + lc.afs + 'px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
     let nh = '';
     g.list.forEach(n => {
       const col = S.collapsed.has(n.id), k = kindOf(n), w = n.w, h = n.h;
       const isBlock = n.type === 'school' || n.type === 'fund' || n.type === 'bank' || n.type === 'reg' || n.type === 'int';
-      let inner = '<rect class="bg" width="' + w + '" height="' + h + '" rx="5"/>';
+      let inner = '';
       const ioRow = (x, y) => '<text class="mono io" x="' + x + '" y="' + y + '"><tspan class="lbl">รับ </tspan><tspan class="amt-in">+' + fmt(n.inAmt) + '</tspan><tspan class="lbl">  จ่าย </tspan><tspan class="amt-out">−' + fmt(n.outAmt) + '</tspan></text>';
       const balRow = (x, y) => n.balance == null ? '' : '<text class="mono bal" x="' + x + '" y="' + y + '">คงเหลือ ฿' + fmt(n.balance) + '</text>';
-      if (isBlock) {
-        const head = n.type === 'school' ? 'โรงเรียน' : n.type === 'fund' ? 'ประเภทเงิน' : n.type === 'bank' ? 'บัญชีธนาคาร' : n.type === 'int' ? 'ดอกเบี้ย (ไม่มีทะเบียน)' : 'ทะเบียน #' + pad3(n.code);
+      if (n.type === 'reg') {
+        const fc = n.fund === 'งบประมาณ' ? '#5b95ff' : n.fund === 'นอกงบประมาณ' ? '#ff7ab6' : '#6b7785';
+        inner = '<rect class="bg" width="' + w + '" height="' + h + '" rx="16" style="stroke:' + fc + '"/>'
+          + '<rect x="12" y="7" width="84" height="16" rx="8" fill="' + fc + '" fill-opacity="0.18"/>'
+          + '<text class="mono acc" x="54" y="18" text-anchor="middle" style="fill:' + fc + ';font-size:10px">ทะเบียน #' + pad3(n.code) + '</text>'
+          + '<text class="mono dim" x="' + (w - 14) + '" y="18" text-anchor="end">' + esc(n.last || '—') + '</text>'
+          + '<text class="t1" x="14" y="42">' + esc(fitText(n.label, w - 28, FONT1)) + '</text>' + ioRow(14, 62) + balRow(14, 78);
+      } else if (isBlock) {
+        inner = '<rect class="bg" width="' + w + '" height="' + h + '" rx="5"/>';
+        const head = n.type === 'school' ? 'โรงเรียน' : n.type === 'fund' ? 'ประเภทเงิน' : n.type === 'bank' ? 'บัญชีธนาคาร' : 'ดอกเบี้ย (ไม่มีทะเบียน)';
         inner += '<path class="hd" d="M0,5 Q0,0 5,0 H' + (w - 5) + ' Q' + w + ',0 ' + w + ',5 V22 H0 Z"/>'
           + '<text class="mono acc" x="12" y="15">' + head + '</text><text class="mono dim" x="' + (w - 12) + '" y="15" text-anchor="end">' + esc(n.last || '—') + '</text>';
         if (n.type === 'school') {
@@ -3550,14 +3639,33 @@ const App = {
       } else {
         const sign = n.type === 'less' ? '' : (k === 'in' ? '+' : k === 'out' ? '−' : '');
         const amt = n.type === 'less' ? '' : sign + fmt(n.amount);
-        const aw = amt ? measure(amt, FONTM) : 0;
-        inner += '<rect class="bar bar-' + k + '" x="0" y="0" width="3" height="' + h + '"/>'
-          + '<text class="t1" x="12" y="23">' + esc(fitText(n.label, w - 24 - aw - 10, FONT1)) + '</text>'
-          + (amt ? '<text class="mono amt-' + k + '" x="' + (w - 12) + '" y="23" text-anchor="end">' + amt + '</text>' : '');
+        const aw = amt ? measure(amt, fLeafM) : 0;
+        const ty = h - (lc.fs >= 11.5 ? 6 : 5);
+        let dTxt = '';
+        if (n.entries && n.entries.length && n.type !== 'more' && n.type !== 'less') {
+          const ds = [...new Set(n.entries.map(e => e.date).filter(Boolean))].sort();
+          if (ds.length) {
+            const runs = [];
+            let s = ds[0], p = ds[0];
+            const diff1 = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5) === 1;
+            for (let i = 1; i < ds.length; i++) {
+              if (diff1(p, ds[i])) p = ds[i];
+              else { runs.push([s, p]); s = p = ds[i]; }
+            }
+            runs.push([s, p]);
+            dTxt = runs.map(([a, b]) => a === b ? dd(a) : (a.slice(0, 7) === b.slice(0, 7) ? a.slice(8) + '-' + dd(b) : dd(a) + '-' + dd(b))).join(',');
+          }
+        }
+        const dfs = Math.max(9, +(lc.afs - 1.5).toFixed(1));
+        inner += '<rect width="' + w + '" height="' + h + '" fill="transparent"/>'
+          + '<line class="bc-lf-ln" x1="0" y1="' + (h - 2) + '" x2="' + w + '" y2="' + (h - 2) + '"/>'
+          + '<text class="t1" x="6" y="' + ty + '" style="font-size:' + lc.fs + 'px">' + esc(fitText(n.label, w - 12 - aw - 8, fLeaf)) + '</text>'
+          + (amt ? '<text class="mono amt-' + (n.ip ? 'ip' : k) + '" x="' + (w - 4) + '" y="' + ty + '" text-anchor="end" style="font-size:' + lc.afs + 'px">' + amt + '</text>' : '')
+          + (dTxt ? '<text class="mono t1" x="' + (w + 6) + '" y="' + ty + '" style="font-size:' + dfs + 'px;font-weight:700">' + esc(dTxt) + '</text>' : '');
       }
       const tg = n.children.length ? '<g class="bc-tg" data-tg="' + esc(n.id) + '" transform="translate(' + (w + TG) + ',' + (h / 2) + ')"><circle class="hit" r="17"/><circle r="' + TG + '"/><text text-anchor="middle" dy="0.35em">' + (col ? '+' + n.children.length : '−') + '</text></g>' : '';
       const tip = '<title>' + esc(n.label + (n.amount ? ' — ' + fmt(n.amount) : '') + (n.bal != null ? ' · คงเหลือของทะเบียน ณ รายการนี้ ฿' + fmt(n.bal) : '')) + '</title>';
-      nh += '<g class="bc-n bc-n-' + n.type + '" data-id="' + esc(n.id) + '" transform="translate(' + n.x + ',' + n.y + ')">' + tip + inner + tg + '</g>';
+      nh += '<g class="bc-n bc-n-' + n.type + (n.ip ? ' bc-n-ip' : '') + '" data-id="' + esc(n.id) + '" transform="translate(' + n.x + ',' + n.y + ')">' + tip + inner + tg + '</g>';
     });
 
     return { eh, ah, nh };
@@ -3748,7 +3856,7 @@ const App = {
 (function () {
   const rk = v => App.regKey(v);
   const num = v => Number(v) || 0;
-  const COL = { in: '#3ddc97', out: '#ff5d6c', loan: '#22d3ee', acc: '#f7931a' };
+  const COL = { in: '#3ddc97', out: '#ff5d6c', loan: '#22d3ee', ip: '#c084fc', acc: '#f7931a' };
   let current = null;
 
   /* ---------- ข้อมูล (ใช้ของที่โหลดแล้ว ถ้าไม่มีจึงเรียกหลังบ้าน) ---------- */
@@ -3816,7 +3924,7 @@ const App = {
     ov.className = 'txf';
     ov.innerHTML = '<button class="txf-x" aria-label="ปิด">✕</button><div class="txf-head"><div class="txf-tag"></div><div class="txf-title"></div><div class="txf-st"></div></div><div class="txf-bar"><i></i></div>'
       + '<div class="bc-wrap tr-wrap"><svg class="bc-svg" xmlns="http://www.w3.org/2000/svg"><defs>'
-      + ['in', 'out', 'loan'].map(k => '<marker id="tr-ar-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + COL[k] + '"/></marker>').join('')
+      + ['in', 'out', 'loan', 'ip'].map(k => '<marker id="tr-ar-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="' + COL[k] + '"/></marker>').join('')
       + '</defs><g class="tr-world"></g></svg><div class="tr-loading"><div class="spinner"></div></div></div>'
       + '<div class="txf-foot"><button class="txf-close alt" data-act="all">ดูทั้งผัง</button><button class="txf-close alt" data-act="zoom">ซูมที่ไฮไลต์</button><button class="txf-close alt" data-act="detail" hidden>รายละเอียด</button><button class="txf-close" data-act="close">ปิด</button></div>';
     document.body.appendChild(ov);
@@ -4114,337 +4222,6 @@ const App = {
 })();
 
 window.addEventListener('DOMContentLoaded', App.init);
-</script>
-
-<script>
-(function(){
-if(typeof App==='undefined'||document.getElementById('view-pool'))return;
-const num=v=>Number(v)||0,esc=s=>App.esc(s),fmt=n=>Math.round(n).toLocaleString('th-TH');
-const COL=['#557d00','#7d7d06','#a67d0e','#bf7d12','#bc5530','#bb3d3c','#b8214d','#960858','#4e0447'],BND=[500,2000,5000,10000,30000,50000,100000,500000];
-const LAB=['< 500','500 – 2k','2k – 5k','5k – 10k','10k – 30k','30k – 50k','50k – 100k','100k – 500k','> 500k'],CH=40;
-const tier=a=>{let i=0;while(i<BND.length&&a>=BND[i])i++;return i},amt=e=>num(e.inAmt)+num(e.outAmt)+num(e.lendAmt)+num(e.retAmt);
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const dt=d=>{const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.getDate()+' '+TM[x.getMonth()]+' '+(x.getFullYear()+543)};
-const ago=d=>{const n=Math.round((new Date(ymd(new Date())+'T00:00:00')-new Date(d+'T00:00:00'))/864e5);return n<=0?'วันนี้':n+' วันที่แล้ว'};
-const hx=e=>{const h=App.entrySig(e)||'0';let a=7,o='';for(let i=0;i<64;i++){a=(Math.imul(a^h.charCodeAt(i%h.length),16777619)+i*31)>>>0;o+=(a>>>9&15).toString(16)}return o};
-const PAL=COL.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
-const pos=a=>Math.max(0,Math.min(8,(Math.log10(Math.max(a,1))-2.5)/3.2*8)),colAt=q=>{const i=Math.min(7,Math.floor(q)),f=q-i,A=PAL[i],C=PAL[i+1];return'rgb('+A.map((v,k)=>Math.round(v+(C[k]-v)*f)).join(',')+')'};
-const grad=l=>{if(!l.length)return'';const a=l.map(amt).sort((x,y)=>x-y),q=f=>a[Math.min(a.length-1,Math.floor(f*a.length))],p1=pos(q(.3)),p2=pos(q(.7));const c=[];for(let i=0;i<5;i++)c.push(colAt(p1+(p2-p1)*i/4));return'linear-gradient(rgba(255,255,255,.08),rgba(0,0,0,.1)),linear-gradient(to top,'+c.join(',')+')'};
-const rg=e=>App.regKey(e.reg)||'ไม่ระบุทะเบียน',sum=l=>l.reduce((s,e)=>s+amt(e),0);
-const topReg=l=>{const m={};l.forEach(e=>{const k=rg(e);m[k]=(m[k]||0)+amt(e)});return Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||'-'};
-const st=document.createElement('style');st.textContent="\n.nav-tabs button[data-tab=\"pool\"]{--tc:#8b5cf6}\n@media (max-width: 1024px) {.nav-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}\n#view-pool{--pb:#1d1f31;--pc:#24273e;--pm:#8f98b3;--pl:#1bd8f4;--pk:#2d3348;background:var(--pb);color:#fff;margin:-16px;padding:16px;min-height:calc(100% + 32px);font-family:Sarabun,'Noto Sans Thai',sans-serif}\n#view-pool .pl-wrap{position:relative}\n#view-pool .pl-blocks{display:flex;align-items:flex-start;overflow-x:auto;padding:34px 24px 14px;scrollbar-width:thin}\n#view-pool .pl-side{display:flex;flex:none;gap:40px}\n#view-pool .pl-pend{flex-direction:row-reverse;margin-left:auto}\n#view-pool .pl-div{flex:none;width:2px;align-self:stretch;margin:0 34px 0 22px;background:repeating-linear-gradient(#fff6 0 6px,transparent 6px 12px);position:relative}\n#view-pool .pl-div::after{content:'Pool tip';position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--pm);white-space:nowrap}\n#view-pool .mb{position:relative;flex:none;width:136px;height:136px;background:var(--g,var(--pk));cursor:pointer;text-align:center;transition:transform .15s}\n#view-pool .mb:hover{transform:translateY(-4px)}\n#view-pool .mb::before,#view-pool .mb::after{content:'';position:absolute;background:var(--g,var(--pk));filter:brightness(.62)}\n#view-pool .mb::before{left:0;top:-22px;width:100%;height:22px;transform-origin:bottom left;transform:skewX(-45deg);filter:brightness(1.25)}\n#view-pool .mb::after{left:100%;top:0;width:22px;height:100%;transform-origin:top left;transform:skewY(-45deg)}\n#view-pool .mb .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-shadow:0 1px 2px #000a;padding:4px}\n#view-pool .mb .h{font-size:13px;font-weight:600;position:absolute;top:-20px;left:6px;z-index:2}\n#view-pool .mb .a{font-size:17px;font-weight:700}#view-pool .mb .r{font-size:11.5px;opacity:.85}#view-pool .mb .n{font-size:13px;font-weight:600}#view-pool .mb .t{font-size:12px;opacity:.9}\n#view-pool .mb .pn{font-size:12px;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#view-pool .pl-ln{position:relative;height:16px;border-top:3px solid #fff;margin:0 10px}\n#view-pool .pl-tri{position:absolute;top:-30px;width:0;height:0;border:14px solid transparent;border-bottom:16px solid #fff;border-top:0}\n#view-pool .pl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}\n#view-pool .pc{background:var(--pc);border-radius:10px;padding:16px;min-width:0;margin-top:14px}#view-pool .pl-grid .pc{margin:0}\n#view-pool .pc h3{font-size:15px;font-weight:600;margin-bottom:12px}\n#view-pool .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}#view-pool .ph h2{font-size:24px;font-weight:600}\n#view-pool .px,#view-pool .pbtn{border:1px solid var(--pl);background:transparent;color:var(--pl);border-radius:6px;padding:6px 14px;cursor:pointer;font:inherit;font-size:13px}\n#view-pool .w3{grid-column:1/-1}\n#view-pool .big{font-size:30px;font-weight:700;color:#3bcc49}\n#view-pool .mut{color:var(--pm);font-size:12.5px}\n#view-pool .dr,#view-pool .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;font-size:14px}\n#view-pool .dr:nth-child(odd){background:#ffffff08;border-radius:6px}#view-pool .row{padding:6px 0;border-bottom:1px solid #ffffff0d}\n#view-pool .dr b,#view-pool .row b{font-weight:600;text-align:right;min-width:0;word-break:break-word}#view-pool .dr>span{color:#fff;opacity:.85}\n#view-pool .szb{position:relative;flex:1;max-width:360px;height:22px;border-radius:5px;background:#ffffff14;overflow:hidden;text-align:center;font-size:13px;line-height:22px}\n#view-pool .szb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2f6bff,#8b3be0)}#view-pool .szb span{position:relative}\n#view-pool .seg{display:flex;gap:2px;margin:12px 0}#view-pool .seg i{flex:1;height:22px;background:#3a3f5c;border-radius:2px}#view-pool .seg i.on{background:#7d4bd4}#view-pool .seg i.cur{background:#a47cf0;animation:plp 1.4s infinite}\n@keyframes plp{50%{opacity:.45}}\n#view-pool table{width:100%;border-collapse:collapse;font-size:13.5px}\n#view-pool th{background:#1d2033;color:#c9cfe6;font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid #ffffff1a;white-space:nowrap}\n#view-pool td{color:#fff;padding:9px 8px;border-bottom:1px solid #ffffff0d;white-space:nowrap}\n#view-pool tr.lk{cursor:pointer}#view-pool tr.lk:hover td{background:#ffffff08}\n#view-pool .hs{color:var(--pl);font-family:'JetBrains Mono',monospace;font-size:12.5px}#view-pool .hl{color:var(--pl);cursor:pointer}\n#view-pool .sz{display:inline-block;width:90px;height:12px;background:#ffffff14;border-radius:2px;vertical-align:middle;margin-right:6px;overflow:hidden}#view-pool .sz i{display:block;height:100%;background:var(--g)}\n#view-pool .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--pm)}#view-pool .lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}\n#view-pool .scr{overflow-x:auto}\n#view-pool .txh{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--pl);word-break:break-all;line-height:1.5}\n#view-pool .bd{display:inline-block;padding:3px 12px;border-radius:5px;font-size:13px;font-weight:600}#view-pool .ok{background:#1a8a2f}#view-pool .wt{background:#c0392b}\n#view-pool .flow{background:#0c1015;border-radius:8px;padding:8px;max-width:960px;margin:0 auto}#view-pool .flow svg{width:100%;height:auto;display:block}\n#view-pool .io{display:grid;grid-template-columns:1fr 1fr;gap:18px}\n#view-pool .ior{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;font-size:14px;min-width:0}\n#view-pool .ior.f{background:#3b2a73}#view-pool .ior span{flex:1;color:var(--pl);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#view-pool .ior b{font-weight:500;white-space:nowrap}\n#view-pool .ar{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;color:#fff;background:#e5532d}#view-pool .ar.o{background:#6fcf2a}\n#view-pool .dt{display:none;margin-top:12px}#view-pool .dt.on{display:block}\n@media(max-width:1024px){#view-pool{margin:-10px}#view-pool .pl-grid{grid-template-columns:1fr}#view-pool .mb{width:116px;height:116px}#view-pool .io{grid-template-columns:1fr}}\n";document.head.appendChild(st);
-const st2=document.createElement('style');st2.textContent=`
-#view-pool .pt-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:12.5px;color:var(--pm)}
-#view-pool .pt{position:relative}
-#view-pool .pt-sc{overflow:auto;max-height:82vh;max-height:82dvh;position:relative;scrollbar-width:thin}
-#view-pool .pt-in{position:relative}
-#view-pool .pt-bands,#view-pool .pt-nodes,#view-pool .pt-rows{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-#view-pool .pt-bd{position:absolute;left:0;width:100%;overflow:hidden}
-#view-pool .pt-bd svg{display:block;pointer-events:none}
-#view-pool .pt-bd path{pointer-events:auto}
-#view-pool .pt-bd path[data-i]{cursor:pointer}
-#view-pool .pt-bd .pd path{fill-opacity:.55;transition:fill-opacity .15s}
-#view-pool .pt-bd .pd path.on{fill-opacity:1}
-#view-pool .pt-bd .sp{fill:#3b4468;fill-opacity:.8}
-#view-pool .pt-n,#view-pool .pt-r{position:absolute;box-sizing:border-box;pointer-events:auto;color:#fff}
-#view-pool .pt-n .bg,#view-pool .pt-r .bg{position:absolute;left:0;top:0;display:block}
-#view-pool .pt-n .tx{position:absolute;left:26px;right:12px;top:6px;bottom:6px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-#view-pool .pt-n .hd{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;font-weight:700;color:#ffffffc7;line-height:15px;white-space:nowrap}
-#view-pool .pt-n .hd span{overflow:hidden;text-overflow:ellipsis}#view-pool .pt-n .ct{font-weight:500;flex:none}
-#view-pool .pt-n .lb{font-size:13.5px;font-weight:700;line-height:17px;margin:1px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-#view-pool .pt-n .sb{font-size:11.5px;color:#ffffffcc;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#view-pool .pt-n .kvs{margin-top:4px}
-#view-pool .pt-n .kv{display:flex;justify-content:space-between;gap:6px;font-size:11px;line-height:15px;color:#ffffffc7;white-space:nowrap}
-#view-pool .pt-n .kv b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#fff}
-#view-pool .pt-r{cursor:pointer;transition:filter .15s,opacity .15s}
-#view-pool .pt-r.dim{opacity:.72}
-#view-pool .pt-r.hv,#view-pool .pt-r:hover{filter:brightness(1.2);opacity:1}
-#view-pool .pt-r .tx{position:absolute;left:26px;right:12px;top:4px;bottom:4px;display:flex;flex-direction:column;justify-content:center;gap:1px;overflow:hidden}
-#view-pool .pt-r .a{display:flex;align-items:center;gap:8px;font-size:10.5px;line-height:15px;white-space:nowrap;color:#ffffffcc}
-#view-pool .pt-r .a b{color:#fff;flex:none}
-#view-pool .pt-r .a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-#view-pool .pt-r .a u{flex:none;text-decoration:none;font-size:10px;line-height:16px;padding:0 9px;border-radius:9px;background:#ffffff33;color:#fff;cursor:pointer}
-#view-pool .pt-r.hi .a u{background:#fff;color:#10131f;font-weight:700}
-#view-pool .pt-r .b{display:flex;align-items:baseline;gap:8px;line-height:21px;white-space:nowrap}
-#view-pool .pt-r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:700}
-#view-pool .pt-r em{flex:none;font-style:normal;font-weight:700;font-size:13.5px}
-#view-pool .pt-r .c{font-size:10.5px;line-height:14px;color:#ffffffc7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#view-pool .pt-n.t-s .lb{-webkit-line-clamp:3}
-#view-pool .pt-n .lg2{display:flex;margin:2px 0 3px}
-#view-pool .pt-n .bdg{display:inline-flex;height:38px;max-width:100%}
-#view-pool .pt-n .bdg img{height:38px;max-width:100%;object-fit:contain;display:block;border-radius:8px}
-#view-pool .pt-r .b{justify-content:space-between;align-items:center;gap:10px}
-#view-pool .pt-r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#fff}
-#view-pool .pt-r em{font-size:15px}
-#view-pool .pl-blocks{padding-top:58px;padding-bottom:62px}
-#view-pool .mb .h{top:-52px;left:0;width:100%;text-align:center;font-size:19px;font-weight:400;color:#1bd8f4;text-shadow:none;line-height:24px}
-#view-pool .mb .mbn{position:absolute;top:100%;left:0;width:138px;margin-top:10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#e6e9fb;line-height:20px;text-shadow:none}
-#view-pool .pl-div::after{top:-44px}
-#view-pool .pt-trail{position:sticky;top:0;left:0;z-index:5;display:none;height:0;overflow:visible;pointer-events:none}
-#view-pool .pt-trail{flex-wrap:nowrap;align-items:flex-start;gap:6px;padding:8px 10px;width:max-content;max-width:100%}
-#view-pool .pt-trail .tc{display:inline-flex;align-items:center;gap:6px;max-width:240px;height:30px;padding:0 12px;border-radius:15px;color:#fff;box-shadow:0 3px 12px #0008;pointer-events:auto;cursor:pointer;white-space:nowrap;overflow:hidden}
-#view-pool .pt-trail .tc small{font-size:10px;opacity:.8;flex:none}
-#view-pool .pt-trail .tc b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
-#view-pool .pt-trail .tc img{height:20px;border-radius:4px;flex:none}
-#view-pool .pt-trail i{line-height:30px;font-style:normal;color:#fff9;font-size:16px}
-`;document.head.appendChild(st2);
-const sv=document.createElement('div');sv.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-pool" viewBox="0 0 24 24"><path d="M12 2l8 4v8l-8 4-8-4V6zM4 6l8 4 8-4M12 10v8M4 18l8 4 8-4"/></symbol><symbol id="i-pool-f" viewBox="0 0 24 24"><path d="M12 2l8 4v8l-8 4-8-4V6z" fill="currentColor"/><path d="M4 18l8 4 8-4"/></symbol></defs></svg>';document.body.appendChild(sv.firstChild);
-const sec=document.createElement('section');sec.id='view-pool';sec.className='view';sec.style.display='none';document.querySelector('main.container').appendChild(sec);
-const bt=document.createElement('button');bt.dataset.tab='pool';bt.title='Pool';bt.innerHTML='<svg class=ic><use href=#i-pool></use></svg><svg class="ic icf"><use href=#i-pool-f></use></svg><span class="tl-full">Pool</span><span class="tl-short">Pool</span>';bt.onclick=()=>App.go('pool');document.querySelector('.nav-tabs').appendChild(bt);
-const og=App.go;App.go=function(t){const r=og.apply(this,arguments);if(t==='pool')App.loadPool();return r};
-sec.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
-let MV=[],MVR={},ALL=[],REG=new Set(),B=[],P=[],PB=[],TX=new Map(),S={v:'home'},PREV=null;
-App.loadPool=async function(){
- if(!sec.innerHTML.trim())sec.innerHTML='<div style="text-align:center;padding:60px"><div class="spinner"></div><br>กำลังโหลด...</div>';
- try{
-  const [en,stg,opt]=await Promise.all([App.tabData['entries']||App.call('getEntries'),App.tabData['settings']||App.call('getSettings').catch(()=>null),App.entryOptions||App.call('getEntryFormOptions').catch(()=>null)]);App.tabData['entries']=en;if(stg)App.tabData['settings']=stg;if(opt)App.entryOptions=opt;
-  const T=ymd(new Date()),m={};P=[];
-  en.filter(e=>e.date&&amt(e)>0).forEach(e=>{if(e.date>=T||!String(e.no||'').trim())P.push(e);else(m[e.date]=m[e.date]||[]).push(e)});
-  B=Object.keys(m).sort().map((d,i)=>({d,h:i+1,l:m[d],tot:sum(m[d])}));
-  const pm={};P.forEach(e=>(pm[e.date]=pm[e.date]||[]).push(e));PB=Object.keys(pm).sort().map(d=>pm[d]);if(!PB.length)PB.push([]);
-  TX=new Map();B.forEach((b,i)=>b.l.forEach(e=>TX.set(hx(e),{e,k:'c'+i})));PB.forEach((l,i)=>l.forEach(e=>TX.set(hx(e),{e,k:'p'+i})));ALL=B.flatMap(b=>b.l).concat(P).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:num(a.row)-num(b.row));REG=new Set(ALL.map(rg));MV=[];MVR={};
-  ALL.forEach(e=>{const id=hx(e),k=rg(e),ad=(r,d,lb,v,sg)=>{if(v>0){const m={reg:r,dir:d,label:lb,v,e,id,sg};MV.push(m);(MVR[r]=MVR[r]||[]).push(m)}},lt=App.regKey(e.lendTo),rt=App.regKey(e.retTo);
-   ad(k,'in',e.item||e.kind||'รับเข้า',num(e.inAmt),1);ad(k,'out',e.item||e.kind||'จ่ายออก',num(e.outAmt),-1);
-   if(lt){ad(k,'loan','ให้ยืม → '+lt,num(e.lendAmt),-1);ad(lt,'loan','ยืมจาก '+k,num(e.lendAmt),1)}
-   if(rt){ad(k,'loan','คืนเงินให้ '+rt,num(e.retAmt),-1);ad(rt,'loan','รับคืนจาก '+k,num(e.retAmt),1)}});
-  S={v:'home'};PREV=null;R();
- }catch(err){sec.innerHTML='<div class="empty-state"><div class="icon"><svg class=ic><use href=#i-alert></use></svg></div>'+esc(err.message)+'</div>'}
-};
-App.poolGo=function(v,x){PREV=S.v==='home'?null:S;S={v,x};R();sec.scrollIntoView();window.scrollTo(0,0);const c=document.querySelector('.container');if(c)c.scrollTop=0;sec.scrollTop=0};
-App.poolBack=function(){if(S.v==='tx'&&PREV&&PREV.v==='blk')S=PREV;else S={v:'home'};PREV=null;R()};
-App.poolCopy=function(t){try{navigator.clipboard.writeText(t);App.toast('คัดลอกแล้ว','success')}catch(e){}};
-App.poolDet=function(){const d=document.getElementById('pl-dt');if(d)d.classList.toggle('on')};
-const BLK=k=>{const p=k[0]==='p',i=+k.slice(1);if(p){const l=PB[i]||[];return{p,i,l,t:'บล็อก mempool '+(i+1),d:l[0]?l[0].date:'',tm:l[0]?dt(l[0].date):'ว่าง'}}return{p,i,l:B[i].l,d:B[i].d,h:B[i].h,t:'บล็อก #'+B[i].h}};
-const tag=k=>{const b=BLK(k),sd=b.d?dt(b.d).split(' ').slice(0,2).join(' '):'';return b.p?'mempool '+(b.i+1)+' · '+sd:'บล็อก #'+b.h+' · '+sd};
-const mb=(k,sel,h,l,inner)=>'<div class="mb'+(sel===k?' sel':'')+'" data-k="'+k+'" style="--g:'+grad(l)+'" onclick="App.poolGo(\'blk\',\''+k+'\')"><span class="h">'+h+'</span><div class="in">'+inner+'</div>'+cubeLbl(l)+'</div>';
-const blocksHtml=sel=>{
- const si=sel&&sel[0]==='c'?+sel.slice(1):-1,N=150;let st=Math.max(0,B.length-N);if(si>=0&&si<st)st=Math.max(0,si-20);
- let h='<div class="pl-wrap"><div class="pl-blocks" onscroll="App.poolPtr()"><div class="pl-side pl-pend">';
- PB.forEach((l,i)=>h+=mb('p'+i,sel,'',l,'<div class="a">'+fmt(sum(l))+' ฿</div><div class="n">'+l.length+' รายการ</div><div class="r">รอยืนยัน</div><div class="t">'+(l[0]?dt(l[0].date):'ว่าง')+'</div>'));
- h+='</div><div class="pl-div"></div><div class="pl-side">';
- B.slice(st,st+N).reverse().forEach(b=>{const kk='c'+B.indexOf(b);h+=mb(kk,sel,String(b.h),b.l,'<div class="a">'+fmt(b.tot)+' ฿</div><div class="n">'+b.l.length+' รายการ</div><div class="pn">'+esc(topReg(b.l))+'</div><div class="t">'+dt(b.d)+'</div>')});
- if(!B.length)h+='<div class="mut" style="align-self:center">ยังไม่มีบล็อกที่ยืนยันแล้ว</div>';
- return h+'</div></div>'+(sel?'<div class="pl-ln"><i class="pl-tri" id="pl-tri"></i></div>':'')+'</div>';
-};
-App.poolPtr=function(){const t=document.getElementById('pl-tri'),b=sec.querySelector('.mb.sel');if(!t||!b)return;const w=t.parentNode.parentNode.getBoundingClientRect();t.style.left=(b.getBoundingClientRect().left-w.left+b.offsetWidth/2-14-10)+'px'};
-const dr=(a,b)=>'<div class="dr"><span>'+a+'</span><b>'+b+'</b></div>';
-const link=(e,id)=>'<tr class="lk" onclick="App.poolGo(\'tx\',\''+id+'\')"><td class="hs">'+id.slice(0,10)+'…'+id.slice(-6)+'</td><td>'+esc(e.item||'-')+'</td><td>'+esc(rg(e))+'</td><td style="text-align:right">'+fmt(amt(e))+' ฿</td></tr>';
-const cut2=(t,m)=>{t=String(t);return t.length>m?t.slice(0,m-1)+'…':t};
-const colArr=q=>{const i=Math.min(7,Math.floor(q)),f=q-i,A=PAL[i],C=PAL[i+1];return A.map((v,k)=>Math.round(v+(C[k]-v)*f))};
-const accOf=l=>{const a=l.map(amt).sort((x,y)=>x-y),m=a.length?a[Math.floor(a.length/2)]:1000;return'rgb('+colArr(pos(m)).map(v=>Math.round(v+(255-v)*.5)).join(',')+')'};
-const shortTag=k=>{const b=BLK(k);return b.p?'mempool '+(b.i+1):'บล็อก #'+b.h};
-const SCH=['#a24bf3','#7c4df0'],GRY='#4a5580',DC={in:'#12a672',out:'#e5484d',loan:'#2b8fd1'},DL={in:'รับเข้า',out:'จ่ายออก',loan:'ยืม/คืน'};
-/* ไล่สีตามแนวไหล: โรงเรียน→ประเภทเงิน→ธนาคาร→ทะเบียน→รายการ (รับ=เขียว จ่าย=แดง ยืม/คืน=ฟ้า) */
-const FPAL={u:{f:['#14b8a6','#0ea5e9'],b:['#14b8a6','#0ea5e9'],r:['#0ea5e9','#38a3f5']},b:{f:['#6d5bf0','#4f6ef2'],b:['#4f6ef2','#3b86f4'],r:['#3b86f4','#22a6e6']},n:{f:['#b04fe8','#d443b8'],b:['#d443b8','#ef4b8c'],r:['#ef4b8c','#f7685f']},o:{f:['#7a7fa0','#6a7390'],b:['#6a7390','#5d6a88'],r:['#5d6a88','#53627f']}};
-const ROWC={in:['#33d69a','#0f9f6b'],out:['#ff7a7f','#d63a52'],loan:['#52c0f5','#2886cc'],dim:['#4d5883','#38426a']};
-const legend=(acc,own)=>'<div class="lg" style="margin:0 0 10px"><span><i style="background:linear-gradient(90deg,'+DC.in+','+DC.out+')"></i>'+own+' (สีสด)</span><span><i style="background:'+GRY+'"></i>ช่วงเวลาอื่น — กดไปได้</span><span><i style="background:#4f6ef2"></i>เงินงบประมาณ</span><span><i style="background:#d443b8"></i>เงินนอกงบประมาณ</span><span><i style="background:'+DC.in+'"></i>รับเข้า (หัวลูกศรชี้เข้าทะเบียน)</span><span><i style="background:'+DC.out+'"></i>จ่ายออก (ชี้ไปทางขวา)</span><span><i style="background:'+DC.loan+'"></i>ยืม/คืน</span><span>เส้นหนา = เงินไหลมาก</span></div>';
-/* ===== รากเงินไหลแบบ mempool: ริบบิ้นสีทึบไล่สี ต่อเนื่องไม่มีเหลี่ยม ข้อมูลอยู่ในเส้น แสดงรายการไม่จำกัด (เรนเดอร์เฉพาะส่วนที่มองเห็น) ===== */
-const BH=2400,MINW=1420,PADV=0,NOT=20,GAP=6,MINH={s:134,f:106,b:140},FR=[.17,.15,.18,.18,.32];
-let TID=0;const PEND=[],INST={};
-const lbd=(L,y)=>{let a=0,b=L.length;while(a<b){const m=(a+b)>>1;if(L[m].cy<y)a=m+1;else b=m}return a};
-const r1=v=>Math.round(v*10)/10;
-const prep=hi=>{
- const set=App.tabData['settings']||{},RG=set.registers||[],BK=(App.entryOptions&&App.entryOptions.banks)||[];
- const FD={'งบประมาณ':['เงินงบประมาณ','b'],'นอกงบประมาณ':['เงินนอกงบประมาณ','n']};
- const root={t:'s',id:'s',hdr:'โรงเรียน',label:(set.basics&&set.basics.schoolName)||'โรงเรียน',c0:SCH[0],c1:SCH[1],ch:[]};
- const get=(q,o)=>q.ch.find(c=>c.id===o.id)||(q.ch.push(o),o);
- const regs=[];MV.forEach(m=>{if(hi(m)&&regs.indexOf(m.reg)<0)regs.push(m.reg)});
- if(!regs.length)return null;
- const ds=(a,b)=>a.e.date<b.e.date?1:a.e.date>b.e.date?-1:num(b.e.row)-num(a.e.row);
- regs.forEach(k=>{
-  const r=RG.find(x=>App.regKey(x.name)===k)||null,fk=r&&FD[r.fund]?r.fund:'อื่นๆ',F=FD[fk]||['ไม่ระบุประเภทเงิน','o'],P=FPAL[F[1]];
-  const hasF=fk!=='อื่นๆ',U=FPAL.u,PP=hasF?P:U;
-  const fn=hasF?get(root,{t:'f',id:'f:'+fk,hdr:'ประเภทเงิน',label:F[0],c0:P.f[0],c1:P.f[1],ch:[]}):root;
-  const bk=r?BK.find(x=>num(x.num)===num(r.book)):null,nm=String(bk?(bk.name||bk.label||''):''),pt=nm.split(' '),ac=bk&&pt.length>1?pt.pop():'';
-  const bn=bk?get(fn,{t:'b',id:'b:'+fk+':'+bk.num,hdr:'บัญชีธนาคาร',label:pt.join(' '),sub:ac,logo:App.getBankLogo(nm)||'',c0:PP.b[0],c1:PP.b[1],ch:[]}):fn;
-  const all=MVR[k]||[];let si=0,so=0,sl=0,cut=-1;all.forEach((m,i)=>{if(hi(m))cut=i});(cut<0?all:all.slice(0,cut+1)).forEach(m=>{if(m.dir==='in')si+=m.v;else if(m.dir==='out')so+=m.v;else sl+=m.sg*m.v});
-  const rn=get(bn,{t:'r',id:'r:'+k,hdr:'ทะเบียน'+(r&&r.code?' #'+r.code:''),label:r?String(r.name).trim():k,logo:bk?'':(App.getBankLogo(r?String(r.name):String(k))||''),si,so,bal:num(r&&r.opening)+si-so+sl,c0:PP.r[0],c1:PP.r[1],ch:[]});
-  all.slice().sort((a,b)=>(hi(b)?1:0)-(hi(a)?1:0)||ds(a,b)).forEach((m,i)=>{const h=hi(m),rc=h?ROWC[m.dir]:ROWC.dim;rn.ch.push({t:'l',id:'l:'+k+i,m,hi:h,c0:rc[0],c1:rc[1],inb:m.dir==='in'||(m.dir==='loan'&&m.sg>0),ch:[]})});
- });
- const lt=n=>{if(n.t==='l'){n.lt=n.m.e.date||'';n.hh=hi(n.m)?1:0;return n.lt}let x='';n.hh=0;n.ch.forEach(c=>{const v=lt(c);if(v>x)x=v;if(c.hh)n.hh=1});n.lt=x;if(n.t!=='r')n.ch.sort((a,b)=>(b.hh-a.hh)||(a.lt<b.lt?1:a.lt>b.lt?-1:0));return x};lt(root);
- let vL=1;const fl=n=>{if(n.t==='l'){n.flow=n.m.v;n.n=1;if(n.m.v>vL)vL=n.m.v;return}n.flow=0;n.n=0;n.ch.forEach(c=>{fl(c);n.flow+=c.flow;n.n+=c.n})};fl(root);
- const vT=Math.max(1,root.flow),nodes=[],leaves=[];let cur=12;
- /* ความหนา: รายการตามยอดเงิน, ทะเบียนตามยอดรวม, ชั้นบนรวมความหนาของลูก (เส้นแยกออกมาเท่าเดิมพอดี ขอบเรียบ) */
- const COL={s:0,f:1,b:2,r:3,l:4};
- const lay=(n,d)=>{n.d=COL[n.t];
-  if(n.t==='l'){n.h=60+24*Math.sqrt(n.m.v/vL);n.cy=cur+5+PADV+n.h/2;n.idx=leaves.length;leaves.push(n);cur+=n.h+2*PADV+10;n.hs=n.hi?n.cy:0;n.hn=n.hi?1:0;return}
-  const s0=cur;n.hs=0;n.hn=0;let si=0,so=0,bal=0,sh=0;
-  n.ch.forEach(c=>{lay(c,d+1);n.hs+=c.hs;n.hn+=c.hn;sh+=c.h;if(n.t!=='r'){si+=c.si;so+=c.so;bal+=c.bal}});
-  if(n.t!=='r'){n.si=si;n.so=so;n.bal=bal;n.h=Math.max(MINH[n.t],sh)}else {n.h=106+20*Math.sqrt(n.flow/vT);if(n.logo)n.h=Math.max(n.h,150)}
-  n.hi=n.hn>0;
-  if(cur-s0<n.h+10)cur=s0+n.h+10;if(n.t==='r')cur+=8;
-  const fc=n.hn?n.hs/n.hn:(s0+cur)/2;n.cy=Math.min(cur-n.h/2-5,Math.max(s0+n.h/2+5,fc));nodes.push(n)};
- root.hi=true;lay(root,0);root.hi=true;
- return{root,nodes,leaves,vT,vL,H:cur+12,nReg:regs.length,nHi:leaves.filter(l=>l.hi).length};
-};
-const kv=(a,b)=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>';
-const ngid=(I,a,b)=>{const k=a+'|'+b;let g=I.NG.get(k);if(!g){g=I.uid+'n'+I.NG.size;I.NG.set(k,g)}return g};
-/* รูปแถบ: concave = รอยบากด้านซ้าย (ไหลไปทางขวา) / convex = หัวลูกศรชี้ซ้าย (เงินรับ ชี้เข้าหาทะเบียน) */
-const shp=(I,w,h,n,rr)=>{
- const g=ngid(I,n.c0,n.c1),N=NOT,hh=r1(h),m=r1(h/2),r=rr?5:0,R=r?'H'+(w-r)+'Q'+w+',0 '+w+','+r+'V'+r1(h-r)+'Q'+w+','+hh+' '+(w-r)+','+hh:'H'+w+'V'+hh+'H'+(w-r);
- const d=n.inb?'M'+N+',0'+R+'H'+N+'L0,'+m+'Z':'M0,0'+R+'H0L'+N+','+m+'Z';
- return'<svg class="bg" width="'+w+'" height="'+hh+'" viewBox="0 0 '+w+' '+hh+'"><path d="'+d+'" fill="url(#'+g+')"/></svg>'};
-const nodeHtml=(n,I)=>{
- const w=I.CW[n.d];
- return'<div class="pt-n t-'+n.t+'" style="left:'+r1(I.X[n.d])+'px;top:'+r1(n.cy-n.h/2)+'px;width:'+w+'px;height:'+r1(n.h)+'px" title="'+esc(n.hdr+': '+n.label+(n.sub?' '+n.sub:''))+'">'+shp(I,w,n.h,n,0)
-  +'<div class="tx"><div class="hd"><span>'+esc(n.hdr)+'</span>'+(n.t==='r'?'<span class="ct">'+fmt(n.n)+' รายการ</span>':'')+'</div>'
-  +(n.logo&&n.t==='r'?'<div class="lg2"><span class="bdg"><img src="'+esc(n.logo)+'" alt="" onerror="this.parentNode.parentNode.remove()"></span></div><div class="lb">'+esc(n.label)+'</div>':n.logo?'<div class="lg2"><span class="bdg"><img src="'+esc(n.logo)+'" alt="'+esc(n.label)+'" onerror="this.parentNode.parentNode.outerHTML=\'<div class=lb>'+esc(n.label).replace(/'/g,'')+'</div>\'"></span></div>':'<div class="lb">'+esc(n.label)+'</div>')+(n.sub?'<div class="sb">'+esc(n.sub)+'</div>':'')
-  +'<div class="kvs">'+kv('รับ',fmt(n.si)+' ฿')+kv('จ่าย',fmt(n.so)+' ฿')+kv('คงเหลือ',fmt(n.bal)+' ฿')+'</div></div></div>'};
-const rowHtml=(n,I)=>{
- const m=n.m,e=m.e,k=(TX.get(m.id)||{}).k,sg=(m.dir==='in'||m.sg>0?'+':'−'),am=sg+fmt(m.v)+' ฿',w=I.CW[4];
- const sub=[e.kind&&e.kind!==m.label?e.kind:'',e.type,e.no?'เลขที่ '+e.no:'',e.payee].filter(Boolean).join(' · ');
- const nm=String(e.item||e.kind||m.label||'').trim()||m.label,fs=r1(Math.min(14,Math.max(9,(w*.5)/(Math.max(1,nm.length)*.5))));
- const full=[DL[m.dir],dt(e.date),m.label,am,sub,e.note].filter(Boolean).join(' · ');
- return'<div class="pt-r '+(n.hi?'hi':'dim')+'" data-i="'+n.idx+'" style="left:'+r1(I.X[4])+'px;top:'+r1(n.cy-n.h/2)+'px;width:'+w+'px;height:'+r1(n.h)+'px" onclick="App.poolGo(\'tx\',\''+m.id+'\')" title="'+esc(full)+'">'+shp(I,w,n.h,n,1)
-  +'<div class="tx"><div class="a"><b>'+DL[m.dir]+'</b><span>'+dt(e.date)+'</span>'+(k?'<u onclick="event.stopPropagation();App.poolGo(\'blk\',\''+k+'\')" title="ไปที่บล็อกนี้">'+esc(shortTag(k))+'</u>':'')+'</div>'
-  +'<div class="b"><span class="nm" style="font-size:'+fs+'px">'+esc(nm)+'</span><em>'+am+'</em></div>'+(sub?'<div class="c">'+esc(sub)+'</div>':'')+'</div></div>'};
-/* ริบบิ้นเชื่อม: ขอบบน-ล่างต่อเนื่องกับแถบพอดี (แบ่งความหนาแม่ให้ลูกครบ) ปลายเป็นหัวลูกศร/รอยบากขนานกัน */
-/* ป้ายใต้ก้อนบล็อก (แบบชื่อผู้ขุดใน mempool): ชื่อรายการที่ยอดสูงสุดในบล็อก ลดขนาดตัวอักษรตามความยาว */
-const cubeLbl=l=>{const m={};(l||[]).forEach(e=>{const k=String(e.item||e.kind||'').trim();if(k)m[k]=(m[k]||0)+amt(e)});
- const nm=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];if(!nm)return'';
- const fs=Math.round(Math.min(14,Math.max(9,126/(nm.length*.5)))*10)/10;
- return'<div class="mbn" style="font-size:'+fs+'px" title="'+esc(nm)+'">'+esc(nm)+'</div>'};
-const FAR=700;
-const buildR=(M,I)=>{
- const R=[],GR=new Map();let EN=0;
- const gid=(st,a,b)=>{const k=st+'>'+EN+'|'+a+'|'+b;let g=GR.get(k);if(!g){g={id:I.uid+'g'+GR.size,st,en:EN,a,b};GR.set(k,g)}return g.id};
- const add=(n,c,xs,xd,s0,s1,extra)=>{EN=c.d;return R.push(Object.assign({st:n.d,xs,xd,s0,s1,d0:c.cy-c.h/2,d1:c.cy+c.h/2,hi:c.hi,i:c.t==='l'?c.idx:-1,e:c.inb?2:1,g:gid(n.d,n.c1,c.hi||c.t!=='l'?c.c0:ROWC.dim[0])},c.t==='l'?{gc:gid(n.d,n.c1,ROWC[c.m.dir][0])}:{},extra||{}))};
- (function w(n){if(n.t==='l')return;
-  const st=n.d,xs=I.X[st]+I.CW[st]-1,xd=I.X[n.ch[0].d]-GAP;EN=n.ch[0].d;
-  if(n.ch[0].t==='l'){
-   /* ทะเบียน → รายการ: ใกล้ = ริบบิ้นไหลจากทะเบียนตรงๆ ไกล = แตกกิ่งจากแกนกลาง (รายการเยอะแค่ไหนก็ไม่ติดขัด) */
-   const up=[],dn=[],far=[];n.ch.forEach(c=>{if(Math.abs(c.cy-n.cy)>FAR)far.push(c);else(c.cy<n.cy?up:dn).push(c)});
-   const spx=xs+Math.min(34,(xd-xs)*.4);let ff=0,y0=n.cy,y1=n.cy;
-   far.forEach(c=>{ff+=c.m.v;if(c.cy<y0)y0=c.cy;if(c.cy>y1)y1=c.cy});
-   const fm=far.length?Math.max(10,Math.min(n.h*.6,16+n.h*.5*Math.sqrt(ff/n.flow))):0,items=up.map(c=>({c,t:c.h}));
-   if(far.length)items.push({f:1,t:fm});dn.forEach(c=>items.push({c,t:c.h}));
-   const tot=items.reduce((a,b)=>a+b.t,0),k=n.h/tot;let y=n.cy-n.h/2;
-   items.forEach(it=>{const s=it.t*k;
-    if(it.f)R.push({st,xs,xd:spx,s0:y,s1:y+s,d0:n.cy-fm/2,d1:n.cy+fm/2,hi:true,i:-1,e:0,g:gid(st,n.c1,ROWC.dim[0])});
-    else add(n,it.c,xs,xd,y,y+s);
-    y+=s});
-   if(far.length){
-    R.push({sp:1,x:spx-4,w:8,s0:y0,d0:y0,s1:y1,d1:y1,hi:false,i:-1});
-    far.forEach(c=>{const t=c.h,yc=c.cy;add(n,c,spx+3,xd,yc-t*.3,yc+t*.3)})}
-   return}
-  let y=n.cy-n.h/2;const tot=n.ch.reduce((a,c)=>a+c.h,0),k=n.h/tot;
-  n.ch.forEach(c=>{const s=c.h*k;add(n,c,xs,I.X[c.d]-GAP,y,y+s);y+=s;w(c)})})(M.root);
- return{R,GR};
-};
-const pth=r=>{const xs=r.xs,xe=r.xd,xm=(xs+xe)/2,T=NOT,t=(r.d1-r.d0)/2,yc=(r.d0+r.d1)/2;
- const A=r1,head=(r.e===1)?'L'+A(xe+T)+','+A(yc)+'L'+A(xe)+','+A(r.d1):(r.e===2)?'L'+A(xe-T)+','+A(yc)+'L'+A(xe)+','+A(r.d1):'L'+A(xe)+','+A(r.d1);
- const xe2=r.e===2?xe+T:xe;
- return'M'+A(xs)+','+A(r.s0)+'C'+A(xm)+','+A(r.s0)+' '+A(xm)+','+A(r.d0)+' '+A(xe2)+','+A(r.d0)+(r.e===2?'L'+A(xe2-T)+','+A(yc)+'L'+A(xe2)+','+A(r.d1):head)+'C'+A(xm)+','+A(r.d1)+' '+A(xm)+','+A(r.s1)+' '+A(xs)+','+A(r.s1)+'Z'};
-const mountTree=(id,M,acc)=>{
- const box=document.getElementById(id);if(!box)return;
- box.innerHTML='<div class="pt-sc"><div class="pt-in"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg><div class="pt-bands"></div><div class="pt-nodes"></div><div class="pt-rows"></div></div></div>';
- const sc=box.firstChild,inn=sc.firstChild,defs=inn.querySelector('defs'),bw=inn.querySelector('.pt-bands'),nd=inn.querySelector('.pt-nodes'),rw=inn.querySelector('.pt-rows');
- const I=INST[id]={uid:id,sc,M,mb:new Map(),mr:new Map(),W:0,bw:0,nb:Math.max(1,Math.ceil(M.H/BH)),R:[],bl:[],X:[],CW:[],NG:new Map()};
- const bandHtml=k=>{const y0=k*BH,h=Math.min(BH,M.H-y0);let d='',g='';
-  (I.bl[k]||[]).forEach(j=>{const r=I.R[j];if(r.sp){d+='<rect class="sp" x="'+r1(r.x)+'" y="'+r1(r.s0)+'" width="'+r.w+'" height="'+r1(r.s1-r.s0)+'" rx="3"/>';return}
-   const p=r.d||(r.d=pth(r)),di=r.i>=0?' data-i="'+r.i+'"':'';
-   if(r.hi)g+='<path d="'+p+'" fill="url(#'+r.g+')"'+di+'/>';else d+='<path d="'+p+'" fill="url(#'+r.g+')"'+di+' data-f="url(#'+r.g+')" data-c="url(#'+r.gc+')"/>'});
-  return'<div class="pt-bd" style="top:'+y0+'px;height:'+h+'px"><svg width="'+I.W+'" height="'+h+'" viewBox="0 '+y0+' '+I.W+' '+h+'"><g class="pd">'+d+'</g><g class="ph">'+g+'</g></svg></div>'};
- const build=W=>{
-  const gap=Math.max(84,Math.min(140,Math.round(W*.075))),PAD=14,av=W-2*PAD-4*gap;
-  I.W=W;I.CW=FR.map(f=>Math.floor(av*f));I.X=[];I.CW.reduce((a,w,i)=>(I.X[i]=a,a+w+gap),PAD);I.NG=new Map();
-  const G=buildR(M,I);I.R=G.R;
-  nd.innerHTML=M.nodes.map(n=>nodeHtml(n,I)).join('');
-  M.leaves.forEach(l=>ngid(I,l.c0,l.c1));
-  let dh='';G.GR.forEach(g=>{dh+='<linearGradient id="'+g.id+'" gradientUnits="userSpaceOnUse" x1="'+(I.X[g.st]+I.CW[g.st])+'" y1="0" x2="'+I.X[g.en]+'" y2="0"><stop offset="0" stop-color="'+g.a+'"/><stop offset="1" stop-color="'+g.b+'"/></linearGradient>'});
-  I.NG.forEach((id,k)=>{const c=k.split('|');dh+='<linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient>'});
-  defs.innerHTML=dh;
-  I.bl=[];for(let k=0;k<I.nb;k++)I.bl.push([]);
-  I.R.forEach((r,j)=>{const a=Math.floor(Math.min(r.s0,r.d0)/BH),b=Math.floor(Math.max(r.s1,r.d1)/BH);for(let k=Math.max(0,a);k<=Math.min(I.nb-1,b);k++)I.bl[k].push(j)});
-  inn.style.width=W+'px';inn.style.height=M.H+'px';
-  bw.innerHTML='';rw.innerHTML='';I.mb.clear();I.mr.clear();
- };
- const refresh=()=>{
-  const top=sc.scrollTop,vh=sc.clientHeight||800,k0=Math.max(0,Math.floor((top-BH*.4)/BH)),k1=Math.min(I.nb-1,Math.floor((top+vh+BH*.4)/BH));
-  I.mb.forEach((el,k)=>{if(k<k0||k>k1){el.remove();I.mb.delete(k)}});
-  for(let k=k0;k<=k1;k++)if(!I.mb.has(k)){const t=document.createElement('div');t.innerHTML=bandHtml(k);bw.appendChild(t.firstChild);I.mb.set(k,bw.lastChild)}
-  upTrail();const L=M.leaves,a=lbd(L,top-820),b=lbd(L,top+vh+700);
-  I.mr.forEach((el,i)=>{if(i<a||i>=b){el.remove();I.mr.delete(i)}});
-  let h='';for(let i=a;i<b;i++)if(!I.mr.has(i))h+=rowHtml(L[i],I);
-  if(h){const t=document.createElement('div');t.innerHTML=h;Array.from(t.children).forEach(el=>{I.mr.set(+el.dataset.i,el);rw.appendChild(el)})}
- };
- const want=()=>Math.max(MINW,sc.clientWidth);
- const go=()=>{let W=want();build(W);const W2=want();if(W2!==W)build(W2);refresh()};
- const par=new Map();(function w(n){n.ch.forEach(c=>{par.set(c,n);if(c.t!=='l')w(c)})})(M.root);
- const trail=document.createElement('div');trail.className='pt-trail';sc.insertBefore(trail,inn);let tcur=null;
- const regSpan=M.nodes.filter(n=>n.t==='r').map(n=>({n,a:n.ch[0].cy-n.ch[0].h/2,b:n.ch[n.ch.length-1].cy+n.ch[n.ch.length-1].h/2}));
- const upTrail=()=>{const top=sc.scrollTop,vh=sc.clientHeight||800,y=top+Math.min(90,vh/3);let g=null;for(const r of regSpan)if(y>=r.a-20&&y<=r.b+20){g=r;break}
-  if(!g||(g.n.cy>top+40&&g.n.cy<top+vh-40)){if(tcur!==null){tcur=null;trail.innerHTML='';trail.style.display='none'}return}
-  if(tcur===g.n)return;tcur=g.n;const ch=[];for(let q=g.n;q;q=par.get(q))ch.unshift(q);
-  trail.innerHTML=ch.map(q=>'<span class="tc" style="background:linear-gradient(90deg,'+q.c0+','+q.c1+')"><small>'+esc(q.hdr)+'</small>'+(q.t==='b'&&q.logo?'<img src="'+esc(q.logo)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<b>'+esc(q.t==='b'&&q.logo?q.sub:(q.label+(q.t==='b'&&q.sub?' '+q.sub:'')))+'</b></span>').join('<i>›</i>');
-  trail.style.display='flex';trail.onclick=()=>sc.scrollTo({top:Math.max(0,g.n.cy-vh/2),behavior:'smooth'})};
- const hov=(i,on)=>{inn.querySelectorAll('.pt-bands path[data-i="'+i+'"]').forEach(p=>{if(p.dataset.c)p.setAttribute('fill',on?p.dataset.c:p.dataset.f);p.classList.toggle('on',on)});const r=I.mr.get(+i);if(r)r.classList.toggle('hv',on)};
- const tgt=e=>{const r=e.target.closest&&e.target.closest('.pt-r'),p=!r&&e.target.closest&&e.target.closest('path[data-i]');return r?r.dataset.i:p?p.dataset.i:null};
- inn.addEventListener('mouseover',e=>{const i=tgt(e);if(i!=null)hov(i,1)});
- inn.addEventListener('mouseout',e=>{const i=tgt(e);if(i!=null)hov(i,0)});
- inn.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('path[data-i]');if(p){const l=M.leaves[+p.dataset.i];if(l)App.poolGo('tx',l.m.id)}});
- let tk=0;sc.addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(()=>{tk=0;refresh()})}},{passive:true});
- go();I.bw=box.clientWidth;
- sc.scrollTop=Math.max(0,M.root.cy-sc.clientHeight/2);if(sc.scrollWidth>sc.clientWidth)sc.scrollLeft=sc.scrollWidth;refresh();
- if(window.ResizeObserver){I.ro=new ResizeObserver(()=>{const w=box.clientWidth;if(Math.abs(w-I.bw)>3){I.bw=w;go()}});I.ro.observe(box)}
-};
-App.poolFocus=function(id){const I=INST[id];if(I)I.sc.scrollTo({top:Math.max(0,I.M.root.cy-I.sc.clientHeight/2),behavior:'smooth'})};
-const tree=(hi,anchor,acc)=>{
- const M=prep(hi);if(!M)return'<div class="mut" style="padding:16px">ไม่มีเส้นทางเงินให้แสดง</div>';
- const id='pt'+(++TID);PEND.push(()=>mountTree(id,M,acc));
- return'<div class="pt-bar"><span>'+fmt(M.nReg)+' ทะเบียน · แสดงครบทุกรายการ '+fmt(M.leaves.length)+' รายการ (สีสด '+fmt(M.nHi)+') — เลื่อนดูได้ไม่จำกัด</span><button class="pbtn" onclick="App.poolFocus(\''+id+'\')">ไปที่รายการสีสด</button></div><div class="pt" id="'+id+'" style="--acc:'+acc+'"></div>'};
-const blockPage=k=>{
- const b=BLK(k),l=b.l,a=l.map(amt).sort((x,y)=>x-y),med=a.length?a[Math.floor(a.length/2)]:0,tot=sum(l),acc=accOf(l);
- return '<div class="pc"><div class="ph"><h2>'+b.t+'</h2><button class="px" onclick="App.poolBack()">✕</button></div>'
- +dr('วันที่ของบล็อก',b.d?dt(b.d)+(b.p?'':' ('+ago(b.d)+')'):'-')+(b.p?'':dr('Pool',esc(topReg(l))))
- +dr('ยอดกลาง','~'+fmt(med)+' ฿')+dr('ช่วงของยอด',a.length?fmt(a[0])+' – '+fmt(a[a.length-1])+' ฿':'-')+dr('ยอดรวม',fmt(tot)+' ฿')+dr('ธุรกรรม',l.length)
- +'<div class="dr"><span>ขนาด</span><div class="szb"><i style="width:'+Math.min(100,l.length/CH*100)+'%"></i><span>'+l.length+' / '+CH+' รายการ</span></div></div></div>'
- +'<div class="pc"><h3>เส้นทางเงินจากต้นขั้ว — เฉพาะของ'+b.t+(b.d?' ('+dt(b.d)+')':'')+'</h3>'+legend(acc,'ของบล็อกนี้')+tree(m=>(TX.get(m.id)||{}).k===k,b.d||(l[0]&&l[0].date)||'2000-01-01',acc)+'<div class="mut" style="margin-top:8px">ความหนาของเส้น = ยอดเงินที่ไหล (เส้นหนา = เงินมาก) · แถบสีสดคือรายการของบล็อกนี้ · แถบสีเทาคือรายการช่วงเวลาอื่นของทะเบียนเดียวกัน แสดงครบทุกรายการ · กดรายการหรือป้ายบล็อกเพื่อไปยังรายการ/บล็อกจริง</div></div>';
-};
-const flows=e=>{const I={},O={},ad=(m,k,v)=>{if(v>0)m[k]=(m[k]||0)+v},r=rg(e),who=e.payee||e.item||'ไม่ระบุ';
- ad(I,who,num(e.inAmt));ad(O,r,num(e.inAmt));ad(I,r,num(e.outAmt));ad(O,who,num(e.outAmt));
- ad(I,r,num(e.lendAmt));ad(O,App.regKey(e.lendTo)||'ให้ยืม',num(e.lendAmt));ad(I,r,num(e.retAmt));ad(O,App.regKey(e.retTo)||'คืนเงิน',num(e.retAmt));
- return[Object.entries(I),Object.entries(O)]};
-const treeCard=id=>{const t=TX.get(id);if(!t)return'';const acc=accOf(BLK(t.k).l);return'<div class="pc"><h3>เส้นทางเงินจากต้นขั้ว — '+tag(t.k)+'</h3>'+legend(acc,'ธุรกรรมนี้')+tree(m=>m.id===id,t.e.date,acc)+'<div class="mut" style="margin-top:8px">ความหนาของเส้น = ยอดเงินที่ไหล (เส้นหนา = เงินมาก) · แถบสีสดคือธุรกรรมนี้ · สีเทาคือรายการอื่นของทะเบียนเดียวกัน (รวมที่นำเงินไปใช้ต่อ) แสดงครบทุกรายการ · กดรายการหรือป้ายบล็อกเพื่อไปยังรายการ/บล็อกจริง</div></div>'};
-const txPage=id=>{
- const t=TX.get(id);if(!t)return'<div class="pc">ไม่พบธุรกรรม</div>';
- const e=t.e,b=BLK(t.k),[I,O]=flows(e),ok=!b.p,conf=ok?B.length-b.h:0;
- const io=(L,c,ic)=>L.map((x,i)=>'<div class="ior'+(c&&i==0?' f':'')+'"><i class="ar'+(c?'':' o')+'">'+ic+'</i><span>'+esc(x[0])+'</span><b>'+fmt(x[1])+' ฿</b></div>').join('');
- const det=[['วันที่',dt(e.date)],['ประเภทเอกสาร',e.type],['เลขที่เอกสาร',e.no],['ชนิดรายการ',e.kind],['รายการ',e.item],['คู่จ่าย',e.payee],['หมายเหตุ',e.note]].filter(x=>x[1]).map(x=>dr(x[0],esc(x[1]))).join('');
- return '<div class="ph" style="margin-top:14px"><h2>ธุรกรรม</h2><button class="px" onclick="App.poolBack()">← กลับ</button></div>'
- +'<div class="txh">'+id+' <button class="pbtn" onclick="App.poolCopy(\''+id+'\')">คัดลอก</button></div>'
- +'<div class="pc"><h3>รายละเอียด</h3>'+dr('สถานะ','<span class="bd '+(ok?'ok':'wt')+'">'+(ok?'ยืนยันแล้ว · '+conf+' บล็อกทับ':'รอยืนยัน')+'</span>')
- +dr('บล็อก','<a class="hl" onclick="App.poolGo(\'blk\',\''+t.k+'\')">'+b.t+'</a>')+dr('ทะเบียน',esc(rg(e)))+dr('ยอดรวม','<span style="color:#3bcc49">'+fmt(amt(e))+' ฿</span>')+'</div>'
- +treeCard(id)
- +'<div class="pc"><div class="ph"><h3 style="margin:0;font-size:22px">อินพุตและเอาต์พุต</h3><button class="px" onclick="App.poolDet()">รายละเอียด</button></div><div class="io"><div>'+io(I,1,'➜')+'</div><div>'+io(O,0,'➜')+'</div></div><div class="dt" id="pl-dt">'+det+'</div></div>';
-};
-const home=()=>{
- const pt=sum(P),last=B.slice(-30),avg=last.length?last.reduce((s,b)=>s+b.l.length,0)/last.length:0;
- let h='<div class="pl-grid"><div class="pc"><h3>พูลรอยืนยัน</h3><div class="row"><span class="mut">รายการรอ</span><b>'+fmt(P.length)+'</b></div><div class="row"><span class="mut">ยอดรวมในพูล</span><b>'+fmt(pt)+' ฿</b></div><div class="row"><span class="mut">รายการเฉลี่ย/วัน (30 วัน)</span><b>'+avg.toFixed(1)+'</b></div><div class="row"><span class="mut">บล็อกที่ยืนยันแล้ว</span><b>'+fmt(B.length)+'</b></div></div>';
- const n=new Date(),y=n.getMonth()>=9?n.getFullYear():n.getFullYear()-1,s0=new Date(y,9,1),e0=new Date(y+1,8,30),pr=Math.min(1,Math.max(0,(n-s0)/(e0-s0))),mo=Math.min(11,Math.floor(pr*12));
- h+='<div class="pc"><h3>ปีงบประมาณ</h3><div class="big">'+(pr*100).toFixed(1)+'%</div><div class="seg">'+Array.from({length:12},(_,i)=>'<i class="'+(i<mo?'on':i==mo?'cur':'')+'"></i>').join('')+'</div><div class="row"><span class="mut">เหลืออีก</span><b>'+Math.max(0,Math.ceil((e0-n)/864e5))+' วัน</b></div><div class="row"><span class="mut">สิ้นสุด</span><b>'+dt(ymd(e0))+'</b></div></div>';
- const rec=(P.length?P:B.length?B[B.length-1].l:[]).slice(0,8);
- h+='<div class="pc"><h3>รายการล่าสุด</h3><div class="scr"><table><tr><th>TXID</th><th>รายการ</th><th style="text-align:right">ยอด</th></tr>'+rec.map(e=>{const i=hx(e);return'<tr class="lk" onclick="App.poolGo(\'tx\',\''+i+'\')"><td class="hs">'+i.slice(0,6)+'…'+i.slice(-4)+'</td><td>'+esc(String(e.item||'-').slice(0,18))+'</td><td style="text-align:right">'+fmt(amt(e))+'</td></tr>'}).join('')+'</table></div></div>';
- const D=B.slice(-30),W=640,H=200,pl=44,mx=Math.max(1,...D.map(b=>b.tot)),X=i=>pl+(D.length>1?i*(W-pl-8)/(D.length-1):0),Y=v=>H-22-v/mx*(H-34);
- let svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">';
- for(let g=0;g<=4;g++){const v=mx*g/4;svg+='<line x1="'+pl+'" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#fff2"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" fill="#8f98b3" font-size="10" text-anchor="end">'+(v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':Math.round(v))+'</text>'}
- const acc=D.map(()=>0);
- COL.forEach((c,t)=>{const lo=acc.slice(),hi=D.map((b,i)=>acc[i]+=sum(b.l.filter(e=>tier(amt(e))==t)));if(D.length>1)svg+='<path fill="'+c+'" d="M'+D.map((_,i)=>X(i)+','+Y(hi[i])).join('L')+'L'+D.map((_,i)=>X(D.length-1-i)+','+Y(lo[D.length-1-i])).join('L')+'Z"/>'});
- h+='<div class="pc w3"><h3>ยอดรายการตามช่วงจำนวนเงิน (30 บล็อกล่าสุด)</h3>'+(D.length>1?svg+'</svg>':'<div class="mut">ข้อมูลยังไม่พอสำหรับกราฟ</div>')+'<div class="lg">'+COL.map((c,i)=>'<span><i style="background:'+c+'"></i>'+LAB[i]+' ฿</span>').join('')+'</div></div>';
- const Rw=B.slice(-10).reverse(),mt=Math.max(1,...Rw.map(b=>b.tot));
- h+='<div class="pc w3"><h3>บล็อกล่าสุด</h3><div class="scr"><table><tr><th>Height</th><th>Pool</th><th>Timestamp</th><th>Mined</th><th>Txs</th><th>ยอดรวม</th></tr>'+Rw.map(b=>'<tr class="lk" onclick="App.poolGo(\'blk\',\'c'+B.indexOf(b)+'\')"><td class="hl">'+b.h+'</td><td>'+esc(topReg(b.l))+'</td><td>'+dt(b.d)+'</td><td>'+ago(b.d)+'</td><td>'+b.l.length+'</td><td><span class="sz"><i style="width:'+(b.tot/mt*100)+'%;--g:'+COL[tier(b.tot/Math.max(1,b.l.length))]+'"></i></span>'+fmt(b.tot)+' ฿</td></tr>').join('')+'</table></div></div></div>';
- return h};
-function R(){
- Object.keys(INST).forEach(k=>{if(INST[k].ro)INST[k].ro.disconnect();delete INST[k]});PEND.length=0;
- const t=S.v==='tx'?TX.get(S.x):null,sel=S.v==='blk'?S.x:t?t.k:null;
- sec.innerHTML=blocksHtml(sel)+(S.v==='home'?home():S.v==='blk'?blockPage(S.x):txPage(S.x));
- PEND.splice(0).forEach(f=>f());
- const row=sec.querySelector('.pl-blocks'),b=sec.querySelector('.mb.sel');
- if(row&&b)row.scrollLeft=b.getBoundingClientRect().left-row.getBoundingClientRect().left+row.scrollLeft-row.clientWidth/2+b.offsetWidth/2;
- App.poolPtr();
-}
-})();
 </script>
 </body>
 </html>
